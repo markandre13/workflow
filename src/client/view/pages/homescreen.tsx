@@ -28,12 +28,11 @@ import { HtmlModel } from "toad.js/appkit/HtmlModel"
 import { Fragment, makeRef } from "toad.jsx"
 import { Select } from "toad.js/viewkit/Select"
 import { ToolButton } from "toad.js/viewkit/ToolButton"
-import { Menu } from "toad.js/menu/Menu"
+import { Menu } from "toad.js/viewkit/Menu"
 import { Action } from "toad.js/appkit/Action"
 import { Ruler } from "client/shapeeditor/Ruler"
 import { OptionModel } from "toad.js/appkit/OptionModel"
 import { TextField } from "toad.js/viewkit/TextField"
-import { Slider } from "toad.js/viewkit/Slider"
 
 // TODO: make this part of OptionModel & add key=... as an alternative to ToolButton?
 function k2v(model: ToolModel, aKey: string) {
@@ -67,6 +66,19 @@ function zoomModel() {
     )
 }
 
+function fontFamilyModel() {
+    const fallback = ["Arial", "Courier New", "Georgia", "Helvetica", "Times New Roman", "Verdana"]
+    const model = new OptionModel("Arial", fallback.map((family): [string, string] => [family, family]), { label: "Font Family" })
+    const queryLocalFonts = (window as any).queryLocalFonts
+    if (queryLocalFonts) {
+        queryLocalFonts.call(window).then((fonts: Array<{ family: string }>) => {
+            const families = [...new Set(fonts.map((font) => font.family))].sort()
+            model.setMapping(families.map((family): [string, string] => [family, family]))
+        }).catch(() => { })
+    }
+    return model
+}
+
 export function homeScreen(
     drawing: DrawingModel,
     tool: ToolModel,
@@ -82,6 +94,7 @@ export function homeScreen(
     })
     let editor = makeRef<ShapeEditor>(), vruler = makeRef<Ruler>(), hruler = makeRef<Ruler>()
     const zoom = zoomModel()
+    const fontFamily = fontFamilyModel()
     let dom = (
         <>
             <Menu
@@ -111,14 +124,17 @@ export function homeScreen(
                         name: "edit",
                         label: "Edit",
                         sub: [
-                            { name: "undo", label: "Undo", shortcut: "Ctrl+Z" },
-                            { name: "redo", label: "Redo", shortcut: "Ctrl+Y" },
-                            { name: "cut", label: "Cut", shortcut: "Ctrl+X" },
-                            { name: "copy", label: "Copy", shortcut: "Ctrl+C" },
-                            { name: "paste", label: "Paste", shortcut: "Ctrl+V" },
-                            { name: "delete", label: "Delete", shortcut: "Del" },
-                            { name: "deselect-all", label: "Deselect All", shortcut: "Ctrl+Shift+A" },
-                            { name: "select-all", label: "Select All", shortcut: "Ctrl+A" },
+                            { name: "undo", label: "Undo", shortcut: "cmd+z" },
+                            { name: "redo", label: "Redo", shortcut: "cmd+shift+z" },
+                            { separator: true },
+                            { name: "cut", label: "Cut", shortcut: "cmd+x" },
+                            { name: "copy", label: "Copy", shortcut: "cmd+c" },
+                            { name: "paste", label: "Paste", shortcut: "cmd+v" },
+                            { name: "delete", label: "Delete", shortcut: "del" },
+                            { separator: true },
+                            { name: "select-all", label: "Select All", shortcut: "cmd+a" },
+                            { name: "deselect-all", label: "Deselect All", shortcut: "cmd+shift+a" },
+                            
                         ],
                     },
                     {
@@ -179,7 +195,7 @@ export function homeScreen(
                             },
                         ],
                     },
-                    { space: true },
+                    { spacer: true },
                     { name: "help", label: "Help" },
                     { name: "settings", label: "Settings" },
                     // {
@@ -201,8 +217,12 @@ export function homeScreen(
                 &nbsp;
                 <Select model={zoom} style={{ width: "88px" }} />
                 &nbsp;
+                Font:
+                &nbsp;
+                <Select model={fontFamily} style={{ width: "160px" }} />
+                &nbsp;
                 Stroke Width:
-                <TextField model={strokeWidth} style={{width: "48px"}}/>
+                <TextField model={strokeWidth} style={{ width: "48px" }} />
                 {/* <Slider orientation="horizontal" style={{width: "100px"}} model={strokeWidth}/> */}
                 &nbsp;
                 Arrow:
