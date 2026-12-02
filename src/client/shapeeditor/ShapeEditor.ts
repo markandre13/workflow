@@ -67,7 +67,7 @@ style.textContent = `
     :host {
         display: inline-block;
         position: relative;
-        background: #f80;
+        background: #555;
         overflow: auto;
     }
     /* workaround for Safari 27.2: it keeps painting a scrollbar that is no longer needed,
@@ -83,45 +83,6 @@ style.textContent = `
         width: 100%;
         height: 100%;
         background: #fff;
-    }
-`
-
-let styleOld = document.createElement("style")
-styleOld.textContent = `
-    :host: {
-        position: relative;
-    }
-
-    .stretch {
-        position: absolute;
-        left: 0;
-        top: 0;
-        right: 0;
-        bottom: 0;
-    }
-
-    .inputCatcher {
-        overflow: hidden;
-    }
-
-    .inputCatcher:focus {
-        /* the selected shape will have the outline */
-        outline: none;
-    }
-
-    .scrollView {
-        overflow: scroll;
-        /* use background color to hide the inputCatcher */
-        background: #fff;
-    }
-
-    .cursor-blink {
-      animation: cursor-blink 1s steps(1, start) infinite;
-    }
-
-    @keyframes cursor-blink {
-        50% { opacity: 0;       }
-            100% { opacity: 1; }
     }
 `
 
