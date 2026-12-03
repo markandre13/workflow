@@ -82,7 +82,7 @@ export class StrokeAndFill extends View {
     fill: RGBA
 
     constructor(props?: HTMLElementProps & { attributes?: ShapeAttributes }) {
-        super()
+        super(props)
 
         this.stroke = { r: 0, g: 0, b: 0, a: 255 }
         this.fill = { r: 255, g: 255, b: 255, a: 255 }
