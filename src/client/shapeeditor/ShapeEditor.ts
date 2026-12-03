@@ -42,7 +42,6 @@ import { Decoration } from "./Decoration"
 import { unitDefinitions } from "client/app/unit/unitDefinitions"
 import { action } from "toad.js/appkit/Action"
 import type { ShapeAttributes } from "client/app/ShapeAttributes"
-import { AttributeType, StrokeEndType } from "shared/workflow"
 import { ShapeSelectionModel } from "./ShapeSelectionModel"
 
 interface InputEventInit extends UIEventInit {
@@ -219,6 +218,11 @@ export class ShapeEditor extends ScrollableVectorGraphics {
     pointerNowAt?: PointLike
     pointerIsDown: boolean // TODO: reuse mouseDownAt for this
 
+    /**
+     * true while the attribute models are updated from the selection, they must not be applied back to it
+     */
+    private updatingAttributes = false
+
     selectedLayer?: Layer
     layer?: SVGElement
 
@@ -291,6 +295,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
 
         // update selected shapes when stroke models change
         const updateStrokeEnds = () => {
+            if (this.updatingAttributes) return
             this.model!.setStrokeEnds(
                 this.selectedLayer!,
                 Tool.selection.shapes(),
@@ -303,6 +308,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
 
         // update selected shapes when the stroke width changes
         const updateStrokeWidth = () => {
+            if (this.updatingAttributes) return
             this.model!.setStrokeWidth(
                 this.selectedLayer!,
                 Tool.selection.shapes(),
@@ -314,22 +320,15 @@ export class ShapeEditor extends ScrollableVectorGraphics {
         // update stroke models when a single shape is selected
         if (Tool.selection === undefined) Tool.selection = new ShapeSelectionModel()
         Tool.selection.modified.add(() => {
-            if (Tool.selection.selection.size !== 1) {
+            if (!attributes || Tool.selection.empty()) {
                 return
             }
-            const [shape] = Tool.selection.selection
-            if (!attributes) {
-                return
+            this.updatingAttributes = true
+            try {
+                attributes.updateFromShapes(Tool.selection.shapes())
+            } finally {
+                this.updatingAttributes = false
             }
-            attributes.strokeStart.signal.lock()
-            attributes.strokeEnd.signal.lock()
-            attributes.strokeWidth.signal.lock()
-            attributes.strokeStart.value = shape.getAttributeValue(AttributeType.STROKE_START) ?? StrokeEndType.NONE
-            attributes.strokeEnd.value = shape.getAttributeValue(AttributeType.STROKE_END) ?? StrokeEndType.NONE
-            attributes.strokeWidth.value = shape.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1
-            attributes.strokeStart.signal.unlock()
-            attributes.strokeEnd.signal.unlock()
-            attributes.strokeWidth.signal.unlock()
         }, this)
 
         action("object|arrange|front", () => {
@@ -379,9 +378,11 @@ export class ShapeEditor extends ScrollableVectorGraphics {
             return
         this.shapeAttributes = attributes
         attributes.stroke.signal.add(() => {
+            if (this.updatingAttributes) return
             this.model!.setStrokeAndFill(this.selectedLayer!, Tool.selection.shapes(), modelColor(attributes.stroke), VALUE_UNKNOWN)
         }, this)
         attributes.fill.signal.add(() => {
+            if (this.updatingAttributes) return
             this.model!.setStrokeAndFill(this.selectedLayer!, Tool.selection.shapes(), VALUE_UNKNOWN, modelColor(attributes.fill))
         }, this)
         this.invalidate()

@@ -124,7 +124,7 @@ describe("stroke ends follow the selection", () => {
         expect(strokeEnd.value).to.equal(StrokeEndType.NONE)
     })
 
-    it("selecting several shapes leaves the stroke end models unchanged", () => {
+    it("selecting several shapes with different stroke ends sets the models to unknown without changing the shapes", () => {
         const attributes = new ShapeAttributes()
         const { strokeStart, strokeEnd } = attributes
         const editor = new ShapeEditor({ attributes })
@@ -144,7 +144,8 @@ describe("stroke ends follow the selection", () => {
         Tool.selection.set(first)
         Tool.selection.add(second)
 
-        expect(strokeStart.value).to.equal(StrokeEndType.FILLED)
+        expect(strokeStart.isUnknown()).to.be.true
         expect(strokeEnd.value).to.equal(StrokeEndType.NONE)
+        expect(first.getAttributeValue(AttributeType.STROKE_START)).to.equal(StrokeEndType.FILLED)
     })
 })
