@@ -20,7 +20,7 @@ import { Tool } from "./Tool"
 import { BoxShape } from "../shapes/BoxShape"
 import { EditorPointerEvent, ShapeEditor } from "../shapeeditor"
 import { AttributeType } from "shared/workflow"
-import { parseColor } from "client/utils/color"
+import { applyColorAttribute, modelColor } from "client/utils/color"
 
 /**
  * Create Shapes, eg. Rectangle, Circle, ...
@@ -44,19 +44,9 @@ export class ShapeTool extends Tool {
         this.shape = new this.creator()
         this.shape.setHandlePosition(0, event)
         this.shape.setHandlePosition(2, event)
-        if (event.editor.strokeAndFillModel) {
-            const stroke = parseColor(event.editor.strokeAndFillModel.stroke)
-            if (stroke) {
-                this.shape.setAttributeValue(AttributeType.STROKE_RGBA, stroke)
-            } else {
-                this.shape.clearAttribute(AttributeType.STROKE_RGBA)
-            }
-            const fill = parseColor(event.editor.strokeAndFillModel.fill)
-            if (fill) {
-                this.shape.setAttributeValue(AttributeType.FILL_RGBA, fill)
-            } else {
-                this.shape.clearAttribute(AttributeType.FILL_RGBA)
-            }
+        if (event.editor.shapeAttributes) {
+            applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
+            applyColorAttribute(this.shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))
         }
 
         let path = this.shape.getPath()

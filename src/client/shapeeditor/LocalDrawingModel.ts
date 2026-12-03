@@ -25,7 +25,8 @@ import { Operation } from "./ShapeEditor"
 import { Group } from 'client/shapes/Group'
 import { Layer } from './Layer'
 import { AttributeType, StrokeEndType } from "shared/workflow"
-import { parseColor } from "client/utils/color"
+import { applyColorAttribute } from "client/utils/color"
+import { OptionalColorValue } from "client/app/OptionalColorModel"
 
 /**
  * Drawing model for when there is no server.
@@ -55,17 +56,11 @@ export class LocalDrawingModel extends DrawingModel {
         this.signal.emit({ operation: Operation.DELETE_SHAPES, shapes: shapes })
     }
 
-    setStrokeAndFill(layer: Layer, shapes: Shape[], stroke: string, fill: string): void {
+    setStrokeAndFill(layer: Layer, shapes: Shape[], stroke: OptionalColorValue, fill: OptionalColorValue): void {
         let changedShapes: Shape[] = []
-        const strokeRGBA = parseColor(stroke)
-        const fillRGBA = parseColor(fill)
         this.forAllShapes(layer, shapes, (shape) => {
-            let changed = strokeRGBA
-                ? shape.setAttributeValue(AttributeType.STROKE_RGBA, strokeRGBA)
-                : shape.clearAttribute(AttributeType.STROKE_RGBA)
-            changed = (fillRGBA
-                ? shape.setAttributeValue(AttributeType.FILL_RGBA, fillRGBA)
-                : shape.clearAttribute(AttributeType.FILL_RGBA)) || changed
+            let changed = applyColorAttribute(shape, AttributeType.STROKE_RGBA, stroke)
+            changed = applyColorAttribute(shape, AttributeType.FILL_RGBA, fill) || changed
             if (changed) {
                 changedShapes.push(shape)
             }

@@ -42,7 +42,7 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 
 import { shape, AttributeType } from "shared/workflow"
-import { parseColor } from "client/utils/color"
+import { applyColorAttribute, modelColor } from "client/utils/color"
 import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
 
@@ -457,19 +457,9 @@ export class PenTool extends Tool {
         event.editor.outline.appendChild(this.svg)
 
         this.shape = new Path() // FIXME: won't work in client/server mode
-        if (event.editor.strokeAndFillModel) {
-            const stroke = parseColor(event.editor.strokeAndFillModel.stroke)
-            if (stroke) {
-                this.shape.setAttributeValue(AttributeType.STROKE_RGBA, stroke)
-            } else {
-                this.shape.clearAttribute(AttributeType.STROKE_RGBA)
-            }
-            const fill = parseColor(event.editor.strokeAndFillModel.fill)
-            if (fill) {
-                this.shape.setAttributeValue(AttributeType.FILL_RGBA, fill)
-            } else {
-                this.shape.clearAttribute(AttributeType.FILL_RGBA)
-            }
+        if (event.editor.shapeAttributes) {
+            applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
+            applyColorAttribute(this.shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))
         }
         event.editor.addShape(this.shape)
     }

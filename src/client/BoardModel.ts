@@ -26,6 +26,7 @@ import * as value from "shared/workflow_value"
 import * as valuetype from "shared/workflow_valuetype"
 import { DrawingEvent } from "./shapeeditor/DrawingEvent"
 import { Signal } from "toad.js/reactive/Signal"
+import { OptionalColorValue } from "client/app/OptionalColorModel"
 
 // ShapeEditor -> BoardModel -> Server -> BoardListener_impl -> ShapeEditor.updateView()
 export class BoardModel extends DrawingModel implements valuetype.BoardModel {
@@ -56,7 +57,7 @@ export class BoardModel extends DrawingModel implements valuetype.BoardModel {
 
     // TODO: these do not work over the network yet
     delete(layer: Layer, shapes: Array<Shape>): void {}
-    setStrokeAndFill(layer: Layer, shapes: Array<Shape>, stroke: string, fill: string):void {}
+    setStrokeAndFill(layer: Layer, shapes: Array<Shape>, stroke: OptionalColorValue, fill: OptionalColorValue):void {}
     setStrokeEnds(layer: Layer, shapes: Array<Shape>, start: inf.StrokeEndType, end: inf.StrokeEndType): void {}
     setStrokeWidth(layer: Layer, shapes: Array<Shape>, width: number): void {}
     bringToFront(layer: Layer, shapes: Array<Shape>): void {}

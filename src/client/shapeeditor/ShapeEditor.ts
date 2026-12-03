@@ -17,6 +17,8 @@
  */
 
 import { bind } from "client/utils/bind-decorator"
+import { modelColor } from "client/utils/color"
+import { VALUE_UNKNOWN } from "toad.js/appkit/ValueModel"
 
 import { Rectangle } from "shared/geometry/Rectangle"
 import { Point, PointLike } from "shared/geometry/Point"
@@ -24,7 +26,6 @@ import { Matrix } from "shared/geometry/Matrix"
 import { AbstractPath } from "client/paths"
 import { Shape } from "shared/workflow_valuetype"
 import { Tool } from "client/shapetools"
-import { StrokeAndFillModel } from "client/app/StrokeAndFilll"
 import { ToolModel } from "client/shapetools/ToolModel"
 import { Layer } from "./Layer"
 import { DrawingModel } from "./DrawingModel"
@@ -211,7 +212,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
     tool?: Tool // current tool
     toolModel?: ToolModel // all available tools
 
-    strokeAndFillModel?: StrokeAndFillModel
+    shapeAttributes?: ShapeAttributes
 
     // some additional mouse data commonly used by the tools
     pointerDownAt?: PointLike
@@ -278,7 +279,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
             this.setToolModel(props.tool)
         }
         if (props?.attributes) {
-            this.setStrokeAndFillModel(props.attributes.strokeAndFill)
+            this.setShapeAttributes(props.attributes)
         }
         this.setModel(props?.model)
 
@@ -373,17 +374,15 @@ export class ShapeEditor extends ScrollableVectorGraphics {
         this.invalidate()
     }
 
-    private setStrokeAndFillModel(model: StrokeAndFillModel) {
-        if (this.strokeAndFillModel === model)
+    private setShapeAttributes(attributes: ShapeAttributes) {
+        if (this.shapeAttributes === attributes)
             return
-        this.strokeAndFillModel = model
-        this.strokeAndFillModel.signal.add(() => {
-            this.model!.setStrokeAndFill(
-                this.selectedLayer!,
-                Tool.selection.shapes(),
-                this.strokeAndFillModel!.stroke,
-                this.strokeAndFillModel!.fill
-            )
+        this.shapeAttributes = attributes
+        attributes.stroke.signal.add(() => {
+            this.model!.setStrokeAndFill(this.selectedLayer!, Tool.selection.shapes(), modelColor(attributes.stroke), VALUE_UNKNOWN)
+        }, this)
+        attributes.fill.signal.add(() => {
+            this.model!.setStrokeAndFill(this.selectedLayer!, Tool.selection.shapes(), VALUE_UNKNOWN, modelColor(attributes.fill))
         }, this)
         this.invalidate()
     }

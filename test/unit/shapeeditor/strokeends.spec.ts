@@ -71,10 +71,10 @@ describe("LocalDrawingModel emits only on change", () => {
         let emits = 0
         model.signal.add(() => emits++)
 
-        model.setStrokeAndFill(layer, [shape], "#000", "#fff")
+        model.setStrokeAndFill(layer, [shape], parseColor("#000")!, parseColor("#fff")!)
         expect(emits).to.equal(0)
 
-        model.setStrokeAndFill(layer, [shape], "#f00", "#fff")
+        model.setStrokeAndFill(layer, [shape], parseColor("#f00")!, parseColor("#fff")!)
         expect(emits).to.equal(1)
     })
 })

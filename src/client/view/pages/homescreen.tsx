@@ -18,6 +18,7 @@
 
 import { StrokeAndFill } from "client/view/widgets/StrokeAndFillWidget"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
+import { parseColor } from "client/utils/color"
 import { ColorSwatchModel } from "client/view/widgets/colorswatch"
 import { ColorSwatch } from "client/view/widgets/colorswatch"
 import { ShapeEditor } from "client/shapeeditor"
@@ -86,11 +87,11 @@ export function homeScreen(
     colorSwatch: ColorSwatchModel,
     avatar: HtmlModel
 ): Fragment {
-    const { strokeAndFill, strokeStart, strokeEnd, strokeWidth } = attributes
+    const { strokeStart, strokeEnd, strokeWidth } = attributes
     // FIXME: let ColorSwatch take a closure
     // FIXME: make it possible to use Action directly
     const setcolor = new Action((data?: any) => {
-        strokeAndFill.set(data)
+        attributes.setActiveColor(parseColor(data))
     })
     let editor = makeRef<ShapeEditor>(), vruler = makeRef<Ruler>(), hruler = makeRef<Ruler>()
     const zoom = zoomModel()
@@ -261,7 +262,7 @@ export function homeScreen(
                 <ToolButton model={tool} value={k2v(tool, "zoom")} title="Zoom (Z)">
                     <img src="img/tool/zoom.svg" />
                 </ToolButton>
-                <StrokeAndFill model={strokeAndFill} />
+                <StrokeAndFill attributes={attributes} />
                 <ColorSwatch model={colorSwatch} action={setcolor} />
             </div>
 

@@ -19,6 +19,7 @@
 import { Matrix } from "shared/geometry/Matrix"
 import { Shape } from "shared/workflow_valuetype"
 import { Layer } from "./Layer"
+import { OptionalColorValue } from "client/app/OptionalColorModel"
 import { DrawingEvent } from "./DrawingEvent"
 import { Model } from "toad.js/appkit/Model"
 import { DocumentSettings } from "client/app/DocumentSettings"
@@ -32,7 +33,7 @@ export abstract class DrawingModel extends Model<DrawingEvent> {
 
     abstract add(layer: Layer, shape: Shape): void
     abstract delete(layer: Layer, shapes: Array<Shape>): void
-    abstract setStrokeAndFill(layer: Layer, shapes: Array<Shape>, stroke: string, fill: string): void
+    abstract setStrokeAndFill(layer: Layer, shapes: Array<Shape>, stroke: OptionalColorValue, fill: OptionalColorValue): void
     abstract setStrokeEnds(layer: Layer, shapes: Array<Shape>, start: StrokeEndType | undefined, end: StrokeEndType | undefined): void
     abstract setStrokeWidth(layer: Layer, shapes: Array<Shape>, width: number): void
     abstract transform(layer: Layer, shapes: Array<Shape>, matrix: Matrix): void

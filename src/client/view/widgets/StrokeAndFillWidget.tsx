@@ -17,10 +17,13 @@
  */
 
 import { bind } from "client/utils/bind-decorator"
-import { ModelView } from "toad.js/viewkit/ModelView"
-import { ref } from "toad.jsx"
+import { colorValue, modelColor, rgbaToString } from "client/utils/color"
+import { RGBA } from "shared/workflow"
+import { View } from "toad.js/viewkit/View"
+import { ALL } from "toad.js/appkit/Model"
+import { ref, type HTMLElementProps } from "toad.jsx"
 import { StrokeOrFill } from "../../app/StrokeOrFill"
-import { StrokeAndFillModel } from "../../app/StrokeAndFilll"
+import { ShapeAttributes } from "../../app/ShapeAttributes"
 
 let strokeandfillStyle = document.createElement("style")
 strokeandfillStyle.textContent = `
@@ -33,7 +36,7 @@ svg {
 }
 `
 // Remove the model and make it a tool operating on Tool.selection
-export class StrokeAndFill extends ModelView<StrokeAndFillModel> {
+export class StrokeAndFill extends View {
     svg!: SVGElement
     strokeOuterFrame!: SVGRectElement
     strokeElement!: SVGRectElement
@@ -45,14 +48,15 @@ export class StrokeAndFill extends ModelView<StrokeAndFillModel> {
     noneButtonIndicatorElement!: SVGRectElement
     strokeHitBox!: SVGRectElement
 
-    stroke: string
-    fill: string
+    shapeAttributes?: ShapeAttributes
+    stroke: RGBA
+    fill: RGBA
 
-    constructor(props?: { model?: StrokeAndFillModel }) {
+    constructor(props?: HTMLElementProps & { attributes?: ShapeAttributes }) {
         super()
 
-        this.stroke = "#000"
-        this.fill = "#fff"
+        this.stroke = { r: 0, g: 0, b: 0, a: 255 }
+        this.fill = { r: 255, g: 255, b: 255, a: 255 }
 
         this.svg = (
             <svg>
@@ -204,11 +208,21 @@ export class StrokeAndFill extends ModelView<StrokeAndFillModel> {
         this.shadowRoot!.appendChild(document.importNode(strokeandfillStyle, true))
         this.shadowRoot!.appendChild(this.svg)
 
-        if (props && props.model) this.setModel(props.model)
+        if (props && props.attributes) this.setShapeAttributes(props.attributes)
+    }
+
+    setShapeAttributes(attributes: ShapeAttributes) {
+        if (this.shapeAttributes === attributes) return
+        this.shapeAttributes = attributes
+        const update = () => this.updateView()
+        attributes.strokeOrFill.signal.add(update, this)
+        attributes.stroke.signal.add(update, this)
+        attributes.fill.signal.add(update, this)
+        this.updateView()
     }
 
     @bind focusFillBox() {
-        if (this.model) this.model.strokeOrFill = StrokeOrFill.FILL
+        if (this.shapeAttributes) this.shapeAttributes.strokeOrFill.value = StrokeOrFill.FILL
         // move the fill box in front of the stroke box
         this.svg.removeChild(this.fillElement)
         this.svg.removeChild(this.fillNoneElement)
@@ -217,7 +231,7 @@ export class StrokeAndFill extends ModelView<StrokeAndFillModel> {
     }
 
     @bind focusStrokeBox() {
-        if (this.model) this.model.strokeOrFill = StrokeOrFill.STROKE
+        if (this.shapeAttributes) this.shapeAttributes.strokeOrFill.value = StrokeOrFill.STROKE
         // move the stroke box in front of the fill box
         this.svg.removeChild(this.fillElement)
         this.svg.removeChild(this.fillNoneElement)
@@ -226,76 +240,73 @@ export class StrokeAndFill extends ModelView<StrokeAndFillModel> {
     }
 
     @bind swapStrokeAndFill() {
-        if (!this.model) return
-        this.model.signal.withLock(() => {
-            let akku
-            akku = this.model!.stroke
-            this.model!.stroke = this.model!.fill
-            this.model!.fill = akku
+        if (!this.shapeAttributes) return
+        const { stroke, fill } = this.shapeAttributes
+        stroke.signal.lock()
+        fill.signal.lock()
+        const akku = modelColor(stroke)
+        stroke.value = modelColor(fill)
+        fill.value = akku
+        stroke.signal.unlock()
+        fill.signal.unlock()
 
-            akku = this.stroke
-            this.stroke = this.fill
-            this.fill = akku
-
-            this.model!.signal.emit()
-        })
+        const swap = this.stroke
+        this.stroke = this.fill
+        this.fill = swap
     }
 
     @bind setDefaultStrokeAndFill() {
-        if (!this.model) {
-            return
-        }
-        this.model!.signal.withLock(() => {
-            this.model!.stroke = "#000"
-            this.model!.fill = "#fff"
-        })
+        if (!this.shapeAttributes) return
+        const { stroke, fill } = this.shapeAttributes
+        stroke.signal.lock()
+        fill.signal.lock()
+        stroke.value = { r: 0, g: 0, b: 0, a: 255 }
+        fill.value = { r: 255, g: 255, b: 255, a: 255 }
+        stroke.signal.unlock()
+        fill.signal.unlock()
     }
 
     @bind assignColor() {
-        if (!this.model) return
-        this.model.signal.lock()
-        switch (this.model.strokeOrFill) {
-            case StrokeOrFill.STROKE:
-                this.model.stroke = this.stroke
-                break
-            case StrokeOrFill.FILL:
-                this.model.fill = this.fill
-                break
-        }
-        this.model.signal.emit() // force assigning the current colors to the selection
-        this.model.signal.unlock()
+        const attributes = this.shapeAttributes
+        const active = attributes?.activeColor
+        if (!attributes || !active) return
+        active.value = attributes.strokeOrFill.value === StrokeOrFill.FILL ? this.fill : this.stroke
+        active.signal.emit({ type: ALL }) // force assigning the current colors to the selection
     }
 
     @bind assignNone() {
-        if (!this.model) return
-        this.model.set("none")
+        this.shapeAttributes?.setActiveColor(undefined)
     }
 
-    override updateView() {
-        if (!this.model) return
-        if (this.model.stroke !== "none") this.stroke = this.model.stroke
-        if (this.model.fill !== "none") this.fill = this.model.fill
-        this.noneButtonIndicatorElement.setAttributeNS("", "fill", this.model.get() === "none" ? "#888" : "#ddd")
-        this.colorButtonIndicatorElement.setAttributeNS("", "fill", this.model.get() !== "none" ? "#888" : "#ddd")
+    updateView() {
+        if (!this.shapeAttributes) return
+        const { stroke, fill, activeColor } = this.shapeAttributes
+        const strokeColor = colorValue(stroke)
+        const fillColor = colorValue(fill)
+        if (strokeColor) this.stroke = strokeColor
+        if (fillColor) this.fill = fillColor
+        const isNone = activeColor !== undefined && colorValue(activeColor) === undefined
+        this.noneButtonIndicatorElement.setAttributeNS("", "fill", isNone ? "#888" : "#ddd")
+        this.colorButtonIndicatorElement.setAttributeNS("", "fill", isNone ? "#ddd" : "#888")
         this.colorButtonElement.setAttributeNS(
             "",
             "fill",
-            this.model.strokeOrFill === StrokeOrFill.STROKE ? this.stroke : this.fill
+            rgbaToString(this.shapeAttributes.strokeOrFill.value === StrokeOrFill.STROKE ? this.stroke : this.fill)
         )
-        if (this.model.stroke === "none") {
+        if (strokeColor === undefined) {
             this.strokeElement.setAttributeNS("", "fill", "#fff")
             this.strokeElement.setAttributeNS("", "stroke", "#fff")
             this.strokeNoneElement.setAttributeNS("", "stroke", "#f00")
         } else {
-            this.strokeElement.setAttributeNS("", "fill", this.model.stroke)
-            this.strokeElement.setAttributeNS("", "stroke", this.model.stroke)
+            this.strokeElement.setAttributeNS("", "fill", rgbaToString(this.stroke))
+            this.strokeElement.setAttributeNS("", "stroke", rgbaToString(this.stroke))
             this.strokeNoneElement.setAttributeNS("", "stroke", "none")
         }
-        if (this.model.fill === "none") {
+        if (fillColor === undefined) {
             this.fillElement.setAttributeNS("", "fill", "#fff")
             this.fillNoneElement.setAttributeNS("", "stroke", "#f00")
         } else {
-            this.fillElement.setAttributeNS("", "fill", this.model.fill)
+            this.fillElement.setAttributeNS("", "fill", rgbaToString(this.fill))
             this.fillNoneElement.setAttributeNS("", "stroke", "none")
         }
     }

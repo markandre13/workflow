@@ -1,4 +1,37 @@
-import { RGBA } from "shared/workflow"
+import { AttributeType, RGBA } from "shared/workflow"
+import { Shape } from "client/shapes/Shape"
+import { type OptionalColorModel, type OptionalColorValue } from "client/app/OptionalColorModel"
+import { VALUE_UNKNOWN, isSpecialValue } from "toad.js/appkit/ValueModel"
+
+/**
+ * assigns the color to the shape's attribute, leaves it alone for VALUE_UNKNOWN and removes it for undefined
+ *
+ * @returns true when the shape has been changed
+ */
+export function applyColorAttribute(
+    shape: Shape,
+    type: AttributeType.STROKE_RGBA | AttributeType.FILL_RGBA,
+    color: OptionalColorValue
+): boolean {
+    if (isSpecialValue(color)) return false
+    if (color === undefined) return shape.clearAttribute(type)
+    return shape.setAttributeValue(type, { ...color })
+}
+
+/**
+ * the color of the model or undefined when it is not a color (VALUE_UNKNOWN or removed)
+ */
+export function colorValue(model: OptionalColorModel): RGBA | undefined {
+    const value = model.value
+    return value === undefined ? undefined : { ...value }
+}
+
+/**
+ * the state of the model: RGBA, VALUE_UNKNOWN or undefined
+ */
+export function modelColor(model: OptionalColorModel): OptionalColorValue {
+    return model.isUnknown() ? VALUE_UNKNOWN : colorValue(model)
+}
 
 export function rgbaToString(rgba: RGBA | null | undefined): string {
     if (!rgba) {

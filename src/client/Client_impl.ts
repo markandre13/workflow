@@ -35,6 +35,7 @@ import { DrawingModel } from "client/shapeeditor"
 import { homeScreen } from "client/view/pages/homescreen"
 import { ShapeAttributes } from "./app/ShapeAttributes"
 import { ColorSwatchModel } from "client/view/widgets/colorswatch"
+import { parseColor } from "client/utils/color"
 import * as xdb from "./utils/indexeddb"
 import { Layer } from "./shapeeditor/Layer"
 import { ExportDrawingDialog } from "./view/dialogs/ExportDrawingDialog"
@@ -163,7 +164,7 @@ export class Client_impl extends Client_skel {
         const attributes = new ShapeAttributes()
         const colorSwatch = new ColorSwatchModel()
         action("setcolor", (data?: any) => {
-            attributes.strokeAndFill.set(data)
+            attributes.setActiveColor(parseColor(data))
         })
 
         const avatar = this.createAvatarModel("img/avatars/whale.svg") // FIXME: hack which only works only for offline
