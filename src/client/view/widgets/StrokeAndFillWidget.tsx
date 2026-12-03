@@ -72,6 +72,7 @@ export class StrokeAndFill extends View {
     colorButtonIndicatorElement!: SVGRectElement
     noneButtonIndicatorElement!: SVGRectElement
     strokeHitBox!: SVGRectElement
+    hack!: SVGRectElement
     fillUnknownElement!: SVGForeignObjectElement
     strokeUnknownElement!: SVGForeignObjectElement
     colorUnknownElement!: SVGForeignObjectElement
@@ -96,8 +97,16 @@ export class StrokeAndFill extends View {
         const colorButtonIndicatorElementRef = makeRef<SVGRectElement>()
         const colorButtonElementRef = makeRef<SVGRectElement>()
         const noneButtonIndicatorElementRef = makeRef<SVGRectElement>()
+        const hackRef = makeRef<SVGRectElement>()
         this.svg = (
             <svg>
+                <defs>
+                    {/* the stroke area is see-through, except for the corner shared with the fill color */}
+                    <mask id="stroke-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="41" height="60">
+                        <rect x="0" y="0" width="41" height="60" fill="#fff" />
+                        <path d="M 28.5 22.5 L 31.5 22.5 L 31.5 31.5 L 22.5 31.5 L 22.5 28.5 L 28.5 28.5 Z" stroke="#000" fill="#000" />
+                    </mask>
+                </defs>
                 {/* fill color */}
                 <rect
                     x="0.5"
@@ -128,6 +137,7 @@ export class StrokeAndFill extends View {
                     height="27"
                     stroke="#000"
                     fill="#fff"
+                    mask="url(#stroke-mask)"
                     ref={strokeOuterFrameRef}
                 />
                 <rect
@@ -137,6 +147,7 @@ export class StrokeAndFill extends View {
                     height="23"
                     stroke="#000"
                     fill="#000"
+                    mask="url(#stroke-mask)"
                     ref={strokeElementRef}
                 />
                 <line
@@ -147,10 +158,21 @@ export class StrokeAndFill extends View {
                     stroke="#f00"
                     strokeWidth="2"
                     strokeLinecap="round"
+                    mask="url(#stroke-mask)"
                     ref={strokeNoneElementRef}
                 />
-                <rect x="20.5" y="20.5" width="13" height="13" stroke="#fff" fill="#fff" />
-                <rect x="21.5" y="21.5" width="11" height="11" stroke="#000" fill="none" />
+                <rect x="20.5" y="20.5" width="13" height="13" stroke="#fff" fill="#fff" mask="url(#stroke-mask)" />
+                <rect
+                    x="21.5"
+                    y="21.5"
+                    width="6"
+                    height="6"
+                    stroke="#000"
+                    fill="#000"
+                    ref={hackRef}
+                    onmousedown={this.focusFillBox}
+                />
+                <rect x="21.5" y="21.5" width="11" height="11" stroke="#000" fill="none" mask="url(#stroke-mask)" />
                 <rect
                     x="13.5"
                     y="13.5"
@@ -251,6 +273,7 @@ export class StrokeAndFill extends View {
         this.colorButtonIndicatorElement = colorButtonIndicatorElementRef.current!
         this.colorButtonElement = colorButtonElementRef.current!
         this.noneButtonIndicatorElement = noneButtonIndicatorElementRef.current!
+        this.hack = hackRef.current
 
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.appendChild(document.importNode(strokeandfillStyle, true))
@@ -409,6 +432,7 @@ export class StrokeAndFill extends View {
         } else {
             this.fillElement.setAttributeNS("", "fill", rgbaToString(this.fill))
             this.fillNoneElement.setAttributeNS("", "stroke", "none")
+            this.hack.setAttributeNS("", "fill", rgbaToString(this.fill))
         }
     }
 }
