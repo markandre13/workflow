@@ -19,6 +19,8 @@
 import { Tool } from "./Tool"
 import { BoxShape } from "../shapes/BoxShape"
 import { EditorPointerEvent, ShapeEditor } from "../shapeeditor"
+import { AttributeType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 
 /**
  * Create Shapes, eg. Rectangle, Circle, ...
@@ -43,8 +45,18 @@ export class ShapeTool extends Tool {
         this.shape.setHandlePosition(0, event)
         this.shape.setHandlePosition(2, event)
         if (event.editor.strokeAndFillModel) {
-            this.shape.stroke = event.editor.strokeAndFillModel.stroke
-            this.shape.fill = event.editor.strokeAndFillModel.fill
+            const stroke = parseColor(event.editor.strokeAndFillModel.stroke)
+            if (stroke) {
+                this.shape.setAttributeValue(AttributeType.STROKE_RGBA, stroke)
+            } else {
+                this.shape.clearAttribute(AttributeType.STROKE_RGBA)
+            }
+            const fill = parseColor(event.editor.strokeAndFillModel.fill)
+            if (fill) {
+                this.shape.setAttributeValue(AttributeType.FILL_RGBA, fill)
+            } else {
+                this.shape.clearAttribute(AttributeType.FILL_RGBA)
+            }
         }
 
         let path = this.shape.getPath()

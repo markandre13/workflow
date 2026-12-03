@@ -22,6 +22,8 @@ import { BoxShape } from "./BoxShape"
 import * as valuetype from "shared/workflow_valuetype"
 import * as value     from "shared/workflow_value"
 
+import { AttributeType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 import { WordWrap } from "client/wordwrap/wordwrap"
 import { TextSource } from "client/wordwrap/TextSource"
 
@@ -29,8 +31,7 @@ export class Text extends BoxShape implements valuetype.shape.Text {
     textSource!: TextSource
     constructor(init?: Partial<Text>) {
         super(init)
-        this.stroke = "none"
-        this.fill = "#000"
+        this.setAttributeValue(AttributeType.FILL_RGBA, parseColor("#000")!)
         value.shape.initText(this, init)   
     }
 

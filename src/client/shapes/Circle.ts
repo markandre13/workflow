@@ -19,6 +19,8 @@
 import { PointLike } from "shared/geometry/Point"
 import { Path } from "client/paths"
 import { BoxShape } from "./BoxShape"
+import { AttributeType } from "shared/workflow"
+import { rgbaToString } from "client/utils/color"
 
 import * as valuetype from "shared/workflow_valuetype"
 import * as value     from "shared/workflow_value"
@@ -33,7 +35,7 @@ export class Circle extends BoxShape implements valuetype.shape.Circle {
         if (dx < 0.0)
             phi = phi + Math.PI
         let ex = rx * Math.cos(phi), ey = ry * Math.sin(phi)
-        if (this.fill !== "none") {
+        if (this.getAttributeValue(AttributeType.FILL_RGBA)) {
             let d = Math.sqrt(dx * dx + dy * dy) - Math.sqrt(ex * ex + ey * ey)
             if (d < 0.0)
                 return BoxShape.SHAPE_RANGE/4*3
@@ -54,9 +56,9 @@ export class Circle extends BoxShape implements valuetype.shape.Circle {
         if (!svg)
             svg = document.createElementNS("http://www.w3.org/2000/svg", "path") 
         svg.setAttributeNS("", "d", (path as Path).toString())
-        svg.setAttributeNS("", "stroke-width", String(this.strokeWidth))
-        svg.setAttributeNS("", "stroke", this.stroke)
-        svg.setAttributeNS("", "fill", this.fill)
+        svg.setAttributeNS("", "stroke-width", String(this.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1))
+        svg.setAttributeNS("", "stroke", rgbaToString(this.getAttributeValue(AttributeType.STROKE_RGBA)))
+        svg.setAttributeNS("", "fill", rgbaToString(this.getAttributeValue(AttributeType.FILL_RGBA)))
         return svg
     }
 }

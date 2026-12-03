@@ -28,6 +28,8 @@ import * as shape from "./shapes"
 import { Path } from "./shapes/Path.js"
 
 import { Layer } from "./shapeeditor/Layer.js"
+import { AttributeType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 import { BoardModel } from "./BoardModel"
 import { Client_impl } from "./Client_impl"
 
@@ -91,9 +93,9 @@ async function testCase() {
     // expect: editor.scrollLeft = 0, editor.svg.viewBox.baseVal.x = 0
 
     // add rectangle left outside the window
-    r.stroke = "#000"
-    r.strokeWidth = 1
-    r.fill = "#f80"
+    r.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+    r.clearAttribute(AttributeType.STROKE_WIDTH)
+    r.setAttributeValue(AttributeType.FILL_RGBA, parseColor("#f80")!)
     model.add(editor.selectedLayer!, r)
     await screenSync()
     console.log(`B editor.scrollLeft = ${editor.scrollLeft}, viewbox.x=${editor.svg.viewBox.baseVal.x}`)

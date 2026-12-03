@@ -19,6 +19,8 @@
 import { PointLike } from "shared/geometry/Point"
 import { AbstractPath, Path } from "../paths"
 import { BoxShape } from "./BoxShape"
+import { AttributeType } from "shared/workflow"
+import { rgbaToString } from "client/utils/color"
 import * as valuetype from "shared/workflow_valuetype"
 import * as value     from "shared/workflow_value"
 
@@ -47,9 +49,9 @@ export class Rectangle extends BoxShape implements valuetype.shape.Rectangle {
         // console.log(`Rectangle.updateSVG()`)
         // console.log(this)
         svg.setAttributeNS("", "d", (path as Path).toString())
-        svg.setAttributeNS("", "stroke-width", String(this.strokeWidth))
-        svg.setAttributeNS("", "stroke", this.stroke)
-        svg.setAttributeNS("", "fill", this.fill)
+        svg.setAttributeNS("", "stroke-width", String(this.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1))
+        svg.setAttributeNS("", "stroke", rgbaToString(this.getAttributeValue(AttributeType.STROKE_RGBA)))
+        svg.setAttributeNS("", "fill", rgbaToString(this.getAttributeValue(AttributeType.FILL_RGBA)))
         return svg
     }
 }

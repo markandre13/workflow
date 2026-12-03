@@ -27,6 +27,8 @@ import { Matrix } from "shared/geometry/Matrix"
 import * as shape from "client/shapes"
 import { Tool, ArrangeToolState } from "client/shapetools"
 import { ShapeEditorScene } from "../ShapeEditorScene"
+import { AttributeType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 
 describe("ShapeEditor", function() {
     beforeAll(async function() {
@@ -307,8 +309,8 @@ describe("ShapeEditor", function() {
                     p.appendRect(r0)
                     let fig = new Path(p)
                     fig.id = ++scene.id
-                    fig.stroke = "#000"
-                    fig.fill = "rgba(255,0,0,0.2)"
+                    fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+                    fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
                     scene.model.add(scene.model.layers[0], fig)
                     scene.shapes.push(fig)
 
@@ -548,8 +550,8 @@ describe("ShapeEditor", function() {
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
                     let fig = new shape.Rectangle(rectangle)
-                    fig.stroke = "#000"
-                    fig.fill = "rgba(255,0,0,0.2)"
+                    fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+                    fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
                     scene.addShape(fig)
                     scene.selectShape()
@@ -572,8 +574,8 @@ describe("ShapeEditor", function() {
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
                     let fig = new shape.Rectangle(rectangle)
-                    fig.stroke = "#000"
-                    fig.fill = "rgba(255,0,0,0.2)"
+                    fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+                    fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
                     scene.addShape(fig)
                     scene.selectShape()
@@ -598,8 +600,8 @@ describe("ShapeEditor", function() {
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50, y: 50 }, size: { width: 20, height: 30 } })
                     let fig = new shape.Rectangle(rectangle)
-                    fig.stroke = "#000"
-                    fig.fill = "rgba(255,0,0,0.2)"
+                    fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+                    fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
                     scene.addShape(fig)
                     scene.selectShape()
@@ -636,8 +638,8 @@ describe("ShapeEditor", function() {
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
                     let fig = new shape.Rectangle(rectangle)
-                    fig.stroke = "#000"
-                    fig.fill = "rgba(255,0,0,0.2)"
+                    fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+                    fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
                     scene.addShape(fig)
                     scene.selectShape()

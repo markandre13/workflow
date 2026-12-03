@@ -1,3 +1,12 @@
+import { RGBA } from "shared/workflow"
+
+export function rgbaToString(rgba: RGBA | null | undefined): string {
+    if (!rgba) {
+        return "none"
+    }
+    return `rgba(${rgba.r},${rgba.g},${rgba.b},${rgba.a / 255})`
+}
+
 export function parseColor(color: string) {
     color = color.trim()
     if (color === "none") {

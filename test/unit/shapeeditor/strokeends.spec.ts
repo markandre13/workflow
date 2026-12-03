@@ -6,7 +6,8 @@ import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { Tool } from "client/shapetools"
 import { ShapeSelectionModel } from "client/shapeeditor/ShapeSelectionModel"
 import { Path } from "client/shapes/Path"
-import { StrokeEndType } from "shared/workflow"
+import { AttributeType, StrokeEndType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
 
 let nextId = 1
@@ -27,12 +28,12 @@ describe("Path shows its stroke ends when they change", () => {
         const plain = path.updateSVG(raw, layer, undefined)
         layer.appendChild(plain)
 
-        path.strokeEnd = StrokeEndType.SIMPLE
+        path.setAttributeValue(AttributeType.STROKE_END, StrokeEndType.SIMPLE)
         const withEnd = path.updateSVG(raw, layer, plain)
         expect(withEnd).to.be.instanceOf(SVGGElement)
         expect(Array.from(layer.children)).to.deep.equal([withEnd])
 
-        path.strokeEnd = undefined
+        path.clearAttribute(AttributeType.STROKE_END)
         const without = path.updateSVG(raw, layer, withEnd)
         expect(without).to.be.instanceOf(SVGPathElement)
         expect(Array.from(layer.children)).to.deep.equal([without])
@@ -47,7 +48,7 @@ describe("LocalDrawingModel emits only on change", () => {
         const layer = new Layer()
         model.layers.push(layer)
         const shape = rectangle()
-        shape.strokeStart = StrokeEndType.FILLED
+        shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         layer.data.push(shape)
         let emits = 0
         model.signal.add(() => emits++)
@@ -64,8 +65,8 @@ describe("LocalDrawingModel emits only on change", () => {
         const layer = new Layer()
         model.layers.push(layer)
         const shape = rectangle()
-        shape.stroke = "#000"
-        shape.fill = "#fff"
+        shape.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+        shape.setAttributeValue(AttributeType.FILL_RGBA, parseColor("#fff")!)
         layer.data.push(shape)
         let emits = 0
         model.signal.add(() => emits++)
@@ -93,8 +94,8 @@ describe("stroke ends follow the selection", () => {
         editor.setModel(model)
 
         const shape = rectangle()
-        shape.strokeStart = StrokeEndType.FILLED
-        shape.strokeEnd = StrokeEndType.SIMPLE
+        shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
+        shape.setAttributeValue(AttributeType.STROKE_END, StrokeEndType.SIMPLE)
         editor.addShape(shape)
 
         Tool.selection.set(shape)
@@ -131,7 +132,7 @@ describe("stroke ends follow the selection", () => {
 
         const first = rectangle()
         const second = rectangle()
-        first.strokeStart = StrokeEndType.FILLED
+        first.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         editor.addShape(first)
         editor.addShape(second)
 

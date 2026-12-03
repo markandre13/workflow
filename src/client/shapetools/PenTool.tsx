@@ -41,7 +41,8 @@ import { distancePointToPoint, pointMinusPoint, pointPlusPoint, pointMultiplyNum
 import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 
-import { shape } from "shared/workflow"
+import { shape, AttributeType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
 
@@ -457,8 +458,18 @@ export class PenTool extends Tool {
 
         this.shape = new Path() // FIXME: won't work in client/server mode
         if (event.editor.strokeAndFillModel) {
-            this.shape.stroke = event.editor.strokeAndFillModel.stroke
-            this.shape.fill = event.editor.strokeAndFillModel.fill
+            const stroke = parseColor(event.editor.strokeAndFillModel.stroke)
+            if (stroke) {
+                this.shape.setAttributeValue(AttributeType.STROKE_RGBA, stroke)
+            } else {
+                this.shape.clearAttribute(AttributeType.STROKE_RGBA)
+            }
+            const fill = parseColor(event.editor.strokeAndFillModel.fill)
+            if (fill) {
+                this.shape.setAttributeValue(AttributeType.FILL_RGBA, fill)
+            } else {
+                this.shape.clearAttribute(AttributeType.FILL_RGBA)
+            }
         }
         event.editor.addShape(this.shape)
     }

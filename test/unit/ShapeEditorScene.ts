@@ -29,6 +29,8 @@ import {
 import { Rectangle } from "shared/geometry/Rectangle"
 import { Point, PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
+import { AttributeType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 
 interface KeyboardOption {
     shift?: boolean
@@ -128,8 +130,8 @@ export class ShapeEditorScene {
             rectangle = new Rectangle()
         let fig = new shape.Rectangle(rectangle)
         fig.id = ++this.id
-        fig.stroke = "#000"
-        fig.fill = "rgba(255,0,0,0.2)"
+        fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+        fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
         if (center !== undefined && radiant !== undefined) {
             let transform = new Matrix()
             transform.translate(pointMinus(center))

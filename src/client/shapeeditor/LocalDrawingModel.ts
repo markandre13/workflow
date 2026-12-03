@@ -24,7 +24,8 @@ import { DrawingModel } from "./DrawingModel"
 import { Operation } from "./ShapeEditor"
 import { Group } from 'client/shapes/Group'
 import { Layer } from './Layer'
-import { StrokeEndType } from "shared/workflow"
+import { AttributeType, StrokeEndType } from "shared/workflow"
+import { parseColor } from "client/utils/color"
 
 /**
  * Drawing model for when there is no server.
@@ -56,12 +57,16 @@ export class LocalDrawingModel extends DrawingModel {
 
     setStrokeAndFill(layer: Layer, shapes: Shape[], stroke: string, fill: string): void {
         let changedShapes: Shape[] = []
+        const strokeRGBA = parseColor(stroke)
+        const fillRGBA = parseColor(fill)
         this.forAllShapes(layer, shapes, (shape) => {
-            shape.stroke = stroke
-            shape.fill = fill
-            if (shape.stroke !== stroke || shape.fill !== fill) {
-                shape.stroke = stroke
-                shape.fill = fill
+            let changed = strokeRGBA
+                ? shape.setAttributeValue(AttributeType.STROKE_RGBA, strokeRGBA)
+                : shape.clearAttribute(AttributeType.STROKE_RGBA)
+            changed = (fillRGBA
+                ? shape.setAttributeValue(AttributeType.FILL_RGBA, fillRGBA)
+                : shape.clearAttribute(AttributeType.FILL_RGBA)) || changed
+            if (changed) {
                 changedShapes.push(shape)
             }
         })
@@ -73,9 +78,13 @@ export class LocalDrawingModel extends DrawingModel {
     setStrokeEnds(layer: Layer, shapes: Shape[], start: StrokeEndType | undefined, end: StrokeEndType | undefined): void {
         let changedShapes: Shape[] = []
         this.forAllShapes(layer, shapes, (shape) => {
-            if (shape.strokeStart !== start || shape.strokeEnd !== end) {
-                shape.strokeStart = start
-                shape.strokeEnd = end
+            let changed = start !== undefined && start !== StrokeEndType.NONE
+                ? shape.setAttributeValue(AttributeType.STROKE_START, start)
+                : shape.clearAttribute(AttributeType.STROKE_START)
+            changed = (end !== undefined && end !== StrokeEndType.NONE
+                ? shape.setAttributeValue(AttributeType.STROKE_END, end)
+                : shape.clearAttribute(AttributeType.STROKE_END)) || changed
+            if (changed) {
                 changedShapes.push(shape)
             }
         })
@@ -87,8 +96,10 @@ export class LocalDrawingModel extends DrawingModel {
     setStrokeWidth(layer: Layer, shapes: Shape[], width: number): void {
         let changedShapes: Shape[] = []
         this.forAllShapes(layer, shapes, (shape) => {
-            if (shape.strokeWidth !== width) {
-                shape.strokeWidth = width
+            const changed = width !== 1
+                ? shape.setAttributeValue(AttributeType.STROKE_WIDTH, width)
+                : shape.clearAttribute(AttributeType.STROKE_WIDTH)
+            if (changed) {
                 changedShapes.push(shape)
             }
         })

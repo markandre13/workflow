@@ -6,6 +6,7 @@ import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { Tool } from "client/shapetools"
 import { ShapeSelectionModel } from "client/shapeeditor/ShapeSelectionModel"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
+import { AttributeType } from "shared/workflow"
 
 let nextId = 1
 
@@ -36,8 +37,8 @@ describe("stroke width follows the selection", () => {
 
         strokeWidth.value = 4
 
-        expect(first.strokeWidth).to.equal(4)
-        expect(second.strokeWidth).to.equal(4)
+        expect(first.getAttributeValue(AttributeType.STROKE_WIDTH)).to.equal(4)
+        expect(second.getAttributeValue(AttributeType.STROKE_WIDTH)).to.equal(4)
     })
 
     it("selecting a single shape sets the stroke width model to its width", () => {
@@ -49,7 +50,7 @@ describe("stroke width follows the selection", () => {
         editor.setModel(model)
 
         const shape = rectangle()
-        shape.strokeWidth = 6
+        shape.setAttributeValue(AttributeType.STROKE_WIDTH, 6)
         editor.addShape(shape)
 
         Tool.selection.set(shape)
@@ -66,14 +67,14 @@ describe("stroke width follows the selection", () => {
         editor.setModel(model)
 
         const first = rectangle()
-        first.strokeWidth = 3
+        first.setAttributeValue(AttributeType.STROKE_WIDTH, 3)
         const second = rectangle()
         editor.addShape(first)
         editor.addShape(second)
         Tool.selection.set(first)
         Tool.selection.add(second)
 
-        expect(first.strokeWidth).to.equal(3)
-        expect(second.strokeWidth).to.equal(1)
+        expect(first.getAttributeValue(AttributeType.STROKE_WIDTH)).to.equal(3)
+        expect(second.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1).to.equal(1)
     })
 })

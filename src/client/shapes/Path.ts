@@ -22,10 +22,11 @@ import { Matrix } from "shared/geometry/Matrix"
 import { mirrorPoint } from "shared/geometry"
 import { AbstractPath, Path as RawPath } from "../paths"
 import { Shape } from "./Shape"
-import { shape, StrokeEndType } from "shared/workflow"
+import { shape, StrokeEndType, AttributeType } from "shared/workflow"
 import * as valuetype from "shared/workflow_valuetype"
 import * as value from "shared/workflow_value"
 import { arrow2path } from "client/view/pages/arrow2path"
+import { parseColor, rgbaToString } from "client/utils/color"
 const AnchorType = shape.AnchorType
 
 export class Path extends Shape implements valuetype.shape.Path {
@@ -39,7 +40,7 @@ export class Path extends Shape implements valuetype.shape.Path {
             super(init)
             value.shape.initPath(this, init)
         }
-        this.stroke = "#000"
+        this.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
     }
 
     clone(): Path {
@@ -459,8 +460,11 @@ export class Path extends Shape implements valuetype.shape.Path {
             sStart: SVGPathElement | undefined,
             sEnd: SVGPathElement | undefined
 
-        let start = this.strokeStart
-        let end = this.strokeEnd
+        const stroke = rgbaToString(this.getAttributeValue(AttributeType.STROKE_RGBA))
+        const fill = rgbaToString(this.getAttributeValue(AttributeType.FILL_RGBA))
+        const strokeWidth = String(this.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1)
+        let start = this.getAttributeValue(AttributeType.STROKE_START) ?? undefined
+        let end = this.getAttributeValue(AttributeType.STROKE_END) ?? undefined
 
         const rawPath = (path as RawPath)
         const data = rawPath.data
@@ -495,8 +499,8 @@ export class Path extends Shape implements valuetype.shape.Path {
                 10, 10
             )
             sStart.setAttributeNS(null, "d", d)
-            sStart.setAttributeNS(null, "stroke-width", String(this.strokeWidth))
-            sStart.setAttributeNS(null, "stroke", this.stroke)
+            sStart.setAttributeNS(null, "stroke-width", strokeWidth)
+            sStart.setAttributeNS(null, "stroke", stroke)
             switch (start) {
                 case StrokeEndType.SIMPLE:
                     sStart.setAttributeNS(null, "fill", "none")
@@ -504,10 +508,10 @@ export class Path extends Shape implements valuetype.shape.Path {
                 case StrokeEndType.FILLED:
                 case StrokeEndType.FILLED_CONCAVE:
                 case StrokeEndType.FILLED_CONVEX:
-                    sStart.setAttributeNS(null, "fill", this.stroke)
+                    sStart.setAttributeNS(null, "fill", stroke)
                     break
                 default:
-                    sStart.setAttributeNS(null, "fill", this.fill)
+                    sStart.setAttributeNS(null, "fill", fill)
             }
         }
         if (end) {
@@ -528,8 +532,8 @@ export class Path extends Shape implements valuetype.shape.Path {
                 )
             }
             sEnd.setAttributeNS(null, "d", d)
-            sEnd.setAttributeNS(null, "stroke-width", String(this.strokeWidth))
-            sEnd.setAttributeNS(null, "stroke", this.stroke)
+            sEnd.setAttributeNS(null, "stroke-width", strokeWidth)
+            sEnd.setAttributeNS(null, "stroke", stroke)
             switch (end) {
                 case StrokeEndType.SIMPLE:
                     sEnd.setAttributeNS(null, "fill", "none")
@@ -537,19 +541,19 @@ export class Path extends Shape implements valuetype.shape.Path {
                 case StrokeEndType.FILLED:
                 case StrokeEndType.FILLED_CONCAVE:
                 case StrokeEndType.FILLED_CONVEX:
-                    sEnd.setAttributeNS(null, "fill", this.stroke)
+                    sEnd.setAttributeNS(null, "fill", stroke)
                     break
                 default:
-                    sEnd.setAttributeNS(null, "fill", this.fill)
+                    sEnd.setAttributeNS(null, "fill", fill)
             }
 
         }
         sPath.setAttributeNS(null, "d", rawPath.toString())
-        sPath.setAttributeNS(null, "stroke-width", String(this.strokeWidth))
-        sPath.setAttributeNS(null, "stroke", this.stroke)
+        sPath.setAttributeNS(null, "stroke-width", strokeWidth)
+        sPath.setAttributeNS(null, "stroke", stroke)
 
         if (isClosed) {
-            sPath.setAttributeNS(null, "fill", this.fill)
+            sPath.setAttributeNS(null, "fill", fill)
         } else {
             sPath.setAttributeNS(null, "fill", "none")
         }
@@ -569,7 +573,7 @@ export class Path extends Shape implements valuetype.shape.Path {
     override distance(pt: PointLike): number {
         const path = this.getPath() // FIXME: slow
         // TODO: consider range/scale, or is pt already in shape coordinates?
-        if (this.fill !== "none" && path.contains(pt)) {
+        if (this.getAttributeValue(AttributeType.FILL_RGBA) && path.contains(pt)) {
             return Shape.SHAPE_RANGE / 4 * 3 // TODO: path.distance() is in shape coordinates, this one should be in screen coordinates
         }
         return path.distance(pt)

@@ -41,7 +41,7 @@ import { Decoration } from "./Decoration"
 import { unitDefinitions } from "client/app/unit/unitDefinitions"
 import { action } from "toad.js/appkit/Action"
 import type { ShapeAttributes } from "client/app/ShapeAttributes"
-import { StrokeEndType } from "shared/workflow"
+import { AttributeType, StrokeEndType } from "shared/workflow"
 import { ShapeSelectionModel } from "./ShapeSelectionModel"
 
 interface InputEventInit extends UIEventInit {
@@ -323,9 +323,9 @@ export class ShapeEditor extends ScrollableVectorGraphics {
             attributes.strokeStart.signal.lock()
             attributes.strokeEnd.signal.lock()
             attributes.strokeWidth.signal.lock()
-            attributes.strokeStart.value = shape.strokeStart ?? StrokeEndType.NONE
-            attributes.strokeEnd.value = shape.strokeEnd ?? StrokeEndType.NONE
-            attributes.strokeWidth.value = shape.strokeWidth
+            attributes.strokeStart.value = shape.getAttributeValue(AttributeType.STROKE_START) ?? StrokeEndType.NONE
+            attributes.strokeEnd.value = shape.getAttributeValue(AttributeType.STROKE_END) ?? StrokeEndType.NONE
+            attributes.strokeWidth.value = shape.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1
             attributes.strokeStart.signal.unlock()
             attributes.strokeEnd.signal.unlock()
             attributes.strokeWidth.signal.unlock()

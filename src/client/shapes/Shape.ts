@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Attribute, AttributeType, _Attribute_strokeRGBA, _Attribute_fillRGBA, _Attribute_strokeWidth, StrokeEndType } from "shared/workflow"
+import { Attribute, AttributeType, StrokeEndType, RGBA } from "shared/workflow"
 import * as value from "shared/workflow_value"
 import * as valuetype from "shared/workflow_valuetype"
 import { Path, AbstractPath } from "../paths"
@@ -24,7 +24,22 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { GIOPDecoder } from "corba.js"
-import { parseColor } from "client/utils/color"
+import { deepEqual } from "toad.js/util/deepEqual"
+
+type AttributeSetterRequest =
+    | [type: AttributeType.STROKE_RGBA, value: RGBA]
+    | [type: AttributeType.FILL_RGBA, value: RGBA]
+    | [type: AttributeType.STROKE_WIDTH, value: number]
+    | [type: AttributeType.STROKE_START, value: StrokeEndType]
+    | [type: AttributeType.STROKE_END, value: StrokeEndType]
+
+type AttributeGetterResponse = {
+    [AttributeType.STROKE_RGBA]: RGBA
+    [AttributeType.FILL_RGBA]: RGBA
+    [AttributeType.STROKE_WIDTH]: number
+    [AttributeType.STROKE_START]: StrokeEndType
+    [AttributeType.STROKE_END]: StrokeEndType
+}
 
 /**
  * The base class of a shapes like rectangle, circle, bezier curve, text, image, etc
@@ -47,122 +62,69 @@ export abstract class Shape implements valuetype.Shape {
         value.initShape(this, init)
     }
 
-    // TODO: the attribute code is much too complicated
-    protected _getAttribute(type: AttributeType): Attribute | undefined {
-        for (let i = 0; i < this.attributes.length; ++i) {
-            if (this.attributes[i].type === type) {
-                return this.attributes[i]
-            }
+    setAttributeValue(...[type, value]: AttributeSetterRequest): boolean {
+        switch (type) {
+            case AttributeType.STROKE_RGBA: return this.setAttribute({ type, strokeRGBA: value })
+            case AttributeType.FILL_RGBA: return this.setAttribute({ type, fillRGBA: value })
+            case AttributeType.STROKE_WIDTH: return this.setAttribute({ type, strokeWidth: value })
+            case AttributeType.STROKE_START: return this.setAttribute({ type, strokeStart: value })
+            case AttributeType.STROKE_END: return this.setAttribute({ type, strokeEnd: value })
         }
-        return undefined
     }
 
-    protected _setAttribute(attribute: Attribute) {
+    getAttributeValue<T extends AttributeType>(type: T): AttributeGetterResponse[T] | null | undefined {
+        const attr = this.getAttribute(type)
+        if (!attr) {
+            return attr
+        }
+        switch (attr.type) {
+            case AttributeType.STROKE_RGBA: return attr.strokeRGBA as AttributeGetterResponse[T]
+            case AttributeType.FILL_RGBA: return attr.fillRGBA as AttributeGetterResponse[T]
+            case AttributeType.STROKE_WIDTH: return attr.strokeWidth as AttributeGetterResponse[T]
+            case AttributeType.STROKE_START: return attr.strokeStart as AttributeGetterResponse[T]
+            case AttributeType.STROKE_END: return attr.strokeEnd as AttributeGetterResponse[T]
+        }
+    }
+
+    setAttribute(attribute: Attribute): boolean {
         for (let i = 0; i < this.attributes.length; ++i) {
             if (this.attributes[i].type === attribute.type) {
+                if (deepEqual(this.attributes[i], attribute)) {
+                    return false
+                }
                 this.attributes[i] = attribute
-                return
+                return true
             }
         }
         this.attributes.push(attribute)
+        return true
     }
 
-    protected _clearAttribute(type: AttributeType) {
+    clearAttribute(type: AttributeType): boolean {
         for (let i = 0; i < this.attributes.length; ++i) {
             if (this.attributes[i].type === type) {
                 this.attributes.splice(i, 1)
-                return
+                return true
             }
         }
+        return false
     }
 
-    set strokeStart(type: StrokeEndType | undefined) {
-        if (type === undefined || type === StrokeEndType.NONE) {
-            this._clearAttribute(AttributeType.STROKE_START)
-        } else {
-            this._setAttribute({
-                type: AttributeType.STROKE_START,
-                strokeStart: type
-            })
+    /**
+     * 
+     * @param type 
+     * @returns 
+     *   * the attribute if found
+     *   * undefined if the shape does not support the attribute
+     *   * null if the attribute is supported by the shape but has not been set
+     */
+    getAttribute(type: AttributeType): Attribute | undefined | null {
+        for (let a of this.attributes) {
+            if (a.type === type) {
+                return a
+            }
         }
-    }
-
-    get strokeEnd(): StrokeEndType | undefined {
-        const a = this._getAttribute(AttributeType.STROKE_END)
-        return a?.type === AttributeType.STROKE_END ? a.strokeEnd : undefined
-    }
-
-    set strokeEnd(type: StrokeEndType | undefined) {
-        if (type === undefined || type === StrokeEndType.NONE) {
-            this._clearAttribute(AttributeType.STROKE_END)
-        } else {
-            this._setAttribute({
-                type: AttributeType.STROKE_END,
-                strokeEnd: type
-            })
-        }
-    }
-
-    get strokeStart(): StrokeEndType | undefined {
-        const a = this._getAttribute(AttributeType.STROKE_START)
-        return a?.type === AttributeType.STROKE_START ? a.strokeStart : undefined
-    }
-
-    get stroke(): string {
-        const a = this._getAttribute(AttributeType.STROKE_RGBA)
-        if (a?.type !== AttributeType.STROKE_RGBA)
-            return "none"
-        return `rgba(${a.strokeRGBA.r},${a.strokeRGBA.g},${a.strokeRGBA.b},${a.strokeRGBA.a / 255})`
-    }
-
-    set stroke(color: string) {
-        const rgba = parseColor(color)
-        if (rgba === undefined) {
-            this._clearAttribute(AttributeType.STROKE_RGBA)
-            this._clearAttribute(AttributeType.STROKE_WIDTH)
-        } else {
-            this._setAttribute({
-                type: AttributeType.STROKE_RGBA,
-                strokeRGBA: rgba
-            })
-        }
-    }
-
-    get strokeWidth(): number {
-        const a = this._getAttribute(AttributeType.STROKE_WIDTH)
-        if (a?.type !== AttributeType.STROKE_WIDTH)
-            return 1
-        return a.strokeWidth
-    }
-
-    set strokeWidth(width: number) {
-        if (width === 1) {
-            this._clearAttribute(AttributeType.STROKE_WIDTH)
-        } else {
-            this._setAttribute({
-                type: AttributeType.STROKE_WIDTH,
-                strokeWidth: width
-            })
-        }
-    }
-
-    get fill(): string {
-        const a = this._getAttribute(AttributeType.FILL_RGBA)
-        if (a?.type !== AttributeType.FILL_RGBA)
-            return "none"
-        return `rgba(${a.fillRGBA.r},${a.fillRGBA.g},${a.fillRGBA.b},${a.fillRGBA.a / 255})`
-    }
-
-    set fill(color: string) {
-        const rgba = parseColor(color)
-        if (rgba === undefined) {
-            this._clearAttribute(AttributeType.FILL_RGBA)
-        } else {
-            this._setAttribute({
-                type: AttributeType.FILL_RGBA,
-                fillRGBA: rgba
-            })
-        }
+        return undefined
     }
 
     /**
