@@ -22,10 +22,33 @@ import { RGBA } from "shared/workflow"
 import { View } from "toad.js/viewkit/View"
 import { ALL } from "toad.js/appkit/Model"
 import { ValueModel, VALUE_UNKNOWN } from "toad.js/appkit/ValueModel"
+import { specialStyle } from "toad.js/style/tx-special"
 import { ref, type HTMLElementProps } from "toad.jsx"
 import { StrokeOrFill } from "../../app/StrokeOrFill"
 import { ShapeAttributes } from "../../app/ShapeAttributes"
 import { OptionalColorModel, type OptionalColorValue } from "../../app/OptionalColorModel"
+
+let specialValueStyle = document.createElement("style")
+specialValueStyle.textContent = specialStyle
+
+/**
+ * an element showing VALUE_UNKNOWN, a foreignObject is needed as the CSS background of tx-unknown is not painted by svg elements
+ */
+function unknownOverlay(x: number, y: number, width: number, height: number): SVGForeignObjectElement {
+    const overlay = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject")
+    overlay.setAttributeNS("", "x", String(x))
+    overlay.setAttributeNS("", "y", String(y))
+    overlay.setAttributeNS("", "width", String(width))
+    overlay.setAttributeNS("", "height", String(height))
+    overlay.setAttributeNS("", "pointer-events", "none")
+    overlay.setAttributeNS("", "display", "none")
+    const box = document.createElement("div")
+    box.classList.add("tx-unknown")
+    box.style.width = "100%"
+    box.style.height = "100%"
+    overlay.appendChild(box)
+    return overlay
+}
 
 let strokeandfillStyle = document.createElement("style")
 strokeandfillStyle.textContent = `
@@ -49,6 +72,9 @@ export class StrokeAndFill extends View {
     colorButtonIndicatorElement!: SVGRectElement
     noneButtonIndicatorElement!: SVGRectElement
     strokeHitBox!: SVGRectElement
+    fillUnknownElement!: SVGForeignObjectElement
+    strokeUnknownElement!: SVGForeignObjectElement
+    colorUnknownElement!: SVGForeignObjectElement
 
     shapeAttributes?: ShapeAttributes
     private strokeOrFill = new ValueModel<StrokeOrFill>(StrokeOrFill.STROKE)
@@ -209,7 +235,15 @@ export class StrokeAndFill extends View {
 
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.appendChild(document.importNode(strokeandfillStyle, true))
+        this.shadowRoot!.appendChild(document.importNode(specialValueStyle, true))
         this.shadowRoot!.appendChild(this.svg)
+
+        this.fillUnknownElement = unknownOverlay(0.5, 0.5, 27, 27)
+        this.svg.insertBefore(this.fillUnknownElement, this.fillElement.nextSibling)
+        this.strokeUnknownElement = unknownOverlay(15.5, 15.5, 23, 23)
+        this.svg.insertBefore(this.strokeUnknownElement, this.strokeElement.nextSibling)
+        this.colorUnknownElement = unknownOverlay(3.5, 49.5, 7, 7)
+        this.svg.insertBefore(this.colorUnknownElement, this.colorButtonElement.nextSibling)
 
         this.strokeOrFill.signal.add(() => this.updateView(), this)
         if (props && props.attributes) this.setShapeAttributes(props.attributes)
@@ -266,8 +300,10 @@ export class StrokeAndFill extends View {
         this.strokeOrFill.value = StrokeOrFill.FILL
         // move the fill box in front of the stroke box
         this.svg.removeChild(this.fillElement)
+        this.svg.removeChild(this.fillUnknownElement)
         this.svg.removeChild(this.fillNoneElement)
         this.svg.insertBefore(this.fillNoneElement, this.strokeHitBox.nextSibling)
+        this.svg.insertBefore(this.fillUnknownElement, this.strokeHitBox.nextSibling)
         this.svg.insertBefore(this.fillElement, this.strokeHitBox.nextSibling)
     }
 
@@ -275,8 +311,10 @@ export class StrokeAndFill extends View {
         this.strokeOrFill.value = StrokeOrFill.STROKE
         // move the stroke box in front of the fill box
         this.svg.removeChild(this.fillElement)
+        this.svg.removeChild(this.fillUnknownElement)
         this.svg.removeChild(this.fillNoneElement)
         this.svg.insertBefore(this.fillElement, this.strokeOuterFrame)
+        this.svg.insertBefore(this.fillUnknownElement, this.strokeOuterFrame)
         this.svg.insertBefore(this.fillNoneElement, this.strokeOuterFrame)
     }
 
@@ -326,7 +364,7 @@ export class StrokeAndFill extends View {
         const fillColor = colorValue(fill)
         if (strokeColor) this.stroke = strokeColor
         if (fillColor) this.fill = fillColor
-        const isNone = activeColor !== undefined && colorValue(activeColor) === undefined
+        const isNone = activeColor !== undefined && !activeColor.isUnknown() && colorValue(activeColor) === undefined
         this.noneButtonIndicatorElement.setAttributeNS("", "fill", isNone ? "#888" : "#ddd")
         this.colorButtonIndicatorElement.setAttributeNS("", "fill", isNone ? "#ddd" : "#888")
         this.colorButtonElement.setAttributeNS(
@@ -334,10 +372,13 @@ export class StrokeAndFill extends View {
             "fill",
             rgbaToString(this.strokeOrFill.value === StrokeOrFill.STROKE ? this.stroke : this.fill)
         )
+        this.colorUnknownElement.setAttributeNS("", "display", activeColor?.isUnknown() ? "inline" : "none")
+        this.strokeUnknownElement.setAttributeNS("", "display", stroke.isUnknown() ? "inline" : "none")
+        this.fillUnknownElement.setAttributeNS("", "display", fill.isUnknown() ? "inline" : "none")
         if (strokeColor === undefined) {
             this.strokeElement.setAttributeNS("", "fill", "#fff")
             this.strokeElement.setAttributeNS("", "stroke", "#fff")
-            this.strokeNoneElement.setAttributeNS("", "stroke", "#f00")
+            this.strokeNoneElement.setAttributeNS("", "stroke", stroke.isUnknown() ? "none" : "#f00")
         } else {
             this.strokeElement.setAttributeNS("", "fill", rgbaToString(this.stroke))
             this.strokeElement.setAttributeNS("", "stroke", rgbaToString(this.stroke))
@@ -345,7 +386,7 @@ export class StrokeAndFill extends View {
         }
         if (fillColor === undefined) {
             this.fillElement.setAttributeNS("", "fill", "#fff")
-            this.fillNoneElement.setAttributeNS("", "stroke", "#f00")
+            this.fillNoneElement.setAttributeNS("", "stroke", fill.isUnknown() ? "none" : "#f00")
         } else {
             this.fillElement.setAttributeNS("", "fill", rgbaToString(this.fill))
             this.fillNoneElement.setAttributeNS("", "stroke", "none")

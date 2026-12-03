@@ -49,4 +49,23 @@ describe("StrokeAndFill", () => {
         expect(colorValue(attributes.stroke)).to.be.undefined
         expect(modelColor(attributes.stroke)).to.be.undefined
     })
+
+    it("VALUE_UNKNOWN shows the checkerboard of tx-unknown", () => {
+        const attributes = new ShapeAttributes()
+        const widget = new StrokeAndFill({ attributes })
+        document.body.append(widget)
+        try {
+            attributes.stroke.value = VALUE_UNKNOWN
+            const overlays = widget.shadowRoot!.querySelectorAll("foreignObject")
+            const strokeOverlay = Array.from(overlays).find((o) => o.querySelector(".tx-unknown") && o.getAttribute("x") === "15.5")!
+            expect(strokeOverlay.getAttribute("display")).to.equal("inline")
+            const box = strokeOverlay.querySelector(".tx-unknown") as HTMLElement
+            expect(getComputedStyle(box).backgroundImage).to.contain("conic-gradient")
+
+            attributes.stroke.value = { r: 255, g: 0, b: 0, a: 255 }
+            expect(strokeOverlay.getAttribute("display")).to.equal("none")
+        } finally {
+            widget.remove()
+        }
+    })
 })

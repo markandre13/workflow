@@ -4,6 +4,9 @@ import { AttributeType, StrokeEndType } from "shared/workflow"
 import { Rectangle } from "client/shapes"
 import { Path } from "client/shapes/Path"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
+import { ShapeEditor, Layer } from "client/shapeeditor"
+import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
+import { Tool } from "client/shapetools"
 import { parseColor } from "client/utils/color"
 
 let nextId = 1000
@@ -58,5 +61,29 @@ describe("ShapeAttributes.updateFromShapes", () => {
         attributes.updateFromShapes([a, b])
         expect(attributes.stroke.isUnknown()).to.be.true
         expect(attributes.stroke.value).to.be.undefined
+    })
+})
+
+describe("selecting two rectangles through the editor", () => {
+    it("same stroke, different fills: stroke is red, fill is VALUE_UNKNOWN", () => {
+        const attributes = new ShapeAttributes()
+        const editor = new ShapeEditor({ attributes })
+        const model = new LocalDrawingModel()
+        model.layers.push(new Layer())
+        editor.setModel(model)
+
+        const a = rectangle(), b = rectangle()
+        a.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#f00")!)
+        b.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#f00")!)
+        a.setAttributeValue(AttributeType.FILL_RGBA, parseColor("#00f")!)
+        b.setAttributeValue(AttributeType.FILL_RGBA, parseColor("#ff0")!)
+        editor.addShape(a)
+        editor.addShape(b)
+
+        Tool.selection.set(a)
+        Tool.selection.add(b)
+
+        expect(attributes.stroke.value).to.deep.equal({ r: 255, g: 0, b: 0, a: 255 })
+        expect(attributes.fill.isUnknown()).to.be.true
     })
 })
