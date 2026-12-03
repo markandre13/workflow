@@ -23,7 +23,7 @@ import { View } from "toad.js/viewkit/View"
 import { ALL } from "toad.js/appkit/Model"
 import { ValueModel, VALUE_UNKNOWN } from "toad.js/appkit/ValueModel"
 import { specialStyle } from "toad.js/style/tx-special"
-import { ref, type HTMLElementProps } from "toad.jsx"
+import { makeRef, type HTMLElementProps } from "toad.jsx"
 import { StrokeOrFill } from "../../app/StrokeOrFill"
 import { ShapeAttributes } from "../../app/ShapeAttributes"
 import { OptionalColorModel, type OptionalColorValue } from "../../app/OptionalColorModel"
@@ -87,6 +87,15 @@ export class StrokeAndFill extends View {
         this.stroke = { r: 0, g: 0, b: 0, a: 255 }
         this.fill = { r: 255, g: 255, b: 255, a: 255 }
 
+        const fillElementRef = makeRef<SVGRectElement>()
+        const fillNoneElementRef = makeRef<SVGLineElement>()
+        const strokeOuterFrameRef = makeRef<SVGRectElement>()
+        const strokeElementRef = makeRef<SVGRectElement>()
+        const strokeNoneElementRef = makeRef<SVGLineElement>()
+        const strokeHitBoxRef = makeRef<SVGRectElement>()
+        const colorButtonIndicatorElementRef = makeRef<SVGRectElement>()
+        const colorButtonElementRef = makeRef<SVGRectElement>()
+        const noneButtonIndicatorElementRef = makeRef<SVGRectElement>()
         this.svg = (
             <svg>
                 {/* fill color */}
@@ -97,7 +106,7 @@ export class StrokeAndFill extends View {
                     height="27"
                     stroke="#000"
                     fill="#000"
-                    set={ref(this, "fillElement")}
+                    ref={fillElementRef}
                     onmousedown={this.focusFillBox}
                 />
                 <line
@@ -108,7 +117,7 @@ export class StrokeAndFill extends View {
                     stroke="#f00"
                     strokeWidth="2"
                     strokeLinecap="round"
-                    set={ref(this, "fillNoneElement")}
+                    ref={fillNoneElementRef}
                 />
 
                 {/* stroke color */}
@@ -119,7 +128,7 @@ export class StrokeAndFill extends View {
                     height="27"
                     stroke="#000"
                     fill="#fff"
-                    set={ref(this, "strokeOuterFrame")}
+                    ref={strokeOuterFrameRef}
                 />
                 <rect
                     x="15.5"
@@ -128,7 +137,7 @@ export class StrokeAndFill extends View {
                     height="23"
                     stroke="#000"
                     fill="#000"
-                    set={ref(this, "strokeElement")}
+                    ref={strokeElementRef}
                 />
                 <line
                     x1="16"
@@ -138,7 +147,7 @@ export class StrokeAndFill extends View {
                     stroke="#f00"
                     strokeWidth="2"
                     strokeLinecap="round"
-                    set={ref(this, "strokeNoneElement")}
+                    ref={strokeNoneElementRef}
                 />
                 <rect x="20.5" y="20.5" width="13" height="13" stroke="#fff" fill="#fff" />
                 <rect x="21.5" y="21.5" width="11" height="11" stroke="#000" fill="none" />
@@ -149,13 +158,13 @@ export class StrokeAndFill extends View {
                     height="27"
                     stroke="rgba(0,0,0,0)"
                     fill="rgba(0,0,0,0)"
-                    set={ref(this, "strokeHitBox")}
+                    ref={strokeHitBoxRef}
                     onmousedown={this.focusStrokeBox}
                 />
 
                 {/* swap stroke and fill color */}
-                <path d="M 31 2.5 L 34 0 L 34  5 Z M 38.5 10 L 36 7 L 41 7 Z" fill="#000" />
-                <path d="M 33.5 2.5 C 38.5 2.5 38.5 2.5 38.5, 7.5" stroke="#000" fill="none" />
+                <path d="M 31 2.5 L 34 0 L 34  5 Z M 38.5 10 L 36 7 L 41 7 Z" fill="#fff" />
+                <path d="M 33.5 2.5 C 38.5 2.5 38.5 2.5 38.5, 7.5" stroke="#fff" fill="none" />
                 <rect
                     x="30.5"
                     y="0.5"
@@ -188,7 +197,7 @@ export class StrokeAndFill extends View {
                     height="13"
                     stroke="#000"
                     fill="none"
-                    set={ref(this, "colorButtonIndicatorElement")}
+                    ref={colorButtonIndicatorElementRef}
                 />
                 <rect
                     x="3.5"
@@ -197,7 +206,7 @@ export class StrokeAndFill extends View {
                     height="7"
                     stroke="#000"
                     fill="#000"
-                    set={ref(this, "colorButtonElement")}
+                    ref={colorButtonElementRef}
                 />
                 <rect
                     x="0.5"
@@ -217,7 +226,7 @@ export class StrokeAndFill extends View {
                     height="13"
                     stroke="#000"
                     fill="none"
-                    set={ref(this, "noneButtonIndicatorElement")}
+                    ref={noneButtonIndicatorElementRef}
                 />
                 <rect x="30.5" y="49.5" width="7" height="7" stroke="#000" fill="#fff" />
                 <line x1="32" y1="55" x2="36" y2="51" stroke="#f00" strokeWidth="2" strokeLinecap="round" />
@@ -232,6 +241,16 @@ export class StrokeAndFill extends View {
                 />
             </svg>
         ) as SVGElement
+
+        this.fillElement = fillElementRef.current!
+        this.fillNoneElement = fillNoneElementRef.current!
+        this.strokeOuterFrame = strokeOuterFrameRef.current!
+        this.strokeElement = strokeElementRef.current!
+        this.strokeNoneElement = strokeNoneElementRef.current!
+        this.strokeHitBox = strokeHitBoxRef.current!
+        this.colorButtonIndicatorElement = colorButtonIndicatorElementRef.current!
+        this.colorButtonElement = colorButtonElementRef.current!
+        this.noneButtonIndicatorElement = noneButtonIndicatorElementRef.current!
 
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.appendChild(document.importNode(strokeandfillStyle, true))
