@@ -21,14 +21,18 @@ import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { Shape } from "./Shape"
 import * as valuetype from "shared/workflow_valuetype"
-import * as value     from "shared/workflow_value"
+import * as value from "shared/workflow_value"
 import { Path } from "../paths/Path"
+import { AttributeType } from "shared/workflow"
 
 export class Group extends Shape implements valuetype.shape.Group {
     childShapes!: Array<Shape>
     constructor(init?: Partial<value.shape.Group>) {
         super(init)
         value.shape.initGroup(this, init)
+    }
+    override unsupportedAttributes(): AttributeType[] {
+        return [AttributeType.FILL_RGBA, AttributeType.STROKE_RGBA, AttributeType.STROKE_WIDTH, AttributeType.STROKE_START, AttributeType.STROKE_END]
     }
     add(shape: Shape) {
         this.childShapes.push(shape)

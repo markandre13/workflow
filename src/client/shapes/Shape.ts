@@ -62,6 +62,10 @@ export abstract class Shape implements valuetype.Shape {
         value.initShape(this, init)
     }
 
+    unsupportedAttributes(): AttributeType[] {
+        return []
+    }
+
     setAttributeValue(...[type, value]: AttributeSetterRequest): boolean {
         switch (type) {
             case AttributeType.STROKE_RGBA: return this.setAttribute({ type, strokeRGBA: value })
@@ -87,6 +91,9 @@ export abstract class Shape implements valuetype.Shape {
     }
 
     setAttribute(attribute: Attribute): boolean {
+        if (this.unsupportedAttributes().includes(attribute.type)) {
+            return false
+        }
         for (let i = 0; i < this.attributes.length; ++i) {
             if (this.attributes[i].type === attribute.type) {
                 if (deepEqual(this.attributes[i], attribute)) {
@@ -119,12 +126,15 @@ export abstract class Shape implements valuetype.Shape {
      *   * null if the attribute is supported by the shape but has not been set
      */
     getAttribute(type: AttributeType): Attribute | undefined | null {
+        if (this.unsupportedAttributes().includes(type)) {
+            return undefined
+        }
         for (let a of this.attributes) {
             if (a.type === type) {
                 return a
             }
         }
-        return undefined
+        return null
     }
 
     /**

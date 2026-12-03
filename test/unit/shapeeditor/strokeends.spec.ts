@@ -47,7 +47,7 @@ describe("LocalDrawingModel emits only on change", () => {
         const model = new LocalDrawingModel()
         const layer = new Layer()
         model.layers.push(layer)
-        const shape = rectangle()
+        const shape = new Path()
         shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         layer.data.push(shape)
         let emits = 0
@@ -93,7 +93,9 @@ describe("stroke ends follow the selection", () => {
         model.layers.push(new Layer())
         editor.setModel(model)
 
-        const shape = rectangle()
+        const shape = new Path()
+        shape.addEdge({ x: 10, y: 20 })
+        shape.addEdge({ x: 100, y: 20 })
         shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         shape.setAttributeValue(AttributeType.STROKE_END, StrokeEndType.SIMPLE)
         editor.addShape(shape)
@@ -130,7 +132,9 @@ describe("stroke ends follow the selection", () => {
         model.layers.push(new Layer())
         editor.setModel(model)
 
-        const first = rectangle()
+        const first = new Path()
+        first.addEdge({ x: 10, y: 20 })
+        first.addEdge({ x: 100, y: 20 })
         const second = rectangle()
         first.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         editor.addShape(first)

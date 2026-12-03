@@ -30,6 +30,9 @@ export class Circle extends BoxShape implements valuetype.shape.Circle {
         super(init)
         value.shape.initCircle(this, init)
     }
+    override unsupportedAttributes(): AttributeType[] {
+        return [AttributeType.STROKE_START, AttributeType.STROKE_END]
+    }
     override distance(pt: PointLike): number {
         let rx = 0.5 * this.size.width, ry = 0.5 * this.size.height, cx = this.origin.x + rx, cy = this.origin.y + ry, dx = pt.x - cx, dy = pt.y - cy, phi = Math.atan((dy * rx) / (dx * ry))
         if (dx < 0.0)

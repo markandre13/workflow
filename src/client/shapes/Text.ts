@@ -20,7 +20,7 @@ import { PointLike } from "shared/geometry/Point"
 import { AbstractPath, Path } from "client/paths"
 import { BoxShape } from "./BoxShape"
 import * as valuetype from "shared/workflow_valuetype"
-import * as value     from "shared/workflow_value"
+import * as value from "shared/workflow_value"
 
 import { AttributeType } from "shared/workflow"
 import { parseColor } from "client/utils/color"
@@ -32,7 +32,10 @@ export class Text extends BoxShape implements valuetype.shape.Text {
     constructor(init?: Partial<Text>) {
         super(init)
         this.setAttributeValue(AttributeType.FILL_RGBA, parseColor("#000")!)
-        value.shape.initText(this, init)   
+        value.shape.initText(this, init)
+    }
+    override unsupportedAttributes(): AttributeType[] {
+        return [AttributeType.STROKE_START, AttributeType.STROKE_END]
     }
 
     get text(): string {

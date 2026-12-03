@@ -22,18 +22,21 @@ import { BoxShape } from "./BoxShape"
 import { AttributeType } from "shared/workflow"
 import { rgbaToString } from "client/utils/color"
 import * as valuetype from "shared/workflow_valuetype"
-import * as value     from "shared/workflow_value"
+import * as value from "shared/workflow_value"
 
 export class Rectangle extends BoxShape implements valuetype.shape.Rectangle {
     constructor(init?: Partial<Rectangle>) {
         super(init)
         value.shape.initRectangle(this, init)
     }
+    override unsupportedAttributes(): AttributeType[] {
+        return [AttributeType.STROKE_START, AttributeType.STROKE_END]
+    }
     distance(pt: PointLike): number {
         // FIXME: not final: RANGE and fill="none" need to be considered
         if (this.origin.x <= pt.x && pt.x < this.origin.x + this.size.width &&
             this.origin.y <= pt.y && pt.y < this.origin.y + this.size.height) {
-            return BoxShape.SHAPE_RANGE/4*3
+            return BoxShape.SHAPE_RANGE / 4 * 3
         }
         return Number.MAX_VALUE
     }
@@ -44,7 +47,7 @@ export class Rectangle extends BoxShape implements valuetype.shape.Rectangle {
     }
     override updateSVG(path: AbstractPath, parentSVG: SVGElement, svg?: SVGElement): SVGElement {
         if (!svg) {
-            svg = document.createElementNS("http://www.w3.org/2000/svg", "path") 
+            svg = document.createElementNS("http://www.w3.org/2000/svg", "path")
         }
         // console.log(`Rectangle.updateSVG()`)
         // console.log(this)
