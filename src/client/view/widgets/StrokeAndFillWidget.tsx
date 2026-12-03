@@ -21,9 +21,11 @@ import { colorValue, modelColor, rgbaToString } from "client/utils/color"
 import { RGBA } from "shared/workflow"
 import { View } from "toad.js/viewkit/View"
 import { ALL } from "toad.js/appkit/Model"
+import { ValueModel, VALUE_UNKNOWN } from "toad.js/appkit/ValueModel"
 import { ref, type HTMLElementProps } from "toad.jsx"
 import { StrokeOrFill } from "../../app/StrokeOrFill"
 import { ShapeAttributes } from "../../app/ShapeAttributes"
+import { OptionalColorModel, type OptionalColorValue } from "../../app/OptionalColorModel"
 
 let strokeandfillStyle = document.createElement("style")
 strokeandfillStyle.textContent = `
@@ -49,6 +51,7 @@ export class StrokeAndFill extends View {
     strokeHitBox!: SVGRectElement
 
     shapeAttributes?: ShapeAttributes
+    private strokeOrFill = new ValueModel<StrokeOrFill>(StrokeOrFill.STROKE)
     stroke: RGBA
     fill: RGBA
 
@@ -208,21 +211,59 @@ export class StrokeAndFill extends View {
         this.shadowRoot!.appendChild(document.importNode(strokeandfillStyle, true))
         this.shadowRoot!.appendChild(this.svg)
 
+        this.strokeOrFill.signal.add(() => this.updateView(), this)
         if (props && props.attributes) this.setShapeAttributes(props.attributes)
+    }
+
+    /**
+     * assigns the color to the stroke or fill which is currently being edited
+     */
+    setColor(value: OptionalColorValue) {
+        this.setActiveColor(value)
+    }
+
+    private get activeColor(): OptionalColorModel | undefined {
+        switch (this.strokeOrFill.value) {
+            case StrokeOrFill.STROKE:
+                return this.shapeAttributes?.stroke
+            case StrokeOrFill.FILL:
+                return this.shapeAttributes?.fill
+        }
+        return undefined
+    }
+
+    private setActiveColor(value: OptionalColorValue) {
+        if (!this.shapeAttributes) return
+        const { stroke, fill } = this.shapeAttributes
+        switch (this.strokeOrFill.value) {
+            case StrokeOrFill.STROKE:
+                stroke.value = value
+                break
+            case StrokeOrFill.FILL:
+                fill.value = value
+                break
+            case StrokeOrFill.NONE:
+                stroke.value = VALUE_UNKNOWN
+                fill.value = VALUE_UNKNOWN
+                break
+            case StrokeOrFill.BOTH:
+                stroke.value = value
+                fill.value = value
+                break
+        }
     }
 
     setShapeAttributes(attributes: ShapeAttributes) {
         if (this.shapeAttributes === attributes) return
         this.shapeAttributes = attributes
         const update = () => this.updateView()
-        attributes.strokeOrFill.signal.add(update, this)
         attributes.stroke.signal.add(update, this)
         attributes.fill.signal.add(update, this)
         this.updateView()
     }
 
     @bind focusFillBox() {
-        if (this.shapeAttributes) this.shapeAttributes.strokeOrFill.value = StrokeOrFill.FILL
+        this.strokeOrFill.value = StrokeOrFill.FILL
         // move the fill box in front of the stroke box
         this.svg.removeChild(this.fillElement)
         this.svg.removeChild(this.fillNoneElement)
@@ -231,7 +272,7 @@ export class StrokeAndFill extends View {
     }
 
     @bind focusStrokeBox() {
-        if (this.shapeAttributes) this.shapeAttributes.strokeOrFill.value = StrokeOrFill.STROKE
+        this.strokeOrFill.value = StrokeOrFill.STROKE
         // move the stroke box in front of the fill box
         this.svg.removeChild(this.fillElement)
         this.svg.removeChild(this.fillNoneElement)
@@ -267,20 +308,20 @@ export class StrokeAndFill extends View {
     }
 
     @bind assignColor() {
-        const attributes = this.shapeAttributes
-        const active = attributes?.activeColor
-        if (!attributes || !active) return
-        active.value = attributes.strokeOrFill.value === StrokeOrFill.FILL ? this.fill : this.stroke
+        const active = this.activeColor
+        if (!active) return
+        active.value = this.strokeOrFill.value === StrokeOrFill.FILL ? this.fill : this.stroke
         active.signal.emit({ type: ALL }) // force assigning the current colors to the selection
     }
 
     @bind assignNone() {
-        this.shapeAttributes?.setActiveColor(undefined)
+        this.setActiveColor(undefined)
     }
 
     updateView() {
         if (!this.shapeAttributes) return
-        const { stroke, fill, activeColor } = this.shapeAttributes
+        const { stroke, fill } = this.shapeAttributes
+        const activeColor = this.activeColor
         const strokeColor = colorValue(stroke)
         const fillColor = colorValue(fill)
         if (strokeColor) this.stroke = strokeColor
@@ -291,7 +332,7 @@ export class StrokeAndFill extends View {
         this.colorButtonElement.setAttributeNS(
             "",
             "fill",
-            rgbaToString(this.shapeAttributes.strokeOrFill.value === StrokeOrFill.STROKE ? this.stroke : this.fill)
+            rgbaToString(this.strokeOrFill.value === StrokeOrFill.STROKE ? this.stroke : this.fill)
         )
         if (strokeColor === undefined) {
             this.strokeElement.setAttributeNS("", "fill", "#fff")

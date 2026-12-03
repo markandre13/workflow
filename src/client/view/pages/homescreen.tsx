@@ -91,9 +91,9 @@ export function homeScreen(
     // FIXME: let ColorSwatch take a closure
     // FIXME: make it possible to use Action directly
     const setcolor = new Action((data?: any) => {
-        attributes.setActiveColor(parseColor(data))
+        strokeAndFill.current.setColor(parseColor(data))
     })
-    let editor = makeRef<ShapeEditor>(), vruler = makeRef<Ruler>(), hruler = makeRef<Ruler>()
+    let strokeAndFill = makeRef<StrokeAndFill>(), editor = makeRef<ShapeEditor>(), vruler = makeRef<Ruler>(), hruler = makeRef<Ruler>()
     const zoom = zoomModel()
     const fontFamily = fontFamilyModel()
     let dom = (
@@ -262,7 +262,7 @@ export function homeScreen(
                 <ToolButton model={tool} value={k2v(tool, "zoom")} title="Zoom (Z)">
                     <img src="img/tool/zoom.svg" />
                 </ToolButton>
-                <StrokeAndFill attributes={attributes} />
+                <StrokeAndFill ref={strokeAndFill} attributes={attributes} />
                 <ColorSwatch model={colorSwatch} action={setcolor} />
             </div>
 
