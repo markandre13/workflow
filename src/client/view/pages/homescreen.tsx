@@ -126,7 +126,8 @@ export function homeScreen(
                 <Select model={strokeEnd} style={{ width: "60px" }} />
             </div>
 
-            <img ref={logo} src="img/logo.svg" width="44" height="30" />
+            <img ref={logo} src="img/logo.svg" width="44" height="22"
+            style={{padding: "0 0 0 3px"}}/>
 
             <div ref={toolbar} style={{
                 width: "48px",
@@ -176,9 +177,9 @@ export function homeScreen(
     SpringLayout.create()
         .element(menu).top().left().right()
         .element(controlpanel).top(menu).left().right()
-        .element(logo).top(controlpanel).left(3)
+        .element(logo).top(controlpanel).left()
         .element(hruler).top(controlpanel).left(vruler).right()
-        .element(toolbar).top(hruler, 5).left(1).bottom(helpbar)
+        .element(toolbar).top(logo).left().bottom(helpbar)
         .element(vruler).top(hruler).left(toolbar).bottom(helpbar)
         .element(editor).top(hruler).left(vruler).right().bottom(helpbar)
         .element(helpbar).bottom().left().right()
