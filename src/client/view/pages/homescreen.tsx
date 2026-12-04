@@ -29,7 +29,7 @@ import { HtmlModel } from "toad.js/appkit/HtmlModel"
 import { Fragment, makeRef } from "toad.jsx"
 import { Select } from "toad.js/viewkit/Select"
 import { ToolButton } from "toad.js/viewkit/ToolButton"
-import { Menu } from "toad.js/viewkit/Menu"
+import { Menu, MenuConfig } from "toad.js/viewkit/Menu"
 import { Action } from "toad.js/appkit/Action"
 import { Ruler } from "client/shapeeditor/Ruler"
 import { OptionModel } from "toad.js/appkit/OptionModel"
@@ -100,115 +100,7 @@ export function homeScreen(
         <>
             <Menu
                 style={{ position: "absolute", left: "0px", right: "0", top: "0" }}
-                config={[
-                    {
-                        name: "file",
-                        label: "File",
-                        sub: [
-                            {
-                                name: "new",
-                                label: "New",
-                                sub: [
-                                    { name: "board", label: "Board" },
-                                    { name: "card", label: "Card" },
-                                    { name: "document", label: "Document" },
-                                ],
-                            },
-                            { name: "import", label: "Import" },
-                            { name: "export", label: "Export" },
-                            { name: "delete", label: "Delete" },
-                            { name: "document-settings", label: "Document Settings" },
-                            { name: "permissions", label: "Permissions" },
-                        ],
-                    },
-                    {
-                        name: "edit",
-                        label: "Edit",
-                        sub: [
-                            { name: "undo", label: "Undo", shortcut: "cmd+z" },
-                            { name: "redo", label: "Redo", shortcut: "cmd+shift+z" },
-                            { separator: true },
-                            { name: "cut", label: "Cut", shortcut: "cmd+x" },
-                            { name: "copy", label: "Copy", shortcut: "cmd+c" },
-                            { name: "paste", label: "Paste", shortcut: "cmd+v" },
-                            { name: "delete", label: "Delete", shortcut: "del" },
-                            { separator: true },
-                            { name: "select-all", label: "Select All", shortcut: "cmd+a" },
-                            { name: "deselect-all", label: "Deselect All", shortcut: "cmd+shift+a" },
-                            
-                        ],
-                    },
-                    {
-                        name: "object",
-                        label: "Object",
-                        sub: [
-                            {
-                                name: "transform",
-                                label: "Transform",
-                                sub: [
-                                    { name: "again", label: "Transform Again", shortcut: "Ctrl+D" },
-                                    { name: "move", label: "Move", shortcut: "Ctrl+Shift+M" },
-                                    { name: "rotate", label: "Rotate" },
-                                    { name: "mirror", label: "Mirror" },
-                                    { name: "scale", label: "Scale" },
-                                    { name: "shear", label: "Shear" },
-                                ],
-                            },
-                            {
-                                name: "arrange",
-                                label: "Arrange",
-                                sub: [
-                                    { name: "front", label: "Bring To Front", shortcut: "Ctrl+Shift+]" },
-                                    { name: "back", label: "Bring To Back", shortcut: "Ctrl+Shift+[" },
-                                    { name: "forward", label: "Bring Forward", shortcut: "Ctrl+]" },
-                                    { name: "backward", label: "Bring Backward", shortcut: "Ctrl+[" },
-                                ],
-                            },
-                            { name: "group", label: "Group" },
-                            { name: "ungroup", label: "Ungroup" },
-                        ],
-                    },
-                    {
-                        name: "type",
-                        label: "Type",
-                        sub: [
-                            {
-                                name: "font",
-                                label: "Font",
-                                sub: [
-                                    { name: "family", label: "Family" },
-                                    { name: "bold", label: "Bold", shortcut: "Ctrl+B" },
-                                    { name: "italics", label: "Italics", shortcut: "Ctrl+I" },
-                                    { name: "underline", label: "Underline", shortcut: "Ctrl+U" },
-                                    { name: "stroke", label: "Stroke" },
-                                    { name: "bigger", label: "Bigger", shortcut: "Ctrl++" },
-                                    { name: "smaller", label: "Smaller", shortcut: "Ctrl+-" },
-                                ],
-                            },
-                            {
-                                name: "text",
-                                label: "Text",
-                                sub: [
-                                    { name: "left", label: "Left" },
-                                    { name: "center", label: "Center" },
-                                    { name: "right", label: "Right" },
-                                ],
-                            },
-                        ],
-                    },
-                    { spacer: true },
-                    { name: "help", label: "Help" },
-                    { name: "settings", label: "Settings" },
-                    // {
-                    //     name: "account",
-                    //     label: "Account",
-                    //     model: avatar,
-                    //     sub: [
-                    //         { name: "preferences", label: "Preferences" },
-                    //         { name: "logout", label: "Logout" },
-                    //     ],
-                    // },
-                ]}
+                config={menuLayout}
             />
 
             /* Control Panel */
@@ -291,3 +183,113 @@ export function homeScreen(
     })
     return dom
 }
+
+const menuLayout: MenuConfig[] = [
+    {
+        name: "file",
+        label: "File",
+        sub: [
+            {
+                name: "new",
+                label: "New",
+                sub: [
+                    { name: "board", label: "Board" },
+                    { name: "card", label: "Card" },
+                    { name: "document", label: "Document" },
+                ],
+            },
+            { name: "import", label: "Import" },
+            { name: "export", label: "Export" },
+            { name: "delete", label: "Delete" },
+            { name: "document-settings", label: "Document Settings" },
+            { name: "permissions", label: "Permissions" },
+        ],
+    },
+    {
+        name: "edit",
+        label: "Edit",
+        sub: [
+            { name: "undo", label: "Undo", shortcut: "cmd+z" },
+            { name: "redo", label: "Redo", shortcut: "cmd+shift+z" },
+            { separator: true },
+            { name: "cut", label: "Cut", shortcut: "cmd+x" },
+            { name: "copy", label: "Copy", shortcut: "cmd+c" },
+            { name: "paste", label: "Paste", shortcut: "cmd+v" },
+            { name: "delete", label: "Delete", shortcut: "del" },
+            { separator: true },
+            { name: "select-all", label: "Select All", shortcut: "cmd+a" },
+            { name: "deselect-all", label: "Deselect All", shortcut: "cmd+shift+a" },
+
+        ],
+    },
+    {
+        name: "object",
+        label: "Object",
+        sub: [
+            {
+                name: "transform",
+                label: "Transform",
+                sub: [
+                    { name: "again", label: "Transform Again", shortcut: "Ctrl+D" },
+                    { name: "move", label: "Move", shortcut: "Ctrl+Shift+M" },
+                    { name: "rotate", label: "Rotate" },
+                    { name: "mirror", label: "Mirror" },
+                    { name: "scale", label: "Scale" },
+                    { name: "shear", label: "Shear" },
+                ],
+            },
+            {
+                name: "arrange",
+                label: "Arrange",
+                sub: [
+                    { name: "front", label: "Bring To Front", shortcut: "Ctrl+Shift+]" },
+                    { name: "back", label: "Bring To Back", shortcut: "Ctrl+Shift+[" },
+                    { name: "forward", label: "Bring Forward", shortcut: "Ctrl+]" },
+                    { name: "backward", label: "Bring Backward", shortcut: "Ctrl+[" },
+                ],
+            },
+            { name: "group", label: "Group" },
+            { name: "ungroup", label: "Ungroup" },
+        ],
+    },
+    {
+        name: "type",
+        label: "Type",
+        sub: [
+            {
+                name: "font",
+                label: "Font",
+                sub: [
+                    { name: "family", label: "Family" },
+                    { name: "bold", label: "Bold", shortcut: "Ctrl+B" },
+                    { name: "italics", label: "Italics", shortcut: "Ctrl+I" },
+                    { name: "underline", label: "Underline", shortcut: "Ctrl+U" },
+                    { name: "stroke", label: "Stroke" },
+                    { name: "bigger", label: "Bigger", shortcut: "Ctrl++" },
+                    { name: "smaller", label: "Smaller", shortcut: "Ctrl+-" },
+                ],
+            },
+            {
+                name: "text",
+                label: "Text",
+                sub: [
+                    { name: "left", label: "Left" },
+                    { name: "center", label: "Center" },
+                    { name: "right", label: "Right" },
+                ],
+            },
+        ],
+    },
+    { spacer: true },
+    { name: "help", label: "Help" },
+    { name: "settings", label: "Settings" },
+    // {
+    //     name: "account",
+    //     label: "Account",
+    //     model: avatar,
+    //     sub: [
+    //         { name: "preferences", label: "Preferences" },
+    //         { name: "logout", label: "Logout" },
+    //     ],
+    // },
+]

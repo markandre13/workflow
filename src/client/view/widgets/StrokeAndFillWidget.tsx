@@ -73,6 +73,7 @@ export class StrokeAndFill extends View {
     noneButtonIndicatorElement!: SVGRectElement
     strokeHitBox!: SVGRectElement
     hack!: SVGRectElement
+    hackUnknownElement!: SVGForeignObjectElement
     fillUnknownElement!: SVGForeignObjectElement
     strokeUnknownElement!: SVGForeignObjectElement
     colorUnknownElement!: SVGForeignObjectElement
@@ -283,7 +284,10 @@ export class StrokeAndFill extends View {
         this.fillUnknownElement = unknownOverlay(0.5, 0.5, 27, 27)
         this.svg.insertBefore(this.fillUnknownElement, this.fillElement.nextSibling)
         this.strokeUnknownElement = unknownOverlay(15.5, 15.5, 23, 23)
+        this.strokeUnknownElement.setAttributeNS("", "mask", "url(#stroke-mask)")
         this.svg.insertBefore(this.strokeUnknownElement, this.strokeElement.nextSibling)
+        this.hackUnknownElement = unknownOverlay(21.5, 21.5, 6, 6)
+        this.svg.insertBefore(this.hackUnknownElement, this.hack.nextSibling)
         this.colorUnknownElement = unknownOverlay(3.5, 49.5, 7, 7)
         this.svg.insertBefore(this.colorUnknownElement, this.colorButtonElement.nextSibling)
 
@@ -417,6 +421,7 @@ export class StrokeAndFill extends View {
         this.colorUnknownElement.setAttributeNS("", "display", activeColor?.isUnknown() ? "inline" : "none")
         this.strokeUnknownElement.setAttributeNS("", "display", stroke.isUnknown() ? "inline" : "none")
         this.fillUnknownElement.setAttributeNS("", "display", fill.isUnknown() ? "inline" : "none")
+        this.hackUnknownElement.setAttributeNS("", "display", fill.isUnknown() ? "inline" : "none")
         if (strokeColor === undefined) {
             this.strokeElement.setAttributeNS("", "fill", "#fff")
             this.strokeElement.setAttributeNS("", "stroke", "#fff")
@@ -429,6 +434,7 @@ export class StrokeAndFill extends View {
         if (fillColor === undefined) {
             this.fillElement.setAttributeNS("", "fill", "#fff")
             this.fillNoneElement.setAttributeNS("", "stroke", fill.isUnknown() ? "none" : "#f00")
+            this.hack.setAttributeNS("", "fill", "#fff")
         } else {
             this.fillElement.setAttributeNS("", "fill", rgbaToString(this.fill))
             this.fillNoneElement.setAttributeNS("", "stroke", "none")
