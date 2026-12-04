@@ -26,7 +26,8 @@ import { ShapeEditor } from "client/shapeeditor"
 import { ToolModel } from "client/shapetools/ToolModel"
 import { DrawingModel } from "client/shapeeditor"
 import { HtmlModel } from "toad.js/appkit/HtmlModel"
-import { Fragment, makeRef } from "toad.jsx"
+import { makeRef } from "toad.jsx"
+import { SpringLayout } from "toad.js/viewkit/SpringLayout"
 import { Select } from "toad.js/viewkit/Select"
 import { ToolButton } from "toad.js/viewkit/ToolButton"
 import { Menu, MenuConfig } from "toad.js/viewkit/Menu"
@@ -86,25 +87,26 @@ export function homeScreen(
     attributes: ShapeAttributes,
     colorSwatch: ColorSwatchModel,
     avatar: HtmlModel
-): Fragment {
+): HTMLElement {
     const { strokeStart, strokeEnd, strokeWidth } = attributes
     // FIXME: let ColorSwatch take a closure
     // FIXME: make it possible to use Action directly
     const setcolor = new Action((data?: any) => {
         strokeAndFill.current.setColor(parseColor(data))
     })
+    let menu = makeRef(), controlpanel = makeRef<HTMLDivElement>(), logo = makeRef<HTMLImageElement>(),
+        corner = makeRef<HTMLDivElement>(), toolbar = makeRef<HTMLDivElement>(), helpbar = makeRef<HTMLDivElement>()
     let strokeAndFill = makeRef<StrokeAndFill>(), editor = makeRef<ShapeEditor>(), vruler = makeRef<Ruler>(), hruler = makeRef<Ruler>()
     const zoom = zoomModel()
     const fontFamily = fontFamilyModel()
     let dom = (
-        <>
+        <div style={{ position: "absolute", left: "0", top: "0", right: "0", bottom: "0" }}>
             <Menu
-                style={{ position: "absolute", left: "0px", right: "0", top: "0" }}
+                ref={menu}
                 config={menuLayout}
             />
 
-            /* Control Panel */
-            <div style={{ position: "absolute", left: "0px", right: "0", top: "26px", lineHeight: "32px" }}>
+            <div ref={controlpanel} style={{ lineHeight: "32px" }}>
                 &nbsp;
                 Zoom:
                 &nbsp;
@@ -124,10 +126,10 @@ export function homeScreen(
                 <Select model={strokeEnd} style={{ width: "60px" }} />
             </div>
 
-            /* Toolbar */
-            <img src="img/logo.svg" width="44" height="30" style={{ position: "absolute", left: "3px", top: "58px" }} />
-            <div style={{
-                position: "absolute", left: "1px", top: "83px", width: "48px", bottom: "24px",
+            <img ref={logo} src="img/logo.svg" width="44" height="30" style={{ marginLeft: "3px" }} />
+
+            <div ref={toolbar} style={{
+                width: "48px",
                 background: "var(--tx-gray-400)"
             }}>
                 <ToolButton model={tool} value={k2v(tool, "arrange")} title="Arrange (V)">
@@ -158,21 +160,31 @@ export function homeScreen(
                 <ColorSwatch model={colorSwatch} action={setcolor} />
             </div>
 
-            <Ruler ref={hruler} style={{ position: "absolute", left: "69px", right: "0px", top: "58px", height: "20px" }} />
-            <Ruler ref={vruler} orientation="vertical" style={{ position: "absolute", left: "49px", width: "20px", top: "78px", bottom: "24px" }} />
+            <div ref={corner} style={{ width: "68px", height: "20px" }} />
+            <Ruler ref={hruler} style={{ height: "20px" }} />
+            <Ruler ref={vruler} orientation="vertical" style={{ width: "20px" }} />
             <ShapeEditor
                 ref={editor}
                 model={drawing}
                 tool={tool}
                 attributes={attributes}
-                style={{ position: "absolute", left: "69px", right: "0px", top: "78px", bottom: "24px" }}
             />
 
-            <div id="hint" style={{ position: "absolute", left: "0", right: "0", height: "24px", bottom: "0" }}></div>
-            {/* <div style={{ position: "absolute", left: "48px", right: "0", top: "0" }}> */}
+            <div ref={helpbar} id="hint" style={{ height: "24px" }}></div>
+        </div>
+    ) as HTMLElement
 
-        </>
-    ) as Fragment
+    SpringLayout.create()
+        .element(menu).top().left().right()
+        .element(controlpanel).top(menu).left().right()
+        .element(logo).top(controlpanel).left()
+        .element(corner).top(controlpanel).left()
+        .element(hruler).top(controlpanel).left(corner).right()
+        .element(toolbar).top(hruler).left().bottom(helpbar)
+        .element(vruler).top(hruler).left(toolbar).bottom(helpbar)
+        .element(editor).top(hruler).left(vruler).right().bottom(helpbar)
+        .element(helpbar).bottom().left().right()
+        .build()
 
     hruler.current.documentSettings = drawing.documentSettings
     vruler.current.documentSettings = drawing.documentSettings

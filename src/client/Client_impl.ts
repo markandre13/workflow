@@ -154,7 +154,7 @@ export class Client_impl extends Client_skel {
         // this.createToolModel() // for shapeeditor
         // this.createStrokeAndFillModel()
 
-        document.body.append(...homeScreen)
+        document.body.append(homeScreen)
     }
 
     getHomeScreen(model: DrawingModel) {
@@ -262,7 +262,7 @@ export class Client_impl extends Client_skel {
         // this.createStrokeAndFillModel()
 
         dom.erase(document.body)
-        document.body.append(...homeScreen)
+        document.body.append(homeScreen)
     }
 
     private createMenuActions(fullname: string, email: string) {

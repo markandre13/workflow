@@ -23,8 +23,8 @@ describe("palette in the home screen", () => {
         const tool = new ToolModel(arrangeTool, [[arrangeTool, "arrange"]])
         const attributes = new ShapeAttributes()
         const avatar = new HtmlModel("<svg></svg>")
-        const fragment = homeScreen(drawing, tool, attributes, new ColorSwatchModel(), avatar)
-        document.body.append(...fragment)
+        const root = homeScreen(drawing, tool, attributes, new ColorSwatchModel(), avatar)
+        document.body.append(root)
         try {
             drawing.add(layer, shape)
             Tool.selection.set(shape)
@@ -37,7 +37,7 @@ describe("palette in the home screen", () => {
 
             expect(shape.getAttributeValue(AttributeType.STROKE_RGBA)).to.deep.equal({ r: 255, g: 0, b: 0, a: 255 })
         } finally {
-            fragment.forEach((element) => (element as Element).remove?.())
+            root.remove()
         }
     })
 })
