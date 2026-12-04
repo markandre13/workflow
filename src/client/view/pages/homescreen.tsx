@@ -95,7 +95,7 @@ export function homeScreen(
         strokeAndFill.current.setColor(parseColor(data))
     })
     let menu = makeRef(), controlpanel = makeRef<HTMLDivElement>(), logo = makeRef<HTMLImageElement>(),
-        corner = makeRef<HTMLDivElement>(), toolbar = makeRef<HTMLDivElement>(), helpbar = makeRef<HTMLDivElement>()
+        toolbar = makeRef<HTMLDivElement>(), helpbar = makeRef<HTMLDivElement>()
     let strokeAndFill = makeRef<StrokeAndFill>(), editor = makeRef<ShapeEditor>(), vruler = makeRef<Ruler>(), hruler = makeRef<Ruler>()
     const zoom = zoomModel()
     const fontFamily = fontFamilyModel()
@@ -126,7 +126,7 @@ export function homeScreen(
                 <Select model={strokeEnd} style={{ width: "60px" }} />
             </div>
 
-            <img ref={logo} src="img/logo.svg" width="44" height="30" style={{ marginLeft: "3px" }} />
+            <img ref={logo} src="img/logo.svg" width="44" height="30" />
 
             <div ref={toolbar} style={{
                 width: "48px",
@@ -160,7 +160,6 @@ export function homeScreen(
                 <ColorSwatch model={colorSwatch} action={setcolor} />
             </div>
 
-            <div ref={corner} style={{ width: "68px", height: "20px" }} />
             <Ruler ref={hruler} style={{ height: "20px" }} />
             <Ruler ref={vruler} orientation="vertical" style={{ width: "20px" }} />
             <ShapeEditor
@@ -177,10 +176,9 @@ export function homeScreen(
     SpringLayout.create()
         .element(menu).top().left().right()
         .element(controlpanel).top(menu).left().right()
-        .element(logo).top(controlpanel).left()
-        .element(corner).top(controlpanel).left()
-        .element(hruler).top(controlpanel).left(corner).right()
-        .element(toolbar).top(hruler).left().bottom(helpbar)
+        .element(logo).top(controlpanel).left(3)
+        .element(hruler).top(controlpanel).left(vruler).right()
+        .element(toolbar).top(hruler, 5).left(1).bottom(helpbar)
         .element(vruler).top(hruler).left(toolbar).bottom(helpbar)
         .element(editor).top(hruler).left(vruler).right().bottom(helpbar)
         .element(helpbar).bottom().left().right()
