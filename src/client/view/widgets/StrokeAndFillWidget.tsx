@@ -23,7 +23,7 @@ import { View } from "toad.js/viewkit/View"
 import { ALL } from "toad.js/appkit/Model"
 import { ValueModel, VALUE_UNKNOWN } from "toad.js/appkit/ValueModel"
 import { specialStyle } from "toad.js/style/tx-special"
-import { makeRef, type HTMLElementProps } from "toad.jsx"
+import { makeRef, type HTMLElementProps, type JSX } from "toad.jsx"
 import { StrokeOrFill } from "../../app/StrokeOrFill"
 import { ShapeAttributes } from "../../app/ShapeAttributes"
 import { OptionalColorModel, type OptionalColorValue } from "../../app/OptionalColorModel"
@@ -34,20 +34,22 @@ specialValueStyle.textContent = specialStyle
 /**
  * an element showing VALUE_UNKNOWN, a foreignObject is needed as the CSS background of tx-unknown is not painted by svg elements
  */
-function unknownOverlay(x: number, y: number, width: number, height: number): SVGForeignObjectElement {
-    const overlay = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject")
-    overlay.setAttributeNS("", "x", String(x))
-    overlay.setAttributeNS("", "y", String(y))
-    overlay.setAttributeNS("", "width", String(width))
-    overlay.setAttributeNS("", "height", String(height))
-    overlay.setAttributeNS("", "pointer-events", "none")
-    overlay.setAttributeNS("", "display", "none")
-    const box = document.createElement("div")
-    box.classList.add("tx-unknown")
-    box.style.width = "100%"
-    box.style.height = "100%"
-    overlay.appendChild(box)
-    return overlay
+function UnknownOverlay(props: {
+    ref?: JSX.Ref<SVGForeignObjectElement>
+    x: number
+    y: number
+    width: number
+    height: number
+}): SVGForeignObjectElement {
+    return (
+        <foreignObject
+            {...props}
+            pointerEvents="none"
+            display="none"
+        >
+            <div class="tx-unknown" style={{ width: "100%", height: "100%" }} />
+        </foreignObject>
+    ) as SVGForeignObjectElement
 }
 
 let strokeandfillStyle = document.createElement("style")
@@ -99,6 +101,10 @@ export class StrokeAndFill extends View {
         const colorButtonElementRef = makeRef<SVGRectElement>()
         const noneButtonIndicatorElementRef = makeRef<SVGRectElement>()
         const hackRef = makeRef<SVGRectElement>()
+        const fillUnknownElementRef = makeRef<SVGForeignObjectElement>()
+        const strokeUnknownElementRef = makeRef<SVGForeignObjectElement>()
+        const hackUnknownElementRef = makeRef<SVGForeignObjectElement>()
+        const colorUnknownElementRef = makeRef<SVGForeignObjectElement>()
         this.svg = (
             <svg>
                 <defs>
@@ -119,6 +125,7 @@ export class StrokeAndFill extends View {
                     ref={fillElementRef}
                     onmousedown={this.focusFillBox}
                 />
+                <UnknownOverlay ref={fillUnknownElementRef} x={0.5} y={0.5} width={27} height={27} />
                 <line
                     x1="4"
                     y1="24"
@@ -151,6 +158,13 @@ export class StrokeAndFill extends View {
                     mask="url(#stroke-mask)"
                     ref={strokeElementRef}
                 />
+                <UnknownOverlay
+                    ref={strokeUnknownElementRef}
+                    x={15.5}
+                    y={15.5}
+                    width={23}
+                    height={23}
+                />
                 <line
                     x1="16"
                     y1="38"
@@ -173,6 +187,7 @@ export class StrokeAndFill extends View {
                     ref={hackRef}
                     onmousedown={this.focusFillBox}
                 />
+                <UnknownOverlay ref={hackUnknownElementRef} x={21.5} y={21.5} width={6} height={6} />
                 <rect x="21.5" y="21.5" width="11" height="11" stroke="#000" fill="none" mask="url(#stroke-mask)" />
                 <rect
                     x="13.5"
@@ -231,6 +246,7 @@ export class StrokeAndFill extends View {
                     fill="#000"
                     ref={colorButtonElementRef}
                 />
+                <UnknownOverlay ref={colorUnknownElementRef} x={3.5} y={49.5} width={7} height={7} />
                 <rect
                     x="0.5"
                     y="46.5"
@@ -281,15 +297,11 @@ export class StrokeAndFill extends View {
         this.shadowRoot!.appendChild(document.importNode(specialValueStyle, true))
         this.shadowRoot!.appendChild(this.svg)
 
-        this.fillUnknownElement = unknownOverlay(0.5, 0.5, 27, 27)
-        this.svg.insertBefore(this.fillUnknownElement, this.fillElement.nextSibling)
-        this.strokeUnknownElement = unknownOverlay(15.5, 15.5, 23, 23)
+        this.fillUnknownElement = fillUnknownElementRef.current!
+        this.strokeUnknownElement = strokeUnknownElementRef.current!
         this.strokeUnknownElement.setAttributeNS("", "mask", "url(#stroke-mask)")
-        this.svg.insertBefore(this.strokeUnknownElement, this.strokeElement.nextSibling)
-        this.hackUnknownElement = unknownOverlay(21.5, 21.5, 6, 6)
-        this.svg.insertBefore(this.hackUnknownElement, this.hack.nextSibling)
-        this.colorUnknownElement = unknownOverlay(3.5, 49.5, 7, 7)
-        this.svg.insertBefore(this.colorUnknownElement, this.colorButtonElement.nextSibling)
+        this.hackUnknownElement = hackUnknownElementRef.current!
+        this.colorUnknownElement = colorUnknownElementRef.current!
 
         this.strokeOrFill.signal.add(() => this.updateView(), this)
         if (props && props.attributes) this.setShapeAttributes(props.attributes)
