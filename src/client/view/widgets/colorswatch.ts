@@ -82,7 +82,7 @@ export class ColorSwatchModel extends Model
 export class ColorSwatch extends ActionView<string> {
 
     constructor(props?: {model: ColorSwatchModel, action: Action<string>}) {
-        super()
+        super({})
         
         let model = props?.model ? props.model : new ColorSwatchModel()
         this.action = props?.action
