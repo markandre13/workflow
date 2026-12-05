@@ -30,7 +30,7 @@ import { makeRef } from "toad.jsx"
 import { SpringLayout } from "toad.js/viewkit/SpringLayout"
 import { Select } from "toad.js/viewkit/Select"
 import { ToolButton } from "toad.js/viewkit/ToolButton"
-import { Menu, MenuConfig } from "toad.js/viewkit/Menu"
+import { Menu, MenuLayout } from "toad.js/viewkit/Menu"
 import { Action } from "toad.js/appkit/Action"
 import { Ruler } from "client/shapeeditor/Ruler"
 import { OptionModel } from "toad.js/appkit/OptionModel"
@@ -103,7 +103,7 @@ export function homeScreen(
         <div style={{ position: "absolute", left: "0", top: "0", right: "0", bottom: "0" }}>
             <Menu
                 ref={menu}
-                config={menuLayout}
+                layout={menuLayout}
             />
 
             <div ref={controlpanel} style={{ lineHeight: "32px" }}>
@@ -195,7 +195,7 @@ export function homeScreen(
     return dom
 }
 
-const menuLayout: MenuConfig[] = [
+const menuLayout: MenuLayout = [
     {
         name: "file",
         label: "File",
