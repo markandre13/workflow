@@ -20,29 +20,25 @@ import { Signal } from "toad.js/reactive/Signal"
 import { Shape } from "../shapes"
 
 export class ShapeSelectionModel {
-    modified: Signal
-    selection: Set<Shape>
-    constructor() {
-        this.modified = new Signal()
-        this.selection = new Set<Shape>()
-    }
+    readonly signal = new Signal()
+    readonly selection = new Set<Shape>()
     set(shape: Shape): void {
         this.selection.clear()
         this.selection.add(shape)
-        this.modified.emit()
+        this.signal.emit()
     }
     add(shape: Shape): void {
         this.selection.add(shape)
-        this.modified.emit()
+        this.signal.emit()
     }
     remove(shape: Shape): void {
         this.selection.delete(shape)
-        this.modified.emit()
+        this.signal.emit()
     }
     replace(oldShape: Shape, newShape: Shape) {
         this.selection.delete(oldShape)
         this.selection.add(newShape)
-        this.modified.emit()
+        this.signal.emit()
     }
     has(shape: Shape): boolean {
         return this.selection.has(shape)
@@ -52,7 +48,7 @@ export class ShapeSelectionModel {
     }
     clear(): void {
         this.selection.clear()
-        this.modified.emit()
+        this.signal.emit()
     }
     shapes(): Array<Shape> {
         return Array.from(this.selection)

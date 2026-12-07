@@ -77,10 +77,10 @@ export class ArrangeTool extends Tool {
 
     override activate(editor: ShapeEditor) {
         editor.svg.style.cursor = `url(${Tool.cursorPath}arrange.svg) 1 1, crosshair`
-        Tool.selection.modified.add(() => {
+        Tool.selection.signal.add(() => {
             this.updateOutlineAndDecorationOfSelection(editor)
         }, this)
-        Tool.selection.modified.emit()
+        Tool.selection.signal.emit()
         // Tool.setHint(`arrange tool: <pointer>click</pointer>: select at cursor, <pointer>drag</pointer>: select within rectangle, <shift/>: add to selection`)
         Tool.setHint(<>
             Arrange:
@@ -92,7 +92,7 @@ export class ArrangeTool extends Tool {
 
     override deactivate(editor: ShapeEditor) {
         editor.svg.style.cursor = "default"
-        Tool.selection.modified.remove(this)
+        Tool.selection.signal.remove(this)
         this.removeOutlines(editor)
         this.removeDecoration(editor)
     }
@@ -133,11 +133,11 @@ export class ArrangeTool extends Tool {
             return
         }
 
-        Tool.selection.modified.lock()
+        Tool.selection.signal.lock()
         if (!event.shiftKey)
             Tool.selection.clear()
         Tool.selection.add(shape)
-        Tool.selection.modified.unlock()
+        Tool.selection.signal.unlock()
     }
 
     override pointermove(event: EditorPointerEvent) {
@@ -193,9 +193,9 @@ export class ArrangeTool extends Tool {
     override keydown(event: EditorKeyboardEvent) {
         if (event.code === "Backspace" || event.code === "Delete") {
             event.editor.deleteSelection()
-            Tool.selection.modified.lock()
+            Tool.selection.signal.lock()
             Tool.selection.clear()
-            Tool.selection.modified.unlock()
+            Tool.selection.signal.unlock()
         }
     }
 
@@ -385,11 +385,11 @@ export class ArrangeTool extends Tool {
 
     private stopMarquee(event: EditorPointerEvent) {
 
-        Tool.selection.modified.lock()
+        Tool.selection.signal.lock()
         this.copyMarqueeToSelection()
         this.removeMarquee(event.editor)
         this.removeMarqueeOutlines(event.editor)
-        Tool.selection.modified.unlock()
+        Tool.selection.signal.unlock()
 
         this.pointerDownAt = undefined
     }

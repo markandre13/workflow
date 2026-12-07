@@ -16,16 +16,16 @@ export class EditTool extends Tool {
     override activate(editor: ShapeEditor) {
         Tool.setHint(`edit tool: under construction, use pointer with <ctrl/> to smooth or with <alt/> to sharpen edges`)
         editor.svg.style.cursor = `url(${Tool.cursorPath}edit.svg) 1 1, crosshair`
-        Tool.selection.modified.add(() => {
+        Tool.selection.signal.add(() => {
             this.updateSelection(editor)
         }, this)
-        Tool.selection.modified.emit()
+        Tool.selection.signal.emit()
     }
 
     override deactivate(editor: ShapeEditor) {
         editor.svg.style.cursor = "default"
         this.removeEditors(editor)
-        Tool.selection.modified.remove(this)
+        Tool.selection.signal.remove(this)
         this.removeDecoration(editor)
         this.removeOutlines(editor)
     }

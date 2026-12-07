@@ -319,7 +319,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
 
         // update stroke models when a single shape is selected
         if (Tool.selection === undefined) Tool.selection = new ShapeSelectionModel()
-        Tool.selection.modified.add(() => {
+        Tool.selection.signal.add(() => {
             if (!attributes || Tool.selection.empty()) {
                 return
             }

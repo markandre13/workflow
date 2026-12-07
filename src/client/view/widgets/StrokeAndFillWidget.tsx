@@ -16,17 +16,16 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { bind } from "client/utils/bind-decorator"
-import { colorValue, modelColor, rgbaToString } from "client/utils/color"
+import { rgbaToString } from "client/utils/color"
 import { RGBA } from "shared/workflow"
 import { View } from "toad.js/viewkit/View"
-import { ALL } from "toad.js/appkit/Model"
-import { ValueModel, VALUE_UNKNOWN } from "toad.js/appkit/ValueModel"
+import { ValueModel } from "toad.js/appkit/ValueModel"
 import { specialStyle } from "toad.js/style/tx-special"
-import { makeRef, type HTMLElementProps, type JSX } from "toad.jsx"
-import { StrokeOrFill } from "../../app/StrokeOrFill"
+import { replaceChildren, type HTMLElementProps, type JSX } from "toad.jsx"
 import { ShapeAttributes } from "../../app/ShapeAttributes"
-import { OptionalColorModel, type OptionalColorValue } from "../../app/OptionalColorModel"
+import { EnumModel } from "toad.js/appkit/EnumModel"
+import { OptionalColorValue } from "client/app/OptionalColorModel"
+import { SVGForeignObjectElementProps } from "toad.jsx/svg"
 
 let specialValueStyle = document.createElement("style")
 specialValueStyle.textContent = specialStyle
@@ -34,425 +33,225 @@ specialValueStyle.textContent = specialStyle
 /**
  * an element showing VALUE_UNKNOWN, a foreignObject is needed as the CSS background of tx-unknown is not painted by svg elements
  */
-function UnknownOverlay(props: {
-    ref?: JSX.Ref<SVGForeignObjectElement>
-    x: number
-    y: number
-    width: number
-    height: number
-}): SVGForeignObjectElement {
+function UnknownOverlay(props: SVGForeignObjectElementProps): SVGForeignObjectElement {
     return (
         <foreignObject
             {...props}
             pointerEvents="none"
-            display="none"
         >
             <div class="tx-unknown" style={{ width: "100%", height: "100%" }} />
         </foreignObject>
     ) as SVGForeignObjectElement
 }
 
-let strokeandfillStyle = document.createElement("style")
-strokeandfillStyle.textContent = `
-svg {
-    top: 0;
-    left: 0;
-    width: 41px;
-    height: 60px;
-    background: none;
+enum Active {
+    STROKE,
+    FILL
 }
-`
-// Remove the model and make it a tool operating on Tool.selection
-export class StrokeAndFill extends View {
-    svg!: SVGElement
-    strokeOuterFrame!: SVGRectElement
-    strokeElement!: SVGRectElement
-    strokeNoneElement!: SVGLineElement
-    fillElement!: SVGRectElement
-    fillNoneElement!: SVGLineElement
-    colorButtonElement!: SVGRectElement
-    colorButtonIndicatorElement!: SVGRectElement
-    noneButtonIndicatorElement!: SVGRectElement
-    strokeHitBox!: SVGRectElement
-    hack!: SVGRectElement
-    hackUnknownElement!: SVGForeignObjectElement
-    fillUnknownElement!: SVGForeignObjectElement
-    strokeUnknownElement!: SVGForeignObjectElement
-    colorUnknownElement!: SVGForeignObjectElement
 
-    shapeAttributes?: ShapeAttributes
-    private strokeOrFill = new ValueModel<StrokeOrFill>(StrokeOrFill.STROKE)
-    stroke: RGBA
-    fill: RGBA
+function isRGBA(value: any): value is RGBA {
+    if (typeof value !== "object") {
+        return false
+    }
+    return typeof value.r === "number"
+        && typeof value.g === "number"
+        && typeof value.b === "number"
+        && typeof value.a === "number"
+}
+
+// TODO: move the state into a model for separate testing
+export class StrokeAndFill extends View {
+    // svg!: SVGElement
+
+    private shapeAttributes?: ShapeAttributes
+    private readonly active = new EnumModel(Active.STROKE, Active)
+    private readonly lastActiveColor = new ValueModel<RGBA>({ r: 0, g: 0, b: 0, a: 0 })
 
     constructor(props?: HTMLElementProps & { attributes?: ShapeAttributes }) {
         super(props)
+        this.shapeAttributes = props?.attributes
 
-        this.stroke = { r: 0, g: 0, b: 0, a: 255 }
-        this.fill = { r: 255, g: 255, b: 255, a: 255 }
+        //
+        // Application Layer (move into StrokeAndFillState?)
+        //
 
-        const fillElementRef = makeRef<SVGRectElement>()
-        const fillNoneElementRef = makeRef<SVGLineElement>()
-        const strokeOuterFrameRef = makeRef<SVGRectElement>()
-        const strokeElementRef = makeRef<SVGRectElement>()
-        const strokeNoneElementRef = makeRef<SVGLineElement>()
-        const strokeHitBoxRef = makeRef<SVGRectElement>()
-        const colorButtonIndicatorElementRef = makeRef<SVGRectElement>()
-        const colorButtonElementRef = makeRef<SVGRectElement>()
-        const noneButtonIndicatorElementRef = makeRef<SVGRectElement>()
-        const hackRef = makeRef<SVGRectElement>()
-        const fillUnknownElementRef = makeRef<SVGForeignObjectElement>()
-        const strokeUnknownElementRef = makeRef<SVGForeignObjectElement>()
-        const hackUnknownElementRef = makeRef<SVGForeignObjectElement>()
-        const colorUnknownElementRef = makeRef<SVGForeignObjectElement>()
-        this.svg = (
-            <svg>
-                <defs>
-                    {/* the stroke area is see-through, except for the corner shared with the fill color */}
-                    <mask id="stroke-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="41" height="60">
-                        <rect x="0" y="0" width="41" height="60" fill="#fff" />
-                        <path d="M 28.5 22.5 L 31.5 22.5 L 31.5 31.5 L 22.5 31.5 L 22.5 28.5 L 28.5 28.5 Z" stroke="#000" fill="#000" />
-                    </mask>
-                </defs>
-                {/* fill color */}
-                <rect
-                    x="0.5"
-                    y="0.5"
-                    width="27"
-                    height="27"
-                    stroke="#000"
-                    fill="#000"
-                    ref={fillElementRef}
-                    onmousedown={this.focusFillBox}
-                />
-                <UnknownOverlay ref={fillUnknownElementRef} x={0.5} y={0.5} width={27} height={27} />
-                <line
-                    x1="4"
-                    y1="24"
-                    x2="24"
-                    y2="4"
-                    stroke="#f00"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    ref={fillNoneElementRef}
-                />
+        if (this.shapeAttributes?.stroke.value) {
+            this.lastActiveColor.value = this.shapeAttributes.stroke.value
+        }
 
-                {/* stroke color */}
-                <rect
-                    x="13.5"
-                    y="13.5"
-                    width="27"
-                    height="27"
-                    stroke="#000"
-                    fill="#fff"
-                    mask="url(#stroke-mask)"
-                    ref={strokeOuterFrameRef}
-                />
-                <rect
-                    x="15.5"
-                    y="15.5"
-                    width="23"
-                    height="23"
-                    stroke="#000"
-                    fill="#000"
-                    mask="url(#stroke-mask)"
-                    ref={strokeElementRef}
-                />
-                <UnknownOverlay
-                    ref={strokeUnknownElementRef}
-                    x={15.5}
-                    y={15.5}
-                    width={23}
-                    height={23}
-                />
-                <line
-                    x1="16"
-                    y1="38"
-                    x2="38"
-                    y2="16"
-                    stroke="#f00"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    mask="url(#stroke-mask)"
-                    ref={strokeNoneElementRef}
-                />
-                <rect x="20.5" y="20.5" width="13" height="13" stroke="#fff" fill="#fff" mask="url(#stroke-mask)" />
-                <rect
-                    x="21.5"
-                    y="21.5"
-                    width="6"
-                    height="6"
-                    stroke="#000"
-                    fill="#000"
-                    ref={hackRef}
-                    onmousedown={this.focusFillBox}
-                />
-                <UnknownOverlay ref={hackUnknownElementRef} x={21.5} y={21.5} width={6} height={6} />
-                <rect x="21.5" y="21.5" width="11" height="11" stroke="#000" fill="none" mask="url(#stroke-mask)" />
-                <rect
-                    x="13.5"
-                    y="13.5"
-                    width="27"
-                    height="27"
-                    stroke="rgba(0,0,0,0)"
-                    fill="rgba(0,0,0,0)"
-                    ref={strokeHitBoxRef}
-                    onmousedown={this.focusStrokeBox}
-                />
+        const updateLastActiveColor = () => {
+            if (!this.shapeAttributes) return
+            let value
+            switch (this.active.value) {
+                case Active.STROKE:
+                    value = this.shapeAttributes.stroke.value
+                    break
+                case Active.FILL:
+                    value = this.shapeAttributes.fill.value
+                    break
+            }
+            if (value) {
+                this.lastActiveColor.value = value
+            }
+        }
+        this.shapeAttributes?.stroke.signal.add(updateLastActiveColor)
+        this.shapeAttributes?.fill.signal.add(updateLastActiveColor)
 
-                {/* swap stroke and fill color */}
-                <path d="M 31 2.5 L 34 0 L 34  5 Z M 38.5 10 L 36 7 L 41 7 Z" fill="#fff" />
-                <path d="M 33.5 2.5 C 38.5 2.5 38.5 2.5 38.5, 7.5" stroke="#fff" fill="none" />
-                <rect
-                    x="30.5"
-                    y="0.5"
-                    width="10"
-                    height="10"
-                    stroke="rgba(0,0,0,0)"
-                    fill="rgba(0,0,0,0)"
-                    onmousedown={this.swapStrokeAndFill}
-                />
+        const makeFillActive = () => {
+            this.active.value = Active.FILL
+            const a = props?.attributes
+            if (isRGBA(a?.fill.value)) {
+                this.lastActiveColor.value = a.fill.value
+            }
+        }
+        const makeStrokeActive = () => {
+            this.active.value = Active.STROKE
+            const a = props?.attributes
+            if (isRGBA(a?.stroke.value)) {
+                this.lastActiveColor.value = a.stroke.value
+            }
+        }
+        const swapStrokeAndFill = () => {
+            const a = props?.attributes
+            if (!a) return
+            const fillValue = a.fill.value
+            a.fill.value = a.stroke.value
+            a.stroke.value = fillValue
+        }
+        const setDefaultStrokeAndFill = () => {
+            const a = props?.attributes
+            if (!a) return
+            a.stroke.value = { r: 0, g: 0, b: 0, a: 255 }
+            a.fill.value = { r: 255, g: 255, b: 255, a: 255 }
+        }
+        const setHasColor = () => {
+            this.setColor(this.lastActiveColor.value)
+        }
+        const setNoColor = () => {
+            this.setColor(undefined)
+        }
 
-                {/* reset to default stroke and fill color */}
-                <rect x="4.5" y="32.5" width="7" height="7" stroke="#000" fill="#000" />
-                <rect x="6.5" y="34.5" width="3" height="3" stroke="#fff" fill="#fff" />
-                <rect x="1.5" y="29.5" width="7" height="7" stroke="#000" fill="#fff" />
-                <rect
-                    x="1.5"
-                    y="29.5"
-                    width="10"
-                    height="10"
-                    stroke="rgba(0,0,0,0)"
-                    fill="rgba(0,0,0,0)"
-                    onmousedown={this.setDefaultStrokeAndFill}
+        const svg = <svg style={{ top: 0, left: 0, width: "41px", height: "60px", background: "none" }}>
+            <defs>
+                {/* the stroke area is see-through, so we need to cut it out from UnknownOverlay */}
+                <mask id="stroke-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="41" height="60">
+                    <rect x="0" y="0" width="41" height="60" fill="#fff" />
+                    <rect x="21.5" y="21.5" width="11" height="11" stroke="#000" fill="#000" />
+                </mask>
+            </defs>
+            {/* fill: not active */}
+            <g onpointerdown={makeFillActive}>
+                <rect x="0.5" y="0.5" width="27" height="27" stroke="#000" fill="#fff" />
+                <rect x="2.5" y="2.5" width="23" height="23"
+                    stroke={() => rgbaToString(props?.attributes?.fill.value)}
+                    fill={() => rgbaToString(props?.attributes?.fill.value)}
                 />
+                <line x1="3" y1="25" x2="25" y2="3" stroke="#f00" strokeWidth="2" strokeLinecap="round"
+                    style={{ display: () => props?.attributes?.fill.value === undefined ? "" : "none" }} />
+                <UnknownOverlay x={0.5} y={0.5} width={27} height={27}
+                    style={{ display: () => props?.attributes?.fill.isUnknown() ? "" : "none" }}
+                />
+            </g>
 
-                {/* color button */}
-                <rect
-                    x="0.5"
-                    y="46.5"
-                    width="13"
-                    height="13"
-                    stroke="#000"
-                    fill="none"
-                    ref={colorButtonIndicatorElementRef}
+            {/* stroke */}
+            <g onpointerdown={makeStrokeActive}>
+                <rect x="13.5" y="13.5" width="27" height="27" stroke="#000" fill="none" />
+                <rect x="14.5" y="14.5" width="25" height="25" stroke="#fff" fill="none" />
+                <path d="M 15 15 l 24 0 l 0 24 l -24 0 l 0 -24 l 5 5 l 0 14 l 14 0 l 0 -14 l -14 0 z"
+                    stroke="none"
+                    fill={() => props?.attributes?.stroke.value === undefined ? "#fff" : rgbaToString(props?.attributes?.stroke.value)}
                 />
-                <rect
-                    x="3.5"
-                    y="49.5"
-                    width="7"
-                    height="7"
-                    stroke="#000"
-                    fill="#000"
-                    ref={colorButtonElementRef}
-                />
-                <UnknownOverlay ref={colorUnknownElementRef} x={3.5} y={49.5} width={7} height={7} />
-                <rect
-                    x="0.5"
-                    y="46.5"
-                    width="13"
-                    height="13"
-                    stroke="rgba(0,0,0,0)"
-                    fill="rgba(0,0,0,0)"
-                    onmousedown={this.assignColor}
-                />
+                <rect x="20.5" y="20.5" width="13" height="13" stroke="#fff" fill="none" />
 
-                {/* none button */}
-                <rect
-                    x="27.5"
-                    y="46.5"
-                    width="13"
-                    height="13"
-                    stroke="#000"
-                    fill="none"
-                    ref={noneButtonIndicatorElementRef}
+                <line x1="15" y1="39" x2="39" y2="15" stroke="#f00" strokeWidth="2" strokeLinecap="round"
+                    style={{
+                        display: () =>
+                            (!props?.attributes?.stroke.isUnknown() && props?.attributes?.stroke.value === undefined)
+                                ? "" : "none"
+                    }} />
+                <UnknownOverlay x={14} y={14} width={40} height={40} mask="url(#stroke-mask)"
+                    style={{ display: () => props?.attributes?.stroke.isUnknown() ? "" : "none" }} />
+
+                <rect x="21.5" y="21.5" width="11" height="11" stroke="#000" fill="none" />
+            </g>
+
+            {/* fill: active */}
+            <g style={{ display: () => this.active.value === Active.FILL ? "" : "none" }}
+                onpointerdown={makeFillActive}
+            >
+                <rect x="0.5" y="0.5" width="27" height="27" stroke="#000" fill="#fff" />
+                <rect x="2.5" y="2.5" width="23" height="23"
+                    stroke={() => rgbaToString(props?.attributes?.fill.value)}
+                    fill={() => rgbaToString(props?.attributes?.fill.value)}
                 />
+                <line x1="3" y1="25" x2="25" y2="3" stroke="#f00" strokeWidth="2" strokeLinecap="round"
+                    style={{ display: () => props?.attributes?.fill.value === undefined ? "" : "none" }} />
+                <UnknownOverlay x={0.5} y={0.5} width={27} height={27}
+                    style={{ display: () => props?.attributes?.fill.isUnknown() ? "" : "none" }}
+                />
+            </g>
+
+            {/* arrow to swap stroke and fill color */}
+            <path d="M 31 2.5 L 34 0 L 34  5 Z M 38.5 10 L 36 7 L 41 7 Z" fill="#fff" />
+            <path d="M 33.5 2.5 C 38.5 2.5 38.5 2.5 38.5, 7.5" stroke="#fff" fill="none" />
+            <rect x="30.5" y="0.5" width="10" height="10"
+                stroke="rgba(0,0,0,0)"
+                fill="rgba(0,0,0,0)"
+                onpointerdown={swapStrokeAndFill}
+            >
+                <title>swap stroke and fill</title>
+            </rect>
+
+            {/* button to reset to default stroke and fill color */}
+            <rect x="4.5" y="32.5" width="7" height="7" stroke="#000" fill="#000" />
+            <rect x="6.5" y="34.5" width="3" height="3" stroke="#fff" fill="#fff" />
+            <rect x="1.5" y="29.5" width="7" height="7" stroke="#000" fill="#fff" />
+            <rect x="1.5" y="29.5" width="10" height="10"
+                stroke="rgba(0,0,0,0)"
+                fill="rgba(0,0,0,0)"
+                onpointerdown={setDefaultStrokeAndFill}
+            />
+
+            {/* button to make active color defined */}
+            <g onpointerdown={setHasColor}>
+                <rect x="0.5" y="46.5" width="13" height="13" stroke="#000" fill="#fff" />
+                <rect x="3.5" y="49.5" width="7" height="7" stroke="#000"
+                    fill={() => rgbaToString(this.lastActiveColor.value)}
+                />
+            </g>
+
+            {/* button to make active color to undefined (none) */}
+            <g onpointerdown={setNoColor}>
+                <rect x="27.5" y="46.5" width="13" height="13" stroke="#000" fill="#fff" />
                 <rect x="30.5" y="49.5" width="7" height="7" stroke="#000" fill="#fff" />
                 <line x1="32" y1="55" x2="36" y2="51" stroke="#f00" strokeWidth="2" strokeLinecap="round" />
-                <rect
-                    x="27.5"
-                    y="46.5"
-                    width="13"
-                    height="13"
-                    stroke="rgba(0,0,0,0)"
-                    fill="rgba(0,0,0,0)"
-                    onmousedown={this.assignNone}
-                />
-            </svg>
-        ) as SVGElement
-
-        this.fillElement = fillElementRef.current!
-        this.fillNoneElement = fillNoneElementRef.current!
-        this.strokeOuterFrame = strokeOuterFrameRef.current!
-        this.strokeElement = strokeElementRef.current!
-        this.strokeNoneElement = strokeNoneElementRef.current!
-        this.strokeHitBox = strokeHitBoxRef.current!
-        this.colorButtonIndicatorElement = colorButtonIndicatorElementRef.current!
-        this.colorButtonElement = colorButtonElementRef.current!
-        this.noneButtonIndicatorElement = noneButtonIndicatorElementRef.current!
-        this.hack = hackRef.current
+            </g>
+        </svg>
 
         this.attachShadow({ mode: "open" })
-        this.shadowRoot!.appendChild(document.importNode(strokeandfillStyle, true))
-        this.shadowRoot!.appendChild(document.importNode(specialValueStyle, true))
-        this.shadowRoot!.appendChild(this.svg)
-
-        this.fillUnknownElement = fillUnknownElementRef.current!
-        this.strokeUnknownElement = strokeUnknownElementRef.current!
-        this.strokeUnknownElement.setAttributeNS("", "mask", "url(#stroke-mask)")
-        this.hackUnknownElement = hackUnknownElementRef.current!
-        this.colorUnknownElement = colorUnknownElementRef.current!
-
-        this.strokeOrFill.signal.add(() => this.updateView(), this)
-        if (props && props.attributes) this.setShapeAttributes(props.attributes)
+        replaceChildren(this.shadowRoot!,
+            [document.importNode(specialValueStyle, true),
+                svg]
+        )
     }
 
     /**
      * assigns the color to the stroke or fill which is currently being edited
      */
     setColor(value: OptionalColorValue) {
-        this.setActiveColor(value)
-    }
-
-    private get activeColor(): OptionalColorModel | undefined {
-        switch (this.strokeOrFill.value) {
-            case StrokeOrFill.STROKE:
-                return this.shapeAttributes?.stroke
-            case StrokeOrFill.FILL:
-                return this.shapeAttributes?.fill
-        }
-        return undefined
-    }
-
-    private setActiveColor(value: OptionalColorValue) {
         if (!this.shapeAttributes) return
-        const { stroke, fill } = this.shapeAttributes
-        switch (this.strokeOrFill.value) {
-            case StrokeOrFill.STROKE:
-                stroke.value = value
+        switch (this.active.value) {
+            case Active.STROKE:
+                this.shapeAttributes.stroke.value = value
                 break
-            case StrokeOrFill.FILL:
-                fill.value = value
-                break
-            case StrokeOrFill.NONE:
-                stroke.value = VALUE_UNKNOWN
-                fill.value = VALUE_UNKNOWN
-                break
-            case StrokeOrFill.BOTH:
-                stroke.value = value
-                fill.value = value
+            case Active.FILL:
+                this.shapeAttributes.fill.value = value
                 break
         }
-    }
-
-    setShapeAttributes(attributes: ShapeAttributes) {
-        if (this.shapeAttributes === attributes) return
-        this.shapeAttributes = attributes
-        const update = () => this.updateView()
-        attributes.stroke.signal.add(update, this)
-        attributes.fill.signal.add(update, this)
-        this.updateView()
-    }
-
-    @bind focusFillBox() {
-        this.strokeOrFill.value = StrokeOrFill.FILL
-        // move the fill box in front of the stroke box
-        this.svg.removeChild(this.fillElement)
-        this.svg.removeChild(this.fillUnknownElement)
-        this.svg.removeChild(this.fillNoneElement)
-        this.svg.insertBefore(this.fillNoneElement, this.strokeHitBox.nextSibling)
-        this.svg.insertBefore(this.fillUnknownElement, this.strokeHitBox.nextSibling)
-        this.svg.insertBefore(this.fillElement, this.strokeHitBox.nextSibling)
-    }
-
-    @bind focusStrokeBox() {
-        this.strokeOrFill.value = StrokeOrFill.STROKE
-        // move the stroke box in front of the fill box
-        this.svg.removeChild(this.fillElement)
-        this.svg.removeChild(this.fillUnknownElement)
-        this.svg.removeChild(this.fillNoneElement)
-        this.svg.insertBefore(this.fillElement, this.strokeOuterFrame)
-        this.svg.insertBefore(this.fillUnknownElement, this.strokeOuterFrame)
-        this.svg.insertBefore(this.fillNoneElement, this.strokeOuterFrame)
-    }
-
-    @bind swapStrokeAndFill() {
-        if (!this.shapeAttributes) return
-        const { stroke, fill } = this.shapeAttributes
-        stroke.signal.lock()
-        fill.signal.lock()
-        const akku = modelColor(stroke)
-        stroke.value = modelColor(fill)
-        fill.value = akku
-        stroke.signal.unlock()
-        fill.signal.unlock()
-
-        const swap = this.stroke
-        this.stroke = this.fill
-        this.fill = swap
-    }
-
-    @bind setDefaultStrokeAndFill() {
-        if (!this.shapeAttributes) return
-        const { stroke, fill } = this.shapeAttributes
-        stroke.signal.lock()
-        fill.signal.lock()
-        stroke.value = { r: 0, g: 0, b: 0, a: 255 }
-        fill.value = { r: 255, g: 255, b: 255, a: 255 }
-        stroke.signal.unlock()
-        fill.signal.unlock()
-    }
-
-    @bind assignColor() {
-        const active = this.activeColor
-        if (!active) return
-        active.value = this.strokeOrFill.value === StrokeOrFill.FILL ? this.fill : this.stroke
-        active.signal.emit({ type: ALL }) // force assigning the current colors to the selection
-    }
-
-    @bind assignNone() {
-        this.setActiveColor(undefined)
-    }
-
-    updateView() {
-        if (!this.shapeAttributes) return
-        const { stroke, fill } = this.shapeAttributes
-        const activeColor = this.activeColor
-        const strokeColor = colorValue(stroke)
-        const fillColor = colorValue(fill)
-        if (strokeColor) this.stroke = strokeColor
-        if (fillColor) this.fill = fillColor
-        const isNone = activeColor !== undefined && !activeColor.isUnknown() && colorValue(activeColor) === undefined
-        this.noneButtonIndicatorElement.setAttributeNS("", "fill", isNone ? "#888" : "#ddd")
-        this.colorButtonIndicatorElement.setAttributeNS("", "fill", isNone ? "#ddd" : "#888")
-        this.colorButtonElement.setAttributeNS(
-            "",
-            "fill",
-            rgbaToString(this.strokeOrFill.value === StrokeOrFill.STROKE ? this.stroke : this.fill)
-        )
-        this.colorUnknownElement.setAttributeNS("", "display", activeColor?.isUnknown() ? "inline" : "none")
-        this.strokeUnknownElement.setAttributeNS("", "display", stroke.isUnknown() ? "inline" : "none")
-        this.fillUnknownElement.setAttributeNS("", "display", fill.isUnknown() ? "inline" : "none")
-        this.hackUnknownElement.setAttributeNS("", "display", fill.isUnknown() ? "inline" : "none")
-        if (strokeColor === undefined) {
-            this.strokeElement.setAttributeNS("", "fill", "#fff")
-            this.strokeElement.setAttributeNS("", "stroke", "#fff")
-            this.strokeNoneElement.setAttributeNS("", "stroke", stroke.isUnknown() ? "none" : "#f00")
-        } else {
-            this.strokeElement.setAttributeNS("", "fill", rgbaToString(this.stroke))
-            this.strokeElement.setAttributeNS("", "stroke", rgbaToString(this.stroke))
-            this.strokeNoneElement.setAttributeNS("", "stroke", "none")
-        }
-        if (fillColor === undefined) {
-            this.fillElement.setAttributeNS("", "fill", "#fff")
-            this.fillNoneElement.setAttributeNS("", "stroke", fill.isUnknown() ? "none" : "#f00")
-            this.hack.setAttributeNS("", "fill", "#fff")
-        } else {
-            this.fillElement.setAttributeNS("", "fill", rgbaToString(this.fill))
-            this.fillNoneElement.setAttributeNS("", "stroke", "none")
-            this.hack.setAttributeNS("", "fill", rgbaToString(this.fill))
-        }
+        // if (value) {
+        //     this.lastActiveColor.value = value
+        // }
     }
 }
 
-StrokeAndFill.define("toad-strokeandfill", StrokeAndFill)
+StrokeAndFill.define("tx-strokeandfill", StrokeAndFill)

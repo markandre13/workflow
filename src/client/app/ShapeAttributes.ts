@@ -50,6 +50,7 @@ export class ShapeAttributes {
     }
 }
 
+// TODO: we can do this without closures, just commonValue(shapes, type)
 function commonValue<T>(
     shapes: Shape[],
     get: (shape: Shape) => T,
