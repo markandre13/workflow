@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest"
 
 import {
-    CURSOR, SELECTION_BGN, SELECTION_END, PreparedDocument, expandselection, isadd, prepareHTMLText,
-    tagtoggle, textDelete, textInsert, updateMarker, xmldec, xmlinc
+    CURSOR, SELECTION_BGN, SELECTION_END, PreparedDocument, WordProcessor, deleteSelection, expandselection,
+    htmlToMarkup, isadd, plainToMarkup, prepareHTMLText, selectedHTML, selectedPlainText, tagtoggle,
+    textDelete, textInsert, updateMarker, xmldec, xmlinc
 } from "client/wordprocessor/wordprocessor"
 
 describe("WordProcessor xmlinc", () => {
@@ -568,5 +569,85 @@ describe("WordProcessor selection", () => {
 
         expect(document.marker[SELECTION_BGN].line).toBe(document.lines[1])
         expect(document.marker[SELECTION_END].line).toBe(document.lines[2])
+    })
+})
+
+describe("WordProcessor clipboard", () => {
+    it("selectedHTML opens and closes the tags of the selection", () => {
+        expect(selectedHTML("x<b>abcd</b>y", 5, 7)).toBe("<b>bc</b>")
+        expect(selectedHTML("x<b>abcd</b>y", 4, 12)).toBe("<b>abcd</b>")
+        expect(selectedHTML("x<b>abcd</b>y", 0, 13)).toBe("x<b>abcd</b>y")
+    })
+
+    it("selectedPlainText decodes entities and line breaks", () => {
+        expect(selectedPlainText("a<br/>b&amp;c", 0, 13)).toBe("a\nb&c")
+        expect(selectedPlainText("x<b>abcd</b>y", 5, 7)).toBe("bc")
+    })
+
+    it("deleteSelection removes the characters and keeps the tags", () => {
+        expect(deleteSelection("x<b>abcd</b>y", 5, 7)).toBe("x<b>ad</b>y")
+    })
+
+    it("plainToMarkup escapes characters and turns line breaks into <br/>", () => {
+        expect(plainToMarkup("a<b\n&c")).toBe("a&lt;b<br/>&amp;c")
+    })
+
+    it("htmlToMarkup keeps the word processor tags and drops the rest", () => {
+        expect(htmlToMarkup('<p>Hi <b>there</b> &amp; <i>you</i></p><script>x</script>'))
+            .toBe("Hi <b>there</b> &amp; <i>you</i>")
+        expect(htmlToMarkup("<strong>x</strong><span style='color:red'>y</span>")).toBe("<b>x</b>y")
+        expect(htmlToMarkup("<div>a</div><div>b</div>")).toBe("a<br/>b")
+    })
+
+    it("copySelection gives plain text and HTML", () => {
+        const wp = new WordProcessor()
+        wp.init("a<b>bc</b>d")
+        wp.xpos[SELECTION_BGN] = 4
+        wp.xpos[SELECTION_END] = 6
+        expect(wp.copySelection()).toEqual({ plain: "bc", html: "<b>bc</b>" })
+    })
+
+    it("cutSelection removes the selection", () => {
+        const wp = new WordProcessor()
+        wp.init("a<b>bc</b>d")
+        wp.xpos[SELECTION_BGN] = 4
+        wp.xpos[SELECTION_END] = 6
+        wp.cutSelection()
+        expect(wp.text).toBe("a<b></b>d")
+        expect(wp.hasSelection()).toBe(false)
+    })
+
+    it("pasteData inserts plain text at the cursor", () => {
+        const wp = new WordProcessor()
+        wp.init("Hello")
+        wp.xpos[CURSOR] = 5
+        wp.pasteData({ plain: "<x>\nY" })
+        expect(wp.text).toBe("Hello&lt;x&gt;<br/>Y")
+        expect(wp.document.lines.length).toBe(2)
+    })
+
+    it("pasteData replaces the selection", () => {
+        const wp = new WordProcessor()
+        wp.init("abc")
+        wp.xpos[SELECTION_BGN] = 1
+        wp.xpos[SELECTION_END] = 2
+        wp.xpos[CURSOR] = 2
+        wp.pasteData({ plain: "Z" })
+        expect(wp.text).toBe("aZc")
+        expect(wp.xpos[CURSOR]).toBe(2)
+    })
+
+    it("pasteData prefers HTML over plain text", () => {
+        const wp = new WordProcessor()
+        wp.init("")
+        expect(wp.pasteData({ plain: "plain", html: "<b>bold</b>" })).toBe(true)
+        expect(wp.text).toBe("<b>bold</b>")
+    })
+
+    it("pasteData without data does nothing", () => {
+        const wp = new WordProcessor()
+        wp.init("abc")
+        expect(wp.pasteData({})).toBe(false)
+        expect(wp.text).toBe("abc")
     })
 })

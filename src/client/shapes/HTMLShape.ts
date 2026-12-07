@@ -76,6 +76,22 @@ export class HTMLShape extends BoxShape implements valuetype.shape.HTMLShape {
         return this.wp.mouseEvent(event)
     }
 
+    copySelection() {
+        return this.wp.copySelection()
+    }
+
+    cutSelection() {
+        const cut = this.wp.cutSelection()
+        this.calcSize()
+        return cut
+    }
+
+    pasteData(data: { plain?: string, html?: string }): boolean {
+        const pasted = this.wp.pasteData(data)
+        this.calcSize()
+        return pasted
+    }
+
     distance(pt: PointLike): number {
         const dx = Math.max(this.origin.x - pt.x, 0, pt.x - (this.origin.x + this.size.width))
         const dy = Math.max(this.origin.y - pt.y, 0, pt.y - (this.origin.y + this.size.height))

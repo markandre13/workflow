@@ -1347,6 +1347,166 @@ export function textDelete(text: string, document: PreparedDocument, xpos: numbe
     return text
 }
 
+const ENTITIES: Record<string, string> = {
+    "&gt;": ">", "&lt;": "<", "&amp;": "&", "&times;": "×", "&quot;": "\"", "&nbsp;": "\u00a0"
+}
+
+function escapeText(text: string): string {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+}
+
+/** the tag names which are open at position cx */
+export function openTagsAt(text: string, cx: number): string[] {
+    const stack: string[] = []
+    let i = 0
+    while (i < cx) {
+        if (text[i] === "<") {
+            const tag = new Tag()
+            i = taginc(text, i, tag)
+            applyTag(stack, tag)
+        } else
+        if (text[i] === "&") {
+            i = entityinc(text, i)
+        } else {
+            i = inc(text, i)
+        }
+    }
+    return stack
+}
+
+function applyTag(stack: string[], tag: Tag) {
+    if (tag.open && tag.close)
+        return // self-closing
+    if (tag.open) {
+        stack.push(tag.name)
+    } else
+    if (tag.close) {
+        const idx = stack.lastIndexOf(tag.name)
+        if (idx >= 0)
+            stack.splice(idx, 1)
+    }
+}
+
+/**
+ * the HTML of the selection [sb, se) which is valid on its own: tags which are open at sb
+ * are opened and tags which are still open at se are closed
+ */
+export function selectedHTML(text: string, sb: number, se: number): string {
+    const stack = openTagsAt(text, sb)
+    let out = stack.map((name) => `<${name}>`).join("")
+    let i = sb
+    while (i < se) {
+        if (text[i] === "<") {
+            const tag = new Tag()
+            const next = taginc(text, i, tag)
+            out += text.slice(i, next)
+            applyTag(stack, tag)
+            i = next
+        } else {
+            const next = text[i] === "&" ? entityinc(text, i) : inc(text, i)
+            out += text.slice(i, next)
+            i = next
+        }
+    }
+    for (let k = stack.length - 1; k >= 0; --k) {
+        out += `</${stack[k]}>`
+    }
+    return out
+}
+
+/** the visible text of the selection [sb, se) with line breaks as '\n' */
+export function selectedPlainText(text: string, sb: number, se: number): string {
+    let out = ""
+    let i = sb
+    while (i < se) {
+        if (text[i] === "<") {
+            const tag = new Tag()
+            i = taginc(text, i, tag)
+            if (tag.name === "br")
+                out += "\n"
+        } else
+        if (text[i] === "&") {
+            const next = entityinc(text, i)
+            const entity = text.slice(i, next)
+            out += ENTITIES[entity] ?? entity
+            i = next
+        } else {
+            const next = inc(text, i)
+            out += text.slice(i, next)
+            i = next
+        }
+    }
+    return out
+}
+
+/**
+ * removes the visible characters of the selection [sb, se) and keeps the tags
+ */
+export function deleteSelection(text: string, sb: number, se: number): string {
+    let out = ""
+    let i = 0
+    while (i < text.length) {
+        const next = text[i] === "<" ? taginc(text, i)
+            : text[i] === "&" ? entityinc(text, i)
+            : inc(text, i)
+        if (text[i] === "<" || i < sb || i >= se)
+            out += text.slice(i, next)
+        i = next
+    }
+    return out
+}
+
+/**
+ * the markup for plain text: characters are escaped and line breaks become <br/>
+ */
+export function plainToMarkup(plain: string): string {
+    return escapeText(plain).replace(/\r\n?|\n/g, "<br/>")
+}
+
+const FORMAT_TAGS: Record<string, string> = { b: "b", strong: "b", i: "i", em: "i", u: "u", sup: "sup" }
+const BLOCK_TAGS = new Set(["p", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "tr"])
+
+/**
+ * the markup for HTML from the clipboard, only the tags of the word processor are kept
+ */
+export function htmlToMarkup(html: string): string {
+    const doc = new DOMParser().parseFromString(html, "text/html")
+    let out = ""
+    const lineBreak = () => {
+        if (out.length > 0 && !out.endsWith("<br/>"))
+            out += "<br/>"
+    }
+    const walk = (node: Node) => {
+        for (const child of Array.from(node.childNodes)) {
+            if (child.nodeType === Node.TEXT_NODE) {
+                out += escapeText(child.textContent ?? "").replace(/\s+/g, " ")
+            } else
+            if (child.nodeType === Node.ELEMENT_NODE) {
+                const name = (child as Element).tagName.toLowerCase()
+                if (name === "script" || name === "style")
+                    continue
+                if (name === "br") {
+                    out += "<br/>"
+                } else
+                if (FORMAT_TAGS[name]) {
+                    out += `<${FORMAT_TAGS[name]}>`
+                    walk(child)
+                    out += `</${FORMAT_TAGS[name]}>`
+                } else
+                if (BLOCK_TAGS.has(name)) {
+                    lineBreak()
+                    walk(child)
+                    lineBreak()
+                } else {
+                    walk(child)
+                }
+            }
+        }
+    }
+    walk(doc.body)
+    return out.replace(/(<br\/>)+$/, "")
+}
+
 export interface WordProcessorKey {
     key: string
     shift?: boolean
@@ -1568,6 +1728,64 @@ export class WordProcessor {
         }
         updateMarker(this.text, this.document, this.xpos)
         return true
+    }
+
+    hasSelection(): boolean {
+        return this.xpos[SELECTION_BGN] !== this.xpos[SELECTION_END]
+    }
+
+    copySelection(): { plain: string, html: string } | undefined {
+        if (!this.hasSelection())
+            return undefined
+        const sb = Math.min(this.xpos[SELECTION_BGN], this.xpos[SELECTION_END])
+        const se = Math.max(this.xpos[SELECTION_BGN], this.xpos[SELECTION_END])
+        return { plain: selectedPlainText(this.text, sb, se), html: selectedHTML(this.text, sb, se) }
+    }
+
+    cutSelection(): { plain: string, html: string } | undefined {
+        const copied = this.copySelection()
+        if (copied === undefined)
+            return undefined
+        this.deleteSelectionText()
+        updateMarker(this.text, this.document, this.xpos)
+        return copied
+    }
+
+    /**
+     * inserts the HTML from the clipboard, or the plain text when there is no HTML
+     *
+     * @returns false when there was nothing to insert
+     */
+    pasteData(data: { plain?: string, html?: string }): boolean {
+        const markup = data.html ? htmlToMarkup(data.html) : ""
+        if (markup.length > 0) {
+            this.insertMarkup(markup)
+            return true
+        }
+        if (data.plain) {
+            this.insertMarkup(plainToMarkup(data.plain))
+            return true
+        }
+        return false
+    }
+
+    private deleteSelectionText() {
+        const sb = Math.min(this.xpos[SELECTION_BGN], this.xpos[SELECTION_END])
+        const se = Math.max(this.xpos[SELECTION_BGN], this.xpos[SELECTION_END])
+        this.text = deleteSelection(this.text, sb, se)
+        this.xpos[CURSOR] = this.xpos[SELECTION_BGN] = this.xpos[SELECTION_END] = sb
+        prepareHTMLText(this.text, this.document)
+    }
+
+    // the markup may add line breaks and fragments, so the document is prepared from scratch
+    private insertMarkup(markup: string) {
+        if (this.hasSelection())
+            this.deleteSelectionText()
+        const pos = this.xpos[CURSOR]
+        this.text = insertAt(this.text, pos, markup)
+        this.xpos[CURSOR] = this.xpos[SELECTION_BGN] = this.xpos[SELECTION_END] = pos + markup.length
+        prepareHTMLText(this.text, this.document)
+        updateMarker(this.text, this.document, this.xpos)
     }
 
     private toggle(tag: string) {

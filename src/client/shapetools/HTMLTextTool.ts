@@ -108,6 +108,44 @@ export class HTMLTextTool extends Tool {
         }
     }
 
+    override clipboard(editor: ShapeEditor, event: ClipboardEvent) {
+        if (this.state != State.EDIT || !this.shape || !event.clipboardData)
+            return
+        const data = event.clipboardData
+        switch (event.type) {
+            case "copy": {
+                const copied = this.shape.copySelection()
+                if (copied) {
+                    this.setClipboard(data, copied)
+                    event.preventDefault()
+                }
+            } break
+            case "cut": {
+                const cut = this.shape.cutSelection()
+                if (cut) {
+                    this.setClipboard(data, cut)
+                    event.preventDefault()
+                    this.updated(editor)
+                }
+            } break
+            case "paste": {
+                const pasted = this.shape.pasteData({
+                    plain: data.getData("text/plain"),
+                    html: data.getData("text/html")
+                })
+                if (pasted) {
+                    event.preventDefault()
+                    this.updated(editor)
+                }
+            } break
+        }
+    }
+
+    protected setClipboard(data: DataTransfer, copied: { plain: string, html: string }) {
+        data.setData("text/plain", copied.plain)
+        data.setData("text/html", copied.html)
+    }
+
     //
     // Edit
     //

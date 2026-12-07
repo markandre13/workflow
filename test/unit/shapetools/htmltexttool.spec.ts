@@ -63,3 +63,70 @@ describe("HTMLTextTool", () => {
         expect(tool.shape!.size.height).to.equal(100)
     })
 })
+
+describe("HTMLTextTool clipboard", () => {
+    function clipboardEvent(type: string, data: Record<string, string> = {}) {
+        const clipboardData = new DataTransfer()
+        for (const [format, value] of Object.entries(data)) {
+            clipboardData.setData(format, value)
+        }
+        return new ClipboardEvent(type, { clipboardData, cancelable: true })
+    }
+
+    function typeAndSelectAll(scene: ShapeEditorScene, tool: HTMLTextTool) {
+        scene.pointerDownAt({ x: 100, y: 100 })
+        scene.pointerTo({ x: 200, y: 150 })
+        scene.pointerUp()
+        tool.keydown(keydown(scene, "H"))
+        tool.keydown(keydown(scene, "i"))
+        tool.keydown(keydown(scene, "ArrowLeft", { shiftKey: true }))
+        tool.keydown(keydown(scene, "ArrowLeft", { shiftKey: true }))
+    }
+
+    it("copy writes plain text and HTML", () => {
+        const scene = new ShapeEditorScene()
+        const tool = new HTMLTextTool()
+        scene.shapeeditor.setTool(tool)
+        typeAndSelectAll(scene, tool)
+
+        const event = clipboardEvent("copy")
+        tool.clipboard(scene.shapeeditor, event)
+        expect(event.clipboardData!.getData("text/plain")).toBe("Hi")
+        expect(event.clipboardData!.getData("text/html")).toBe("Hi")
+        expect(tool.shape!.html).toBe("Hi")
+    })
+
+    it("cut writes the data and removes the selection", () => {
+        const scene = new ShapeEditorScene()
+        const tool = new HTMLTextTool()
+        scene.shapeeditor.setTool(tool)
+        typeAndSelectAll(scene, tool)
+
+        const event = clipboardEvent("cut")
+        tool.clipboard(scene.shapeeditor, event)
+        expect(event.clipboardData!.getData("text/plain")).toBe("Hi")
+        expect(tool.shape!.html).toBe("")
+    })
+
+    it("paste prefers the HTML format", () => {
+        const scene = new ShapeEditorScene()
+        const tool = new HTMLTextTool()
+        scene.shapeeditor.setTool(tool)
+        typeAndSelectAll(scene, tool)
+
+        const event = clipboardEvent("paste", { "text/plain": "Yo", "text/html": "<b>Yo</b>" })
+        tool.clipboard(scene.shapeeditor, event)
+        expect(event.defaultPrevented).toBe(true)
+        expect(tool.shape!.html).toBe("<b>Yo</b>")
+    })
+
+    it("paste with only plain text inserts escaped text", () => {
+        const scene = new ShapeEditorScene()
+        const tool = new HTMLTextTool()
+        scene.shapeeditor.setTool(tool)
+        typeAndSelectAll(scene, tool)
+
+        tool.clipboard(scene.shapeeditor, clipboardEvent("paste", { "text/plain": "a<b" }))
+        expect(tool.shape!.html).toBe("a&lt;b")
+    })
+})
