@@ -86,8 +86,8 @@ export class StrokeAndFillState {
         }
     }
     readonly swapStrokeAndFill = () => {
-        const fillValue = this.fill.value
-        this.fill.value = this.stroke.value
+        const fillValue = this.fill.valueOrSpecial
+        this.fill.value = this.stroke.valueOrSpecial
         this.stroke.value = fillValue
     }
     readonly setDefaultStrokeAndFill = () => {
