@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { StrokeAndFill } from "client/view/widgets/StrokeAndFillWidget"
+import { StrokeAndFill } from "client/view/widgets/StrokeAndFill"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
 import { parseColor } from "client/utils/color"
 import { ColorSwatchModel } from "client/view/widgets/colorswatch"
