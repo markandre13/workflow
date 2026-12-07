@@ -23,7 +23,7 @@ import * as inf from "shared/workflow"
 
 import { Rectangle as RectangleShape, Circle as CircleShape } from "./shapes"
 
-import { ArrangeTool, PenTool, ShapeTool, TextTool } from "./shapetools"
+import { ArrangeTool, HTMLTextTool, PenTool, ShapeTool, TextTool } from "./shapetools"
 import { ToolModel } from "./shapetools/ToolModel"
 
 import { BoardModel } from "./BoardModel"
@@ -285,7 +285,8 @@ export class Client_impl extends Client_skel {
             [new PenTool(), "pen"],
             [new ShapeTool(RectangleShape), "rectangle"],
             [new ShapeTool(CircleShape), "circle"],
-            [new TextTool(), "text"]
+            [new TextTool(), "text"],
+            [new HTMLTextTool(), "html"]
         ])
         // bindModel("tool", toolmodel) // for tool buttons
         // bindModel("board", toolmodel)

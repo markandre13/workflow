@@ -34,6 +34,8 @@ const SVG_NS = "http://www.w3.org/2000/svg"
  */
 export class HTMLShape extends BoxShape implements valuetype.shape.HTMLShape {
     private wp = new WordProcessor()
+    /** true while the shape is edited, the cursor and selection are rendered */
+    editing = false
 
     constructor(init?: Partial<HTMLShape>) {
         super(init)
@@ -53,7 +55,7 @@ export class HTMLShape extends BoxShape implements valuetype.shape.HTMLShape {
     }
 
     /**
-     * the size of the shape is the size of the text
+     * the shape is at least as large as its text, an area drawn for the text keeps its size
      */
     private calcSize() {
         let width = 0, height = 0
@@ -61,7 +63,7 @@ export class HTMLShape extends BoxShape implements valuetype.shape.HTMLShape {
             width = Math.max(width, line.size.width)
             height += line.size.height
         }
-        this.size = new Size(width, height)
+        this.size = new Size(Math.max(this.size.width, width), Math.max(this.size.height, height))
     }
 
     keyDown(event: WordProcessorKey): boolean {
@@ -96,7 +98,7 @@ export class HTMLShape extends BoxShape implements valuetype.shape.HTMLShape {
         }
         svg.replaceChildren()
         const stroke = this.getAttributeValue(AttributeType.STROKE_RGBA)
-        this.wp.render(svg, this.origin, stroke ? rgbaToString(stroke) : "#000")
+        this.wp.render(svg, this.origin, stroke ? rgbaToString(stroke) : "#000", this.editing)
         return svg
     }
 }
