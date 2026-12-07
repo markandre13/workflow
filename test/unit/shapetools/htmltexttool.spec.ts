@@ -83,29 +83,37 @@ describe("HTMLTextTool clipboard", () => {
         tool.keydown(keydown(scene, "ArrowLeft", { shiftKey: true }))
     }
 
-    it("copy writes plain text and HTML", () => {
+    function hiddenCopy(): HTMLElement | null {
+        return document.querySelector("body > div[style*='pointer-events']")
+    }
+
+    async function waitForHiddenCopyRemoved() {
+        await new Promise((resolve) => setTimeout(resolve, 10))
+        expect(hiddenCopy()).toBeNull()
+    }
+
+    it("copy selects the markup in a hidden element for the browser to copy", async () => {
         const scene = new ShapeEditorScene()
         const tool = new HTMLTextTool()
         scene.shapeeditor.setTool(tool)
         typeAndSelectAll(scene, tool)
 
-        const event = clipboardEvent("copy")
-        tool.clipboard(scene.shapeeditor, event)
-        expect(event.clipboardData!.getData("text/plain")).toBe("Hi")
-        expect(event.clipboardData!.getData("text/html")).toBe("Hi")
+        tool.clipboard(scene.shapeeditor, clipboardEvent("copy"))
+        expect(hiddenCopy()?.innerHTML).toBe("Hi")
         expect(tool.shape!.html).toBe("Hi")
+        await waitForHiddenCopyRemoved()
     })
 
-    it("cut writes the data and removes the selection", () => {
+    it("cut copies the selection and removes it", async () => {
         const scene = new ShapeEditorScene()
         const tool = new HTMLTextTool()
         scene.shapeeditor.setTool(tool)
         typeAndSelectAll(scene, tool)
 
-        const event = clipboardEvent("cut")
-        tool.clipboard(scene.shapeeditor, event)
-        expect(event.clipboardData!.getData("text/plain")).toBe("Hi")
+        tool.clipboard(scene.shapeeditor, clipboardEvent("cut"))
+        expect(hiddenCopy()?.innerHTML).toBe("Hi")
         expect(tool.shape!.html).toBe("")
+        await waitForHiddenCopyRemoved()
     })
 
     it("paste prefers the HTML format", () => {

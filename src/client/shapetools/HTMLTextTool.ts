@@ -40,6 +40,9 @@ export class HTMLTextTool extends Tool {
 
     shape?: shapes.HTMLShape
 
+    /** true while the browser copies the hidden selection, see copyNatively */
+    protected copying = false
+
     override activate(editor: ShapeEditor) {
         this.state = State.NONE
         Tool.setHint(`html type tool: <pointer>drag</pointer> to add text area`)
@@ -109,29 +112,29 @@ export class HTMLTextTool extends Tool {
     }
 
     override clipboard(editor: ShapeEditor, event: ClipboardEvent) {
-        if (this.state != State.EDIT || !this.shape || !event.clipboardData)
+        if (this.copying || this.state != State.EDIT || !this.shape)
             return
-        const data = event.clipboardData
         switch (event.type) {
             case "copy": {
                 const copied = this.shape.copySelection()
                 if (copied) {
-                    this.setClipboard(data, copied)
-                    event.preventDefault()
+                    this.copyNatively(copied.html)
                 }
             } break
             case "cut": {
-                const cut = this.shape.cutSelection()
-                if (cut) {
-                    this.setClipboard(data, cut)
-                    event.preventDefault()
+                const copied = this.shape.copySelection()
+                if (copied) {
+                    this.copyNatively(copied.html)
+                    this.shape.cutSelection()
                     this.updated(editor)
                 }
             } break
             case "paste": {
+                if (!event.clipboardData)
+                    return
                 const pasted = this.shape.pasteData({
-                    plain: data.getData("text/plain"),
-                    html: data.getData("text/html")
+                    plain: event.clipboardData.getData("text/plain"),
+                    html: event.clipboardData.getData("text/html")
                 })
                 if (pasted) {
                     event.preventDefault()
@@ -141,9 +144,32 @@ export class HTMLTextTool extends Tool {
         }
     }
 
-    protected setClipboard(data: DataTransfer, copied: { plain: string, html: string }) {
-        data.setData("text/plain", copied.plain)
-        data.setData("text/html", copied.html)
+    /**
+     * Safari ignores clipboard data written by a page, but it copies a selection of the page
+     * with its own rich text and HTML. So the markup is selected in a hidden element and the
+     * browser's default copy takes it from there.
+     */
+    protected copyNatively(html: string) {
+        const holder = document.createElement("div")
+        holder.style.cssText = "position:fixed;left:0;top:0;opacity:0;pointer-events:none;white-space:pre"
+        holder.innerHTML = html
+        document.body.appendChild(holder)
+
+        const selection = window.getSelection()!
+        const previous = selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : undefined
+        const range = document.createRange()
+        range.selectNodeContents(holder)
+        selection.removeAllRanges()
+        selection.addRange(range)
+
+        this.copying = true
+        setTimeout(() => {
+            this.copying = false
+            selection.removeAllRanges()
+            if (previous)
+                selection.addRange(previous)
+            holder.remove()
+        })
     }
 
     //
