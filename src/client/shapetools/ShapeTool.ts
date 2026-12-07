@@ -47,6 +47,10 @@ export class ShapeTool extends Tool {
         if (event.editor.shapeAttributes) {
             applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
             applyColorAttribute(this.shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))
+            const width = event.editor.shapeAttributes.strokeWidth.value
+            if (width !== undefined && width !== 1) {
+                this.shape.setAttributeValue(AttributeType.STROKE_WIDTH, width)
+            }
         }
 
         let path = this.shape.getPath()
