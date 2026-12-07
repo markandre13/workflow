@@ -41,7 +41,7 @@ import { distancePointToPoint, pointMinusPoint, pointPlusPoint, pointMultiplyNum
 import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 
-import { shape, AttributeType } from "shared/workflow"
+import { shape, AttributeType, StrokeEndType } from "shared/workflow"
 import { applyColorAttribute, modelColor } from "client/utils/color"
 import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
@@ -460,6 +460,19 @@ export class PenTool extends Tool {
         if (event.editor.shapeAttributes) {
             applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
             applyColorAttribute(this.shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))
+            const { strokeWidth, strokeStart, strokeEnd } = event.editor.shapeAttributes
+            const width = strokeWidth.value
+            if (width !== undefined && width !== 1) {
+                this.shape.setAttributeValue(AttributeType.STROKE_WIDTH, width)
+            }
+            const start = strokeStart.value
+            if (start !== undefined && start !== StrokeEndType.NONE) {
+                this.shape.setAttributeValue(AttributeType.STROKE_START, start)
+            }
+            const end = strokeEnd.value
+            if (end !== undefined && end !== StrokeEndType.NONE) {
+                this.shape.setAttributeValue(AttributeType.STROKE_END, end)
+            }
         }
         event.editor.addShape(this.shape)
     }

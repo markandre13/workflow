@@ -491,7 +491,7 @@ export class Path extends Shape implements valuetype.shape.Path {
             sPath = document.createElementNS("http://www.w3.org/2000/svg", "path")
         }
 
-        if (start) {
+        if (start && data.length > 1) {
             sStart = document.createElementNS("http://www.w3.org/2000/svg", "path")
             const d = arrow2path(start,
                 { x: data[0].values![0], y: data[0].values![1] },
@@ -514,7 +514,7 @@ export class Path extends Shape implements valuetype.shape.Path {
                     sStart.setAttributeNS(null, "fill", fill)
             }
         }
-        if (end) {
+        if (end && data.length > 1) {
             sEnd = document.createElementNS("http://www.w3.org/2000/svg", "path")
             let i = data.length - 1
             let d: string
