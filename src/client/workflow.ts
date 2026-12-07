@@ -137,6 +137,7 @@ export function initializeCORBAValueTypes() {
     ORB.registerValueType("shape.Rectangle", shape.Rectangle)
     ORB.registerValueType("shape.Circle", shape.Circle)
     ORB.registerValueType("shape.Text", shape.Text)
+    ORB.registerValueType("shape.HTMLShape", shape.HTMLShape)
     ORB.registerValueType("shape.Path", Path)
     ORB.registerValueType("shape.Group", shape.Group)
     ORB.registerValueType("shape.Transform", shape.Transform)

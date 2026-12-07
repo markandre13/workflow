@@ -167,6 +167,13 @@ module shape {
         public string text;
     };
 
+    /**
+     * a box shape which renders HTML text (b, i, u, sup, br and entities)
+     */
+    valuetype HTMLShape: BoxShape {
+        public string html;
+    };
+
     enum AnchorType {
         /**
          * anchor without tangents (1 point)
