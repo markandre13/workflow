@@ -154,9 +154,9 @@ export function homeScreen(
                 <ToolButton model={tool} value={k2v(tool, "text")} title="Type (T)">
                     <img src="img/tool/text.svg" />
                 </ToolButton>
-                <ToolButton model={tool} value={k2v(tool, "html")} title="HTML Type">
+                {/* <ToolButton model={tool} value={k2v(tool, "html")} title="HTML Type">
                     <img src="img/tool/text.svg" />
-                </ToolButton>
+                </ToolButton> */}
                 <ToolButton model={tool} value={k2v(tool, "zoom")} title="Zoom (Z)">
                     <img src="img/tool/zoom.svg" />
                 </ToolButton>
