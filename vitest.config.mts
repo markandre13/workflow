@@ -29,13 +29,13 @@ export default defineConfig({
     test: {
         globals: true,
         silent: "passed-only",
-        include: ["test/unit/**/*.spec.ts", "test/visual/**/*.spec.ts", "test/ui/**/*.spec.ts"],
-        setupFiles: ["test/setup.ts"],
+        include: ["spec/unit/**/*.spec.ts", "spec/visual/**/*.spec.ts", "spec/ui/**/*.spec.ts"],
+        setupFiles: ["spec/setup.ts"],
         exclude: [
             ...configDefaults.exclude,
-            "test/unit/math.spec.ts",
-            "test/unit/teletype-crdt.spec.ts",
-            "test/unit/paths/Path.spec.ts",
+            "spec/unit/math.spec.ts",
+            "spec/unit/teletype-crdt.spec.ts",
+            "spec/unit/paths/Path.spec.ts",
         ],
         browser: {
             enabled: true,

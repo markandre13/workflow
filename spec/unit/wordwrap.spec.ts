@@ -17,7 +17,7 @@
  */
 
 //
-// TODO: Move these tests into test/visual/wordwrap
+// TODO: Move these tests into spec/visual/wordwrap
 //
 // MEANWHILE, use this strategy for debugging:
 //
