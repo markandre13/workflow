@@ -22,6 +22,9 @@ import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent, Operation } from 
 import { Tool } from "./Tool"
 import * as shapes from "../shapes"
 
+// the browser copies after the key event, see copyNatively
+const COPY_DELAY = 1000
+
 enum State {
     NONE,
     AREA,
@@ -43,12 +46,18 @@ export class HTMLTextTool extends Tool {
     /** true while the browser copies the hidden selection, see copyNatively */
     protected copying = false
 
+    editor?: ShapeEditor
+
     override activate(editor: ShapeEditor) {
         this.state = State.NONE
+        this.editor = editor
+        editor.inputCatcher.addEventListener("keydown", this.copyKeyDown)
         Tool.setHint(`html type tool: <pointer>drag</pointer> to add text area`)
     }
 
     override deactivate(editor: ShapeEditor) {
+        editor.inputCatcher.removeEventListener("keydown", this.copyKeyDown)
+        this.editor = undefined
         this.stopEdit(editor)
         editor.svg.style.cursor = "default"
         this.removeOutlines(editor)
@@ -115,20 +124,6 @@ export class HTMLTextTool extends Tool {
         if (this.copying || this.state != State.EDIT || !this.shape)
             return
         switch (event.type) {
-            case "copy": {
-                const copied = this.shape.copySelection()
-                if (copied) {
-                    this.copyNatively(copied.html)
-                }
-            } break
-            case "cut": {
-                const copied = this.shape.copySelection()
-                if (copied) {
-                    this.copyNatively(copied.html)
-                    this.shape.cutSelection()
-                    this.updated(editor)
-                }
-            } break
             case "paste": {
                 if (!event.clipboardData)
                     return
@@ -145,14 +140,41 @@ export class HTMLTextTool extends Tool {
     }
 
     /**
+     * Cmd+C and Cmd+X are handled on the key event: the selection has to be set before the
+     * browser starts its default copy, which happens after the copy event
+     */
+    protected copyKeyDown = (event: KeyboardEvent) => {
+        if (!(event.metaKey || event.ctrlKey) || (event.key !== "c" && event.key !== "x"))
+            return
+        if (this.state != State.EDIT || !this.shape)
+            return
+        const copied = this.shape.copySelection()
+        if (copied === undefined)
+            return
+        this.copyNatively(copied.html)
+        if (event.key === "x" && this.editor) {
+            this.shape.cutSelection()
+            this.updated(this.editor)
+        }
+    }
+
+    /**
      * Safari ignores clipboard data written by a page, but it copies a selection of the page
      * with its own rich text and HTML. So the markup is selected in a hidden element and the
      * browser's default copy takes it from there.
      */
     protected copyNatively(html: string) {
         const holder = document.createElement("div")
-        holder.style.cssText = "position:fixed;left:0;top:0;opacity:0;pointer-events:none;white-space:pre"
+        // the browser copies the computed style, so the colors and fonts of the app must not leak into it
+        // the browser copies the computed style, so the dark theme of the app must not leak into the copy
+        // off-screen rather than transparent: opacity is copied into the colors in Safari
+        holder.style.cssText = "position:fixed;left:-10000px;top:0;pointer-events:none;white-space:pre;" +
+            "color:#000;background:#fff;font-family:arial,helvetica,sans-serif;font-size:12px"
         holder.innerHTML = html
+        // the stylesheet of the app sets <b> to medium weight, and the copy takes the computed style
+        holder.querySelectorAll("b").forEach((bold) => bold.style.fontWeight = "bold")
+        // Safari's RTF takes the text color of the app's theme unless every element sets it
+        holder.querySelectorAll("*").forEach((element) => (element as HTMLElement).style.color = "#000")
         document.body.appendChild(holder)
 
         const selection = window.getSelection()!
@@ -163,13 +185,14 @@ export class HTMLTextTool extends Tool {
         selection.addRange(range)
 
         this.copying = true
+        // the browser copies after the key event, so the selection is kept until it has done so
         setTimeout(() => {
             this.copying = false
             selection.removeAllRanges()
             if (previous)
                 selection.addRange(previous)
             holder.remove()
-        })
+        }, COPY_DELAY)
     }
 
     //

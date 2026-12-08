@@ -88,29 +88,29 @@ describe("HTMLTextTool clipboard", () => {
     }
 
     async function waitForHiddenCopyRemoved() {
-        await new Promise((resolve) => setTimeout(resolve, 10))
+        await new Promise((resolve) => setTimeout(resolve, 1100))
         expect(hiddenCopy()).toBeNull()
     }
 
-    it("copy selects the markup in a hidden element for the browser to copy", async () => {
+    it("Cmd+C selects the markup in a hidden element for the browser to copy", async () => {
         const scene = new ShapeEditorScene()
         const tool = new HTMLTextTool()
         scene.shapeeditor.setTool(tool)
         typeAndSelectAll(scene, tool)
 
-        tool.clipboard(scene.shapeeditor, clipboardEvent("copy"))
+        scene.shapeeditor.inputCatcher.dispatchEvent(new KeyboardEvent("keydown", { key: "c", metaKey: true }))
         expect(hiddenCopy()?.innerHTML).toBe("Hi")
         expect(tool.shape!.html).toBe("Hi")
         await waitForHiddenCopyRemoved()
     })
 
-    it("cut copies the selection and removes it", async () => {
+    it("Cmd+X copies the selection and removes it", async () => {
         const scene = new ShapeEditorScene()
         const tool = new HTMLTextTool()
         scene.shapeeditor.setTool(tool)
         typeAndSelectAll(scene, tool)
 
-        tool.clipboard(scene.shapeeditor, clipboardEvent("cut"))
+        scene.shapeeditor.inputCatcher.dispatchEvent(new KeyboardEvent("keydown", { key: "x", metaKey: true }))
         expect(hiddenCopy()?.innerHTML).toBe("Hi")
         expect(tool.shape!.html).toBe("")
         await waitForHiddenCopyRemoved()
@@ -138,3 +138,25 @@ describe("HTMLTextTool clipboard", () => {
         expect(tool.shape!.html).toBe("a&lt;b")
     })
 })
+
+describe("HTMLTextTool bold copy", () => {
+    it("the bold of the copied markup stays bold", () => {
+        const scene = new ShapeEditorScene()
+        const tool = new HTMLTextTool()
+        scene.shapeeditor.setTool(tool)
+        scene.pointerDownAt({ x: 100, y: 100 })
+        scene.pointerTo({ x: 200, y: 150 })
+        scene.pointerUp()
+        tool.keydown(keydown(scene, "H"))
+        tool.keydown(keydown(scene, "i"))
+        tool.keydown(keydown(scene, "ArrowLeft", { shiftKey: true }))
+        tool.keydown(keydown(scene, "ArrowLeft", { shiftKey: true }))
+        tool.keydown(keydown(scene, "b", { ctrlKey: true }))
+
+        scene.shapeeditor.inputCatcher.dispatchEvent(new KeyboardEvent("keydown", { key: "c", metaKey: true }))
+        const bold = document.querySelector("body > div[style*='pointer-events'] b") as HTMLElement
+        expect(bold.textContent).toBe("Hi")
+        expect(bold.style.fontWeight).toBe("bold")
+    })
+})
+
