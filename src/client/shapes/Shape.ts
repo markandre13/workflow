@@ -32,6 +32,7 @@ type AttributeSetterRequest =
     | [type: AttributeType.STROKE_WIDTH, value: number]
     | [type: AttributeType.STROKE_START, value: StrokeEndType]
     | [type: AttributeType.STROKE_END, value: StrokeEndType]
+    | [type: AttributeType.RELATED_SHAPES, value: Shape[]]
 
 type AttributeGetterResponse = {
     [AttributeType.STROKE_RGBA]: RGBA
@@ -39,6 +40,7 @@ type AttributeGetterResponse = {
     [AttributeType.STROKE_WIDTH]: number
     [AttributeType.STROKE_START]: StrokeEndType
     [AttributeType.STROKE_END]: StrokeEndType
+    [AttributeType.RELATED_SHAPES]: Shape[]
 }
 
 /**
@@ -73,6 +75,7 @@ export abstract class Shape implements valuetype.Shape {
             case AttributeType.STROKE_WIDTH: return this.setAttribute({ type, strokeWidth: value })
             case AttributeType.STROKE_START: return this.setAttribute({ type, strokeStart: value })
             case AttributeType.STROKE_END: return this.setAttribute({ type, strokeEnd: value })
+            case AttributeType.RELATED_SHAPES: return this.setAttribute({ type, relatedShapes: value })
         }
     }
 

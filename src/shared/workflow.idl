@@ -99,14 +99,6 @@ valuetype Matrix {
     */
 };
 
-enum AttributeType {
-    STROKE_RGBA,
-    FILL_RGBA,
-    STROKE_WIDTH,
-    STROKE_START,
-    STROKE_END
-};
-
 struct RGBA {
     octet r, g, b, a;
 };
@@ -125,12 +117,24 @@ enum StrokeEndType {
     FILLED_CONVEX
 };
 
+enum AttributeType {
+    STROKE_RGBA,
+    FILL_RGBA,
+    STROKE_WIDTH,
+    STROKE_START,
+    STROKE_END,
+    RELATED_SHAPES
+};
+
+valuetype Shape;
+
 union Attribute switch(AttributeType) {
     case STROKE_RGBA: RGBA strokeRGBA;
     case FILL_RGBA: RGBA fillRGBA;
     case STROKE_WIDTH: double strokeWidth;
     case STROKE_START: StrokeEndType strokeStart;
     case STROKE_END: StrokeEndType strokeEnd;
+    case RELATED_SHAPES: sequence<Shape> relatedShapes;
 };
 
 valuetype Shape {
