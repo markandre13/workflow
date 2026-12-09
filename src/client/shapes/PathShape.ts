@@ -20,7 +20,7 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { mirrorPoint } from "shared/geometry"
-import { AbstractPath, Path as RawPath } from "../paths"
+import { AbstractPath, Path } from "../paths"
 import { Shape } from "./Shape"
 import { shape, StrokeEndType, AttributeType } from "shared/workflow"
 import * as valuetype from "shared/workflow_valuetype"
@@ -33,7 +33,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     types!: shape.AnchorType[]
     values!: number[]
     constructor(init?: Partial<PathShape>) {
-        if (init instanceof RawPath) {
+        if (init instanceof Path) {
             super()
             value.shape.initPath(this)
         } else {
@@ -41,6 +41,9 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             value.shape.initPath(this, init)
         }
         this.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
+    }
+    isClosed() {
+        return this.types.includes(AnchorType.CLOSE)
     }
 
     clone(): PathShape {
@@ -257,8 +260,8 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         this.values = [p0.x, p0.y].concat(this.values)
     }
 
-    override getPath(): RawPath {
-        const path = new RawPath()
+    override getPath(): Path {
+        const path = new Path()
         let prevType: shape.AnchorType | undefined
         let idxValue = 0
         for (let idxType = 0; idxType < this.types.length; ++idxType) {
@@ -466,7 +469,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         let start = this.getAttributeValue(AttributeType.STROKE_START) ?? undefined
         let end = this.getAttributeValue(AttributeType.STROKE_END) ?? undefined
 
-        const rawPath = (path as RawPath)
+        const rawPath = (path as Path)
         const data = rawPath.data
         const isClosed = data.length > 0 && data[data.length-1].type === "Z"
         if (isClosed) {

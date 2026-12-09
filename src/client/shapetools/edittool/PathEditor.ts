@@ -152,24 +152,29 @@ export class PathEditor extends EditToolEditor {
 
     private updateHandles() {
         // show/hide handles
+        const closed = this.path.isClosed()
+        const last = this.anchors.length - 1
         for (let i = 0; i < this.anchors.length; ++i) {
+            // for a closed path, the head and tail anchors are neighbours
+            const prev = i > 0 ? i - 1 : (closed ? last : -1)
+            const next = i < last ? i + 1 : (closed ? 0 : -1)
             let backwardHandle = false
             let forwardHandle = false
             if (this.anchors[i] === this.currentAnchor) {
                 backwardHandle = true
                 forwardHandle = true
             } else if (this.anchors[i].selected) {
-                if (i > 0) {
+                if (prev >= 0) {
                     backwardHandle = true
                 }
-                if (i < this.anchors.length - 1) {
+                if (next >= 0) {
                     forwardHandle = true
                 }
             } else {
-                if (i > 0 && this.anchors[i - 1].selected) {
+                if (prev >= 0 && this.anchors[prev].selected) {
                     backwardHandle = true
                 }
-                if (i + 1 < this.anchors.length && this.anchors[i + 1].selected) {
+                if (next >= 0 && this.anchors[next].selected) {
                     forwardHandle = true
                 }
             }
