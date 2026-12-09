@@ -182,28 +182,31 @@ module shape {
         /**
          * anchor without tangents (1 point)
          */
-        ANCHOR_EDGE,        // anchor without handles (1 point)
+        ANCHOR_EDGE,
         /**
-         * anchor with forward tangent
+         * anchor with forward tangent (2 points)
          */
-        ANCHOR_EDGE_ANGLE,  // handle after anchor (2 points)
+        ANCHOR_EDGE_ANGLE,
         /**
-         * anchor with backward tangent
+         * anchor with backward tangent (2 points)
          */
-        ANCHOR_ANGLE_EDGE,  // handle before anchor (2 points)
+        ANCHOR_ANGLE_EDGE,
         /**
-         * anchor with mirrored forward and backward tangents
+         * anchor with mirrored forward and backward tangents (2 points)
          */
-        ANCHOR_SYMMETRIC,   // handle before anchor and mirrored at anchor for handle after anchor (2 points)
+        ANCHOR_SYMMETRIC,
         /**
-         * anchor with parallel forward and backward tangents
+         * anchor with parallel forward and backward tangents (3 points)
          */
-        ANCHOR_SMOOTH_ANGLE_ANGLE, // handle before and after anchor are on a straight line (3 points)
+        ANCHOR_SMOOTH_ANGLE_ANGLE,
         /**
-         * anchor with forward and backward tangents
+         * anchor with forward and backward tangents (3 points)
          */
-        ANCHOR_ANGLE_ANGLE, // handle before and after anchor (3 points)
-        CLOSE               // close path (0 points)
+        ANCHOR_ANGLE_ANGLE,
+        /**
+         * close path (0 points)
+         */
+        CLOSE
 
         // the last 3 bits, we store this in an octet, are intended to be used
         // as follows:
