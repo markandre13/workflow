@@ -25,7 +25,7 @@ import { Point } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 
 import * as shape from "./shapes"
-import { Path } from "./shapes/Path.js"
+import { PathShape } from "./shapes/PathShape.js"
 
 import { Layer } from "./shapeeditor/Layer.js"
 import { AttributeType } from "shared/workflow"
@@ -138,7 +138,7 @@ export function initializeCORBAValueTypes() {
     ORB.registerValueType("shape.Circle", shape.Circle)
     ORB.registerValueType("shape.Text", shape.Text)
     ORB.registerValueType("shape.HTMLShape", shape.HTMLShape)
-    ORB.registerValueType("shape.Path", Path)
+    ORB.registerValueType("shape.Path", PathShape)
     ORB.registerValueType("shape.Group", shape.Group)
     ORB.registerValueType("shape.Transform", shape.Transform)
 

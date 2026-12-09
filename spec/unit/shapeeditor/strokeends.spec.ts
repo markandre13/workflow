@@ -5,7 +5,7 @@ import { Layer, ShapeEditor } from "client/shapeeditor"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { Tool } from "client/shapetools"
 import { ShapeSelectionModel } from "client/shapeeditor/ShapeSelectionModel"
-import { Path } from "client/shapes/Path"
+import { PathShape } from "client/shapes/PathShape"
 import { AttributeType, StrokeEndType } from "shared/workflow"
 import { parseColor } from "client/utils/color"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
@@ -20,7 +20,7 @@ describe("Path shows its stroke ends when they change", () => {
     it("adding and removing stroke ends replaces the element in the layer", () => {
         const layer = document.createElementNS("http://www.w3.org/2000/svg", "g")
         document.body.append(layer)
-        const path = new Path()
+        const path = new PathShape()
         path.addEdge({ x: 10, y: 20 })
         path.addEdge({ x: 100, y: 20 })
         const raw = path.getPath()
@@ -47,7 +47,7 @@ describe("LocalDrawingModel emits only on change", () => {
         const model = new LocalDrawingModel()
         const layer = new Layer()
         model.layers.push(layer)
-        const shape = new Path()
+        const shape = new PathShape()
         shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         layer.data.push(shape)
         let emits = 0
@@ -93,7 +93,7 @@ describe("stroke ends follow the selection", () => {
         model.layers.push(new Layer())
         editor.setModel(model)
 
-        const shape = new Path()
+        const shape = new PathShape()
         shape.addEdge({ x: 10, y: 20 })
         shape.addEdge({ x: 100, y: 20 })
         shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
@@ -132,7 +132,7 @@ describe("stroke ends follow the selection", () => {
         model.layers.push(new Layer())
         editor.setModel(model)
 
-        const first = new Path()
+        const first = new PathShape()
         first.addEdge({ x: 10, y: 20 })
         first.addEdge({ x: 100, y: 20 })
         const second = rectangle()

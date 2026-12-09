@@ -36,7 +36,7 @@ import { Tool } from "./Tool"
 import { Shape } from "../shapes/Shape"
 import { ShapeEditor, EditorPointerEvent, Operation } from "../shapeeditor"
 import { AnchorItem, HandleItem, LineItem } from "../shapeeditor/Decoration"
-import { Path } from "../shapes/Path"
+import { PathShape } from "../shapes/PathShape"
 import { distancePointToPoint, pointMinusPoint, pointPlusPoint, pointMultiplyNumber } from "shared/geometry"
 import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
@@ -97,8 +97,8 @@ export class PenTool extends Tool {
     state = State.READY
 
     svg?: SVGElement
-    _outline?: Path // the outline during editing
-    shape?: Path // the shape we create
+    _outline?: PathShape // the outline during editing
+    shape?: PathShape // the shape we create
 
     anchors: AnchorItem[] = []
     _handles = new Array<HandleItem>(4)
@@ -451,12 +451,12 @@ export class PenTool extends Tool {
 
         this.updateBoundary() // FIXME: side effect
 
-        this._outline = new Path()
+        this._outline = new PathShape()
         this.svg = this._outline.getPath().createSVG()
         this.setOutlineColors(this.svg)
         event.editor.outline.appendChild(this.svg)
 
-        this.shape = new Path() // FIXME: won't work in client/server mode
+        this.shape = new PathShape() // FIXME: won't work in client/server mode
         if (event.editor.shapeAttributes) {
             applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
             applyColorAttribute(this.shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))

@@ -29,10 +29,10 @@ import { arrow2path } from "client/view/pages/arrow2path"
 import { parseColor, rgbaToString } from "client/utils/color"
 const AnchorType = shape.AnchorType
 
-export class Path extends Shape implements valuetype.shape.Path {
+export class PathShape extends Shape implements valuetype.shape.Path {
     types!: shape.AnchorType[]
     values!: number[]
-    constructor(init?: Partial<Path>) {
+    constructor(init?: Partial<PathShape>) {
         if (init instanceof RawPath) {
             super()
             value.shape.initPath(this)
@@ -43,8 +43,8 @@ export class Path extends Shape implements valuetype.shape.Path {
         this.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
     }
 
-    clone(): Path {
-        const path = new Path()
+    clone(): PathShape {
+        const path = new PathShape()
         path.types = [...this.types]
         path.values = [...this.values]
         return path

@@ -1,4 +1,4 @@
-import { Path } from "client/shapes/Path"
+import { PathShape } from "client/shapes/PathShape"
 import { mirrorPoint, pointPlusPoint, pointMinusPoint, distancePointToPoint, pointMultiplyNumber } from "shared/geometry"
 import { PointLike } from "shared/geometry/Point"
 import { shape } from "shared/workflow"
@@ -18,8 +18,8 @@ export const AnchorType = shape.AnchorType
 export class Anchor {
     tool: EditTool
     editor: PathEditor
-    shape: Path
-    outline: Path
+    shape: PathShape
+    outline: PathShape
 
     _selected: boolean
     anchorElement!: AnchorElement
@@ -35,7 +35,7 @@ export class Anchor {
     private forwardLine?: LineItem
     private forwardHandleItem?: HandleItem
 
-    constructor(tool: EditTool, editor: PathEditor, shape: Path, outline: Path, idxType: number, idxValue: number) {
+    constructor(tool: EditTool, editor: PathEditor, shape: PathShape, outline: PathShape, idxType: number, idxValue: number) {
         this.tool = tool
         this.editor = editor
         this.shape = shape
@@ -378,7 +378,7 @@ export class Anchor {
         this.copyAnchorFromTo(this.shape, this.outline)
     }
 
-    protected copyAnchorFromTo(source: Path, destination: Path) {
+    protected copyAnchorFromTo(source: PathShape, destination: PathShape) {
         const oldLength = this.lengthOfType(destination.types[this.idxType])
         const newLength = this.lengthOfType(source.types[this.idxType])
         if (oldLength !== newLength) {

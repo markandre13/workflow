@@ -105,10 +105,15 @@ export class EditTool extends Tool {
         this.editors.length = 0
     }
 
+    /**
+     * add editors matching the current selection
+     * 
+     * @param editor 
+     */
     addEditors(editor: ShapeEditor) {
         Tool.selection.selection.forEach(shape => {
             // TODO: move into shape.Path, etc. once this works
-            if (shape instanceof Path) {
+            if (shape instanceof PathShape) {
                 this.editors.push(new PathEditor(editor, this, shape))
             }
         })

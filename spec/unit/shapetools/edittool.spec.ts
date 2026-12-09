@@ -3,13 +3,14 @@ import { expect } from "chai"
 import { ShapeEditorScene } from "../ShapeEditorScene"
 import { Tool } from "client/shapetools/Tool"
 import { PathEditor } from "client/shapetools/edittool/PathEditor"
-import { Path } from "client/shapes/Path"
+import { PathShape } from "client/shapes/PathShape"
 
 import { initializeCORBAValueTypes } from "client/workflow"
 import { pointMinusPoint, pointPlusPoint, pointMultiplyNumber, mirrorPoint } from 'shared/geometry'
 import { PointLike } from 'shared/geometry/Point'
-
-it("\x07") // beep
+import { Logger } from "toad.js/util/logger/Logger"
+import { LogLevel } from "toad.js/util/logger/LogLevel"
+import { EditTool } from "client/shapetools"
 
 describe("EditTool", function () {
     beforeAll(async function () {
@@ -17,19 +18,18 @@ describe("EditTool", function () {
         await loadScript("polyfill/path-data-polyfill.js")
     })
 
-    describe("Path", function () {
-
-        it("ready to edit", function () {
+    describe("PathEditor", function () {
+        it("shows the edit cursor when it is ready to edit", function () {
             const scene = new ShapeEditorScene()
 
             scene.selectEditTool()
 
             expect(scene.shapeeditor.svg.style.cursor).to.contain("edit.svg")
         })
-
-        it("select path", function () {
+        it("can select a path when clicking on it", function () {
+            // GIVEN a path
             const scene = new ShapeEditorScene()
-            const path = new Path()
+            const path = new PathShape()
             const p0 = { x: 10, y: 50 }
             const p1 = { x: 90, y: 50 }
             path.addEdge(p0)
@@ -37,112 +37,262 @@ describe("EditTool", function () {
             scene.addShape(path)
             scene.selectEditTool()
 
+            // WHEN we click on the path
             scene.pointerClickAt({ x: 50, y: 50 })
 
+            // THEN is has been selected
             expect(Tool.selection.has(path)).to.be.true
             expect(scene.shapeeditor.svg.style.cursor).to.contain("edit.svg")
         })
-        it("temporarily show all handles on anchor when one handle is grabbed", function () {
-            const scene = new ShapeEditorScene()
-            const path = new Path()
-            const p0 = { x: 10, y: 50 }
-            const p1 = { x: 30, y: 70 }
-            const p2 = { x: 40, y: 50 }
-            const p3 = { x: 60, y: 70 }
-            const p4 = { x: 70, y: 50 }
-            const p5 = { x: 90, y: 70 }
-            const p6 = { x: 100, y: 50 }
-            const p7 = { x: 120, y: 50 }
-            path.addEdge(p0)
-            path.addSymmetric(p1, p2)
-            path.addSymmetric(p3, p4)
-            path.addSymmetric(p5, p6)
-            path.addEdge(p7)
-            scene.addShape(path)
-            scene.selectEditTool()
+        describe("displaying handles", () => {
+            it("temporarily shows all handles on an anchor when one of it's handles is grabbed", function () {
+                const scene = new ShapeEditorScene()
+                const path = new PathShape()
+                const graph = `
+                30                      o              o              o
+                                    /              /              /
+                40                    |              |              |
+                                    /              /              /
+                50  p0             p2             p4             p6        p7
+                                /              /              /
+                60               |              |              |
+                                /              /              /
+                70            p1             p3             p5
 
-            scene.pointerClickAt(p0)
-            expect(scene.getAnchorHandleCount()).to.deep.equal([5, 0])
+                    10   20   30   40   50   60   70   80   90  100  110  120  130
+                `
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 30, y: 70 }
+                const p2 = { x: 40, y: 50 }
+                const p3 = { x: 60, y: 70 }
+                const p4 = { x: 70, y: 50 }
+                const p5 = { x: 90, y: 70 }
+                const p6 = { x: 100, y: 50 }
+                const p7 = { x: 120, y: 50 }
+                path.addEdge(p0)
+                path.addSymmetric(p1, p2)
+                path.addSymmetric(p3, p4)
+                path.addSymmetric(p5, p6)
+                path.addEdge(p7)
+                scene.addShape(path)
+                scene.selectEditTool()
 
-            scene.pointerClickAt(p4)
-            expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
-            expect(scene.hasHandleAt(p4, p3)).to.be.true
-            expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
-            expect(scene.hasHandleAt(p6, p5)).to.be.true
-            expect(scene.getAnchorHandleCount()).to.deep.equal([5, 4])
+                // WHEN we click and thus select the path
+                scene.pointerClickAt(p0)
+                // THEN we see it's 5 anchor points and no handles
+                expect(scene.getAnchorHandleCount()).to.deep.equal([5, 0])
 
-            // previous anchor's handle
-            scene.pointerDownAt(mirrorPoint(p2, p1))
-            expect(scene.hasHandleAt(p2, p1)).to.be.true
-            expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
-            expect(scene.hasHandleAt(p4, p3)).to.be.true
-            expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
-            expect(scene.hasHandleAt(p6, p5)).to.be.true
-            expect(scene.getAnchorHandleCount()).to.deep.equal([5, 5])
+                // WHEN we click on p4
+                scene.pointerClickAt(p4)
+                // THEN we see 4 handles around p4
+                expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([5, 4])
 
-            scene.pointerUp()
-            expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
-            expect(scene.hasHandleAt(p4, p3)).to.be.true
-            expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
-            expect(scene.hasHandleAt(p6, p5)).to.be.true
-            expect(scene.getAnchorHandleCount()).to.deep.equal([5, 4])
+                // WHEN we hold the left most handle on anchor p2
+                scene.pointerDownAt(mirrorPoint(p2, p1))
+                // THEN we see all handles related to anchor p2
+                expect(scene.hasHandleAt(p2, p1)).to.be.true
+                expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([5, 5])
 
-            // next anchor's handle
-            scene.pointerDownAt(p5)
-            expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
-            expect(scene.hasHandleAt(p4, p3)).to.be.true
-            expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
-            expect(scene.hasHandleAt(p6, p5)).to.be.true
-            expect(scene.hasHandleAt(p6, mirrorPoint(p6, p5))).to.be.true
-            expect(scene.getAnchorHandleCount()).to.deep.equal([5, 5])
+                // WHEN we release the handle again
+                scene.pointerUp()
+                // THEN the additional handle shown for p2 disappears again
+                expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([5, 4])
 
-            scene.pointerUp()
-            expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
-            expect(scene.hasHandleAt(p4, p3)).to.be.true
-            expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
-            expect(scene.hasHandleAt(p6, p5)).to.be.true
-            expect(scene.getAnchorHandleCount()).to.deep.equal([5, 4])
-        })
-        it("anchors at path head and tail show only one handle", function () {
-            const scene = new ShapeEditorScene()
+                // WHEN we hold the right most handle on anchor p5
+                scene.pointerDownAt(p5)
+                // THEN we see all handles related to anchor p5
+                expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.hasHandleAt(p6, mirrorPoint(p6, p5))).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([5, 5])
 
-            const p0 = { x: 10, y: 50 }
-            const p1 = { x: 20, y: 70 }
-            const p2 = { x: 40, y: 50 }
-            const p3 = { x: 60, y: 70 }
-            const p4 = { x: 80, y: 50 }
-            const p5 = { x: 100, y: 70 }
+                // WHEN we release the handle again
+                scene.pointerUp()
+                // THEN the additional handle shown for p5 disappears again
+                expect(scene.hasHandleAt(p2, mirrorPoint(p2, p1))).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([5, 4])
+            })
+            it("shows only one handle for anchors at path's head and tail", function () {
+                const scene = new ShapeEditorScene()
+                const graph = `
+                30   o              o              o
+                    \              \              \
+                40     |              |              |
+                        \              \              \
+                50       p0             p2             p4
+                        \              \              \
+                60          |              |              |
+                            \              \              \
+                70            p1             p3             p5
 
-            const path = new Path()
-            path.addSymmetric(p0, p1)
-            path.addSymmetric(p2, p3)
-            path.addSymmetric(p4, p5)
-            scene.addShape(path)
+                    0   10   20   30   40   50   60   70   80   90  100  110  120  130
+                `
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 20, y: 70 }
+                const p2 = { x: 40, y: 50 }
+                const p3 = { x: 50, y: 70 }
+                const p4 = { x: 70, y: 50 }
+                const p5 = { x: 80, y: 70 }
 
-            scene.selectEditTool()
-            scene.pointerClickAt(p1)
-            expect(Tool.selection.has(path)).to.be.true
+                const path = new PathShape()
+                path.addSymmetric(p0, p1)
+                path.addSymmetric(p2, p3)
+                path.addSymmetric(p4, p5)
+                scene.addShape(path)
 
-            scene.pointerClickAt(p5)
-            expect(scene.hasAnchorAt(p1)).to.be.true
-            expect(scene.hasAnchorAt(p3)).to.be.true
-            expect(scene.hasAnchorAt(p5)).to.be.true
-            expect(scene.hasHandleAt(p3, mirrorPoint(p3, p2))).to.be.true
-            expect(scene.hasHandleAt(p5, p4)).to.be.true
-            expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+                scene.selectEditTool()
+                scene.pointerClickAt(p1)
+                expect(Tool.selection.has(path)).to.be.true
 
-            scene.pointerClickAt(p1)
-            expect(scene.hasAnchorAt(p1)).to.be.true
-            expect(scene.hasAnchorAt(p3)).to.be.true
-            expect(scene.hasAnchorAt(p5)).to.be.true
-            expect(scene.hasHandleAt(p1, mirrorPoint(p1, p0))).to.be.true
-            expect(scene.hasHandleAt(p3, p2)).to.be.true
-            expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+                // WHEN we click on the last handle, then it's mirror handle won't be shown
+                scene.pointerClickAt(p5)
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.hasAnchorAt(p5)).to.be.true
+                expect(scene.hasHandleAt(p3, mirrorPoint(p3, p2))).to.be.true
+                expect(scene.hasHandleAt(p5, p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+
+                // WHEN we click on the first handle, then it's mirror handle won't be shown
+                scene.pointerClickAt(p1)
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.hasAnchorAt(p5)).to.be.true
+                expect(scene.hasHandleAt(p1, mirrorPoint(p1, p0))).to.be.true
+                expect(scene.hasHandleAt(p3, p2)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+            })
+            it("shows both handles where the path closes", () => {
+                Logger.get(ShapeEditorScene).setLogLevel(LogLevel.DEBUG)
+                Logger.get(EditTool).setLogLevel(LogLevel.DEBUG)
+
+                const scene = new ShapeEditorScene(false)
+                const graph = `
+                30      p2        p3--------p4--------o
+                         |
+                40       |
+                         |
+                50      p1
+                         |
+                60       |  
+                         |
+                70      p0         o--------p6--------p5
+
+                    0   10   20   30   40   50   60   70   80   90  100  110  120  130
+                `
+                const p0 = { x: 10, y: 70 }
+                const p1 = { x: 10, y: 50 }
+                const p2 = { x: 10, y: 30 }
+                const p3 = { x: 30, y: 30 }
+                const p4 = { x: 50, y: 30 }
+                const p5 = { x: 70, y: 70 }
+                const p6 = { x: 50, y: 70 }
+                const path = new PathShape()
+                path.addSmoothAngleAngle(p0, p1, p2)
+                path.addSymmetric(p3, p4)
+                path.addSymmetric(p5, p6)
+                path.addClose()
+                scene.addShape(path)
+
+                scene.selectEditTool()
+                scene.pointerClickAt({ x: 10, y: 40 })
+                expect(Tool.selection.has(path)).to.be.true
+
+
+                // WHEN we hold anchor p4, which is not connected to the closed segment
+
+                scene.pointerDownAt(p4)
+                // THEN we see all handles related to anchor p4
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.hasAnchorAt(p6)).to.be.true
+                expect(scene.hasHandleAt(p1, p2)).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 4])
+
+                // WHEN we release anchor p4
+                scene.pointerUp()
+                // THEN we still see all handles
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.hasAnchorAt(p6)).to.be.true
+                expect(scene.hasHandleAt(p1, p2)).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 4])
+
+
+                // WHEN we hold anchor p6
+                scene.pointerDownAt(p6)
+                // THEN we see all handles related to anchor p1
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.hasAnchorAt(p6)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.hasHandleAt(p6, mirrorPoint(p6, p5))).to.be.true
+                expect(scene.hasHandleAt(p1, p0)).to.be.true
+
+                // WHEN we release anchor p6
+                scene.pointerUp()
+                // THEN we still see all handles
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.hasAnchorAt(p6)).to.be.true
+                expect(scene.hasHandleAt(p4, mirrorPoint(p4, p3))).to.be.true
+                expect(scene.hasHandleAt(p6, p5)).to.be.true
+                expect(scene.hasHandleAt(p6, mirrorPoint(p6, p5))).to.be.true
+                expect(scene.hasHandleAt(p1, p0)).to.be.true
+
+                // WHEN we hold anchor p1
+                scene.pointerDownAt(p1)
+                // THEN we see all handles related to anchor p1
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.hasAnchorAt(p6)).to.be.true
+                expect(scene.hasHandleAt(p1, p2)).to.be.true
+                expect(scene.hasHandleAt(p1, p0)).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p6, mirrorPoint(p6, p5))).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 4])
+
+                // WHEN we release anchor p1
+                scene.pointerUp()
+                // THEN we still see all handles
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.hasAnchorAt(p6)).to.be.true
+                expect(scene.hasHandleAt(p1, p2)).to.be.true
+                expect(scene.hasHandleAt(p1, p0)).to.be.true
+                expect(scene.hasHandleAt(p4, p3)).to.be.true
+                expect(scene.hasHandleAt(p6, mirrorPoint(p6, p5))).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 4])
+            })
         })
 
         describe("change anchor types", function () {
             describe("ALT key makes edges sharper", function () {
-                it("click handle, related angle is removed", function() {
+                it("click handle, related angle is removed", function () {
                     const scene = new ShapeEditorScene()
 
                     const p0 = { x: 10, y: 50 }
@@ -151,7 +301,7 @@ describe("EditTool", function () {
                     let p3 = mirrorPoint(p2, p1)
                     const p4 = { x: 90, y: 50 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSymmetric(p1, p2)
                     path.addEdge(p4)
@@ -168,7 +318,7 @@ describe("EditTool", function () {
                     ).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
                     scene.pointerClickAt(p2) // select anchor
-                  
+
                     scene.keydown("AltLeft")
                     scene.pointerClickAt(p1)
                     expect(
@@ -183,9 +333,9 @@ describe("EditTool", function () {
                     ).to.equal(`E ${p(p0)} E ${p(p2)} E ${p(p4)}`)
 
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} E ${p(p2)} E ${p(p4)}`)
-                    
+
                 })
-                it("click anchor, all angles are removed", function() {
+                it("click anchor, all angles are removed", function () {
                     const scene = new ShapeEditorScene()
 
                     const p0 = { x: 10, y: 50 }
@@ -194,7 +344,7 @@ describe("EditTool", function () {
                     let p3 = mirrorPoint(p2, p1)
                     const p4 = { x: 90, y: 50 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSymmetric(p1, p2)
                     path.addEdge(p4)
@@ -211,7 +361,7 @@ describe("EditTool", function () {
                     ).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
                     scene.pointerClickAt(p2) // select anchor
-                  
+
                     scene.keydown("AltLeft")
                     scene.pointerClickAt(p2)
                     expect(
@@ -235,7 +385,7 @@ describe("EditTool", function () {
                             const p5 = { x: 30, y: 70 }
                             const p6 = { x: 35, y: 65 }
 
-                            const path = new Path()
+                            const path = new PathShape()
                             path.addEdge(p0)
                             path.addSymmetric(p1, p2)
                             path.addEdge(p4)
@@ -299,7 +449,7 @@ describe("EditTool", function () {
                             const p5 = { x: 30, y: 70 }
                             const p6 = { x: 35, y: 65 }
 
-                            const path = new Path()
+                            const path = new PathShape()
                             path.addEdge(p0)
                             path.addSymmetric(p1, p2)
                             path.addEdge(p4)
@@ -363,7 +513,7 @@ describe("EditTool", function () {
 
                             const p6 = { x: 40, y: 90 }
 
-                            const path = new Path()
+                            const path = new PathShape()
                             path.addSymmetric(p0, p1)
                             path.addSymmetric(p2, p3)
                             path.addSymmetric(p4, p5)
@@ -426,7 +576,7 @@ describe("EditTool", function () {
                         const p5 = { x: 30, y: 70 }
                         const p6 = { x: 35, y: 65 }
 
-                        const path = new Path()
+                        const path = new PathShape()
                         path.addEdge(p0)
                         path.addSymmetric(p1, p2)
                         path.addEdge(p4)
@@ -503,7 +653,7 @@ describe("EditTool", function () {
             describe("anchor EDGE", function () {
                 it("move anchor", function () {
                     const scene = new ShapeEditorScene()
-                    const path = new Path()
+                    const path = new PathShape()
                     const p0 = { x: 10, y: 50 }
                     const p1 = { x: 90, y: 50 }
                     const p2 = { x: 20, y: 30 }
@@ -549,7 +699,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addEdgeAngle(p2, p3)
                     path.addEdge(p4)
@@ -585,7 +735,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addEdgeAngle(p2, p3)
                     path.addEdge(p4)
@@ -637,7 +787,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addAngleEdge(p1, p2)
                     path.addEdge(p4)
@@ -673,7 +823,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addAngleEdge(p1, p2)
                     path.addEdge(p4)
@@ -727,7 +877,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSymmetric(p1, p2)
                     path.addEdge(p4)
@@ -763,7 +913,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSymmetric(p1, p2)
                     path.addEdge(p4)
@@ -814,7 +964,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSymmetric(p1, p2)
                     path.addEdge(p4)
@@ -869,7 +1019,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSmoothAngleAngle(p1, p2, p3)
                     path.addEdge(p4)
@@ -912,7 +1062,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 165 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSmoothAngleAngle(p1, p2, p3)
                     path.addEdge(p4)
@@ -964,7 +1114,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 165 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addSmoothAngleAngle(p1, p2, p3)
                     path.addEdge(p4)
@@ -1018,7 +1168,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addAngleAngle(p1, p2, p3)
                     path.addEdge(p4)
@@ -1054,7 +1204,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addAngleAngle(p1, p2, p3)
                     path.addEdge(p4)
@@ -1104,7 +1254,7 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
                     const p5 = { x: 55, y: 65 }
 
-                    const path = new Path()
+                    const path = new PathShape()
                     path.addEdge(p0)
                     path.addAngleAngle(p1, p2, p3)
                     path.addEdge(p4)

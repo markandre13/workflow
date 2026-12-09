@@ -42,6 +42,7 @@ export class Layer extends ShapeModel implements valuetype.Layer {
     findShapeAt(point: PointLike): Shape | undefined {
         let mindist = Number.POSITIVE_INFINITY
         let nearestShape: Shape | undefined;
+        // console.log(`search ${this.data.length} shapes`)
         for (let index = this.data.length - 1; index >= 0; --index) {
             let shape = this.data[index]
             let pointInShapeSpace
@@ -51,6 +52,7 @@ export class Layer extends ShapeModel implements valuetype.Layer {
                 pointInShapeSpace = point
             }
             let d = shape.distance(pointInShapeSpace)
+            // console.log(`  distance of ${shape.constructor.name} is ${d} to (${pointInShapeSpace.x}, ${pointInShapeSpace.y})`)
             if (d < mindist) {
                 mindist = d
                 nearestShape = shape

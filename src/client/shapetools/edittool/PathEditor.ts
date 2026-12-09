@@ -1,5 +1,5 @@
 import { ShapeEditor, EditorPointerEvent, Operation, EditorKeyboardEvent } from "client/shapeeditor"
-import { Path } from "client/shapes/Path"
+import { PathShape } from "client/shapes/PathShape"
 import { Matrix, mirrorPoint } from "shared/geometry"
 import { Tool } from "../Tool"
 import { Anchor } from "./Anchor"
@@ -9,18 +9,21 @@ import { EditTool } from "./EditTool"
 import { EditToolEditor } from "./EditToolEditor"
 import { Decoration } from "client/shapeeditor/Decoration"
 
+/**
+ * a sub-editor for EditTool to handle shapes of type Path
+ */
 export class PathEditor extends EditToolEditor {
     anchors: Anchor[] = [];
     currentAnchor?: Anchor
     insideAnchor?: Anchor
-    path: Path
-    outline: Path
+    path: PathShape
+    outline: PathShape
     editor: ShapeEditor
     tool: EditTool
 
     outlineSVG: SVGPathElement
 
-    constructor(editor: ShapeEditor, tool: EditTool, path: Path) {
+    constructor(editor: ShapeEditor, tool: EditTool, path: PathShape) {
         super()
         this.path = path
         this.editor = editor
@@ -61,6 +64,7 @@ export class PathEditor extends EditToolEditor {
     // plan is to create a function which is suitable for both use cases...
     // hm... changes become too many, might want to have a complete new set of tests
     override pointerEvent(event: EditorPointerEvent): boolean {
+        // transform screen to shape coordinates
         if (this.screenToShape) {
             let newEvent = Object.assign({}, event)
             const pos = this.screenToShape.transformPoint(event)
@@ -69,6 +73,7 @@ export class PathEditor extends EditToolEditor {
             event = newEvent
         }
 
+        // insideAnchor is set by the anchors
         if (event.type === "down" && this.insideAnchor) {
             this.currentAnchor = this.insideAnchor
             if (event.altKey) {

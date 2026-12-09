@@ -6,7 +6,7 @@ import { Matrix } from 'shared/geometry/Matrix'
 import { Path } from 'client/paths'
 import { Shape } from "client/shapes/Shape"
 import { Circle, Group, Rectangle as RectangleShape, Text } from "client/shapes"
-import { Path as ShapePath } from "client/shapes/Path"
+import { PathShape as ShapePath } from "client/shapes/PathShape"
 import { AttributeType, StrokeEndType } from "shared/workflow"
 import { parseColor } from "client/utils/color"
 

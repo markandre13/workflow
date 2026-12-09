@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 
 import { AttributeType, StrokeEndType } from "shared/workflow"
 import { Rectangle } from "client/shapes"
-import { Path } from "client/shapes/Path"
+import { PathShape } from "client/shapes/PathShape"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
 import { ShapeEditor, Layer } from "client/shapeeditor"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
@@ -23,7 +23,7 @@ describe("ShapeAttributes.updateFromShapes", () => {
         b.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#f00")!)
         a.setAttributeValue(AttributeType.STROKE_WIDTH, 4)
         b.setAttributeValue(AttributeType.STROKE_WIDTH, 4)
-        const p = new Path(), q = new Path()
+        const p = new PathShape(), q = new PathShape()
         p.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.SIMPLE)
         q.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.SIMPLE)
         attributes.updateFromShapes([a, b])

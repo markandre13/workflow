@@ -108,8 +108,10 @@ export class Path extends AbstractPath {
     }
 
     distance(point: PointLike) {
+        // console.log(`Path.distance()`)
         let startPoint!: PointLike, p0!: PointLike, p1!: PointLike, d = Number.MAX_VALUE
         for (let entry of this.data) {
+            // console.log(`  type = ${entry.type}`)
             switch (entry.type) {
                 case "M":
                     startPoint = p1 = { x: entry.values[0], y: entry.values[1] }
@@ -132,10 +134,12 @@ export class Path extends AbstractPath {
                     d = Math.min(r.distance, d)
                     break
                 case "Z":
+                    // console.log(`    Z point=(${point.x}, ${point.y}), startPoint=(${startPoint.x}, ${startPoint.y}), p1=(${p1.x}, ${p1.y})`)
                     d = Math.min(distancePointToLine(point, startPoint, p1), d)
                     p1 = startPoint
                     break
             }
+            // console.log(`    d = ${d}`)
         }
         return d
     }
