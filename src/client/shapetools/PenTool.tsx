@@ -109,8 +109,27 @@ export class PenTool extends Tool {
     }
 
     override activate(editor: ShapeEditor) {
+        console.log("PEN TOOL ACTIVATE")
         this.editor = editor // FIXME: why not make this a property of Tool and set in in ShapeEditor before calling activate and unset after calling deactive?
-        Tool.selection.clear() // FIXME: when a path is selected, we must be able to continue editing
+        if (![...Tool.selection.selection].every(shape => shape instanceof PathShape)) {
+            console.log("PEN TOOL CLEAR SELECTION")
+            Tool.selection.clear()
+        }
+        // NOTE: 
+        // * at the moment PenTool is just able to create paths
+        // * PathEditor can edit paths
+        // * on top of that, editing with PenTool would require having outlines and anchors for multiple
+        //   paths
+        // * there is a key we still need to implement to edit handles during creation, which means we
+        //   kind of need to combine PenTool and PathEditor anyway
+        // => maybe we can keep what we have and have an aggregate managing an creator, an editor
+        //    actually two kinds of editors? the one to move anchors an handles and one to add/remove handles,
+        //    cut... ugh...
+
+        if (!Tool.selection.empty()) {
+            this.updateOutlineOfSelection(editor)
+            // PathEditor.createAnchors()
+        }
         this.setCursor(editor, Cursor.READY)
         // Tool.setHint(`technical pen: <pointer>down</pointer>: add anchor, <pointer>drag</pointer>: smooth anchor, <alt/>+<pointer>drag</pointer>: sharp anchor`)
         Tool.setHint(<>

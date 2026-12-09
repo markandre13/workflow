@@ -392,8 +392,9 @@ export class Tool {
 
     createOutline(editor: ShapeEditor, shape: Shape) {
         let path = shape.getPath()
-        if (shape.matrix !== undefined)
+        if (shape.matrix !== undefined) {
             path.transform(shape.matrix)
+        }
         path.transform(this.transformation)
         let svg = path.updateSVG(editor.outline, undefined)
         this.setOutlineColors(svg)

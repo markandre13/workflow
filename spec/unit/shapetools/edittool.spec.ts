@@ -180,8 +180,8 @@ describe("EditTool", function () {
                 expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
             })
             it("shows both handles where the path closes", () => {
-                Logger.get(ShapeEditorScene).setLogLevel(LogLevel.DEBUG)
-                Logger.get(EditTool).setLogLevel(LogLevel.DEBUG)
+                // Logger.get(ShapeEditorScene).setLogLevel(LogLevel.DEBUG)
+                // Logger.get(EditTool).setLogLevel(LogLevel.DEBUG)
 
                 const scene = new ShapeEditorScene(false)
                 const graph = `
@@ -215,9 +215,7 @@ describe("EditTool", function () {
                 scene.pointerClickAt({ x: 10, y: 40 })
                 expect(Tool.selection.has(path)).to.be.true
 
-
                 // WHEN we hold anchor p4, which is not connected to the closed segment
-
                 scene.pointerDownAt(p4)
                 // THEN we see all handles related to anchor p4
                 expect(scene.hasAnchorAt(p1)).to.be.true
