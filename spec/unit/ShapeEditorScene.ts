@@ -31,6 +31,7 @@ import { Point, PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { AttributeType } from "shared/workflow"
 import { parseColor } from "client/utils/color"
+import { Logger } from "toad.js/util/logger/Logger"
 
 interface KeyboardOption {
     shift?: boolean
@@ -38,6 +39,8 @@ interface KeyboardOption {
     alt?: boolean
     meta?: boolean // macOS: command key, windows: windows key
 }
+
+let log: Logger
 
 // PageObject style API for testing ShapeEditor
 // https://martinfowler.com/bliki/PageObject.html
@@ -60,6 +63,8 @@ export class ShapeEditorScene {
     protected meta = false // macOS: command key, windows: windows key
 
     constructor(verbose = false) {
+        log = Logger.get(ShapeEditorScene)
+
         this.verbose = verbose
         this.id = 0
 
@@ -274,6 +279,7 @@ export class ShapeEditorScene {
     }
 
     pointerDownAt(point: PointLike): void {
+        log.debug(`pointDownAt({${point.x}, ${point.y}})`)
         const e = this.shapeeditor.shadowRoot!.elementFromPoint(point.x, point.y)! as SVGElement
         if (this.verbose) {
             console.log(`### POINTER DOWN AT ${point.x}, ${point.y} (${e?.nodeName})`)
@@ -382,8 +388,9 @@ export class ShapeEditorScene {
     }
 
     pointerClickAt(point: PointLike): void {
-        if (this.verbose)
-            console.log(`### POINTER CLICK AT ${point}`)
+        if (this.verbose) {
+            console.log(`### POINTER CLICK AT ${point.x}, ${point.y}`)
+        }
         this.pointerDownAt(point)
         this.pointerUp()
     }
