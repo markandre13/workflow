@@ -1,13 +1,26 @@
 import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "client/shapeeditor"
-import { Path } from "client/shapes/Path"
+import { PathShape } from "client/shapes/PathShape"
 import { Tool } from "../Tool"
 import { EditToolEditor } from "./EditToolEditor"
 import { EditToolState } from "./EditToolState"
 import { PathEditor } from "./PathEditor"
+import { Logger } from "toad.js/util/logger/Logger"
+import { SysLogger } from "toad.js/util/logger/SysLogger"
 
+
+let log: Logger
+
+/**
+ * Edit Tool (aka. Anchor Tool) allows to edit the anchors the shapes.
+ * 
+ * As each shape class has different requirements, 
+ */
 export class EditTool extends Tool {
     state: EditToolState
+    editors: EditToolEditor[] = [];
+
     constructor() {
+        log = Logger.get(EditTool)
         super()
         this.debug = false
         this.state = EditToolState.NONE
@@ -31,18 +44,24 @@ export class EditTool extends Tool {
     }
 
     override pointerEvent(event: EditorPointerEvent): void {
+        log.debug(`pointerEvent(${event.x}, ${event.y})`)
+        // give one of the editors a chance to handle the event
         for (let i = 0; i < this.editors.length; ++i) {
             if (this.editors[i].pointerEvent(event)) {
                 return
             }
         }
 
+        log.debug(`  none of the editors wanted to handle the event, perform a normal selection`)
+
+        // none of the editors wanted to handle the event, perform a normal selection
         switch (this.state) {
             case EditToolState.NONE:
                 switch (event.type) {
                     case "down": {
                         let shape = event.editor.selectedLayer!.findShapeAt(event)
                         if (shape === undefined) {
+                            log.debug(`  no shape found`)
                             if (!event.shiftKey) {
                                 Tool.selection.clear()
                             }
@@ -56,14 +75,13 @@ export class EditTool extends Tool {
                             }
                             return
                         }
-
                         if (event.shiftKey) {
                             Tool.selection.add(shape)
                         } else {
                             Tool.selection.set(shape)
                         }
                     } break
-                }break
+                } break
         }
     }
 
@@ -74,8 +92,6 @@ export class EditTool extends Tool {
             }
         }
     }
-
-    editors: EditToolEditor[] = [];
 
     updateSelection(editor: ShapeEditor) {
         this.removeEditors(editor)
