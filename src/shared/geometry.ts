@@ -146,11 +146,23 @@ export function distancePointToPoint(p0: PointLike, p1: PointLike): number {
     return Math.sqrt(squaredLength(pointMinusPoint(p1, p0)))
 }
 
+/**
+ * distance of point q to line from p0 to p1
+ * 
+ * TODO: at the moment Infinity when not between p0 and p1, distance to either p0 or p1 might be better
+ * TODO: add unit tests
+ */
 export function distancePointToLine(q: PointLike, p0: PointLike, p1: PointLike): number {
     let b = pointMinusPoint(p1, p0),
         a = pointMinusPoint(q, p0),
         lb = squaredLength(b),
         t = dot(a, b) / lb
+
+        // p0 = p1
+        if (isZero(lb)) {
+            return distancePointToPoint(q, p0)
+        }
+
         if (t < 0.0 || t > 1.0) {
             return Infinity
         }
