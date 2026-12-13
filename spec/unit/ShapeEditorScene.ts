@@ -32,6 +32,7 @@ import { Matrix } from "shared/geometry/Matrix"
 import { AttributeType } from "shared/workflow"
 import { parseColor } from "client/utils/color"
 import { Logger } from "toad.js/util/logger/Logger"
+import { PenCreateTool } from "client/shapetools/pentool/PenCreateTool"
 
 interface KeyboardOption {
     shift?: boolean
@@ -49,6 +50,7 @@ export class ShapeEditorScene {
     arrangeTool: ArrangeTool
     editTool: EditTool
     penTool: PenTool
+    penCreateTool: PenCreateTool
     textTool: TextTool
     id: number
     model: LocalDrawingModel
@@ -88,6 +90,7 @@ export class ShapeEditorScene {
         this.arrangeTool = new ArrangeTool()
         this.editTool = new EditTool()
         this.penTool = new PenTool()
+        this.penCreateTool = this.penTool.output as PenCreateTool
         this.textTool = new TextTool()
         this.shapeeditor.setTool(this.arrangeTool)
 
@@ -118,7 +121,7 @@ export class ShapeEditorScene {
 
     selectArrangeTool() { this.shapeeditor.setTool(this.arrangeTool) }
     selectEditTool() { this.shapeeditor.setTool(this.editTool) }
-    selectPenTool() { this.shapeeditor.setTool(this.penTool) }
+    selectPenTool() { this.shapeeditor.setTool(this.penCreateTool) }
     selectTextTool() { this.shapeeditor.setTool(this.textTool) }
 
     addShape(shape: Shape): void {

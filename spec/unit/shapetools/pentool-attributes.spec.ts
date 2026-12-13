@@ -16,7 +16,7 @@ describe("PenTool new paths", () => {
 
         scene.pointerDownAt({ x: 100, y: 100 })
 
-        const shape = scene.penTool.shape!
+        const shape = scene.penCreateTool.shape!
         expect(shape.getAttributeValue(AttributeType.STROKE_WIDTH)).to.equal(4)
         expect(shape.getAttributeValue(AttributeType.STROKE_START)).to.equal(StrokeEndType.SIMPLE)
         expect(shape.getAttributeValue(AttributeType.STROKE_END)).to.equal(StrokeEndType.FILLED)
@@ -30,7 +30,7 @@ describe("PenTool new paths", () => {
 
         scene.pointerDownAt({ x: 100, y: 100 })
 
-        const shape = scene.penTool.shape!
+        const shape = scene.penCreateTool.shape!
         expect(shape.getAttributeValue(AttributeType.STROKE_WIDTH)).to.be.null
         expect(shape.getAttributeValue(AttributeType.STROKE_START)).to.be.null
         expect(shape.getAttributeValue(AttributeType.STROKE_END)).to.be.null

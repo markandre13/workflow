@@ -1,56 +1,15 @@
-/*
- *  workflow - A collaborative real-time white- and kanban board
- *  Copyright (C) 2018-2022 Mark-André Hopf <mhopf@mark13.org>
- *
- *  This program is free software: you can redistribute it and/or modify
- *  it under the terms of the GNU Affero General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
- *  (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU Affero General Public License for more details.
- *
- *  You should have received a copy of the GNU Affero General Public License
- *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
-
-// Quick orientation for myself before going to work:
-
-// Similar tools:
-// Curvature Tool (Shift+~): draw lines first, then bend them (isograph picking a curve?)
-// how about combining this with the pen tool by moving add/remove anchor elsewhere?
-
-// Pencil Tool (N): Freehand with fixed width (Icon: isograph/radiograph & winding line)
-// Paintbrush Tool (B): Freehand with variable width (Icon: brush/nib)
-// pencil, brush, nib, ... should all be the same tool, but with different configuration,
-// similar to manga studio/cell studio paint, icon/cursor would be a nib, which might be
-// confusion to illustrator users but it would be more realistic
-
-// Blob Tool (Shift B): Like the marker tool I came up with (Icon: marker)
-
-// Testing: I want visual unit tests for this!!!
-
-import { Tool } from "./Tool"
-import { BoxTool } from "./BoxTool"
-import { Shape } from "../shapes/Shape"
-import { ShapeEditor, EditorPointerEvent, Operation } from "../shapeeditor"
-import { AnchorItem, HandleItem, LineItem } from "../shapeeditor/Decoration"
-import { PathShape } from "../shapes/PathShape"
-import { distancePointToPoint, pointMinusPoint, pointPlusPoint, pointMultiplyNumber } from "shared/geometry"
-import { Rectangle } from "shared/geometry/Rectangle"
-import { PointLike } from "shared/geometry/Point"
-
-import { shape, AttributeType, StrokeEndType } from "shared/workflow"
+import { ShapeEditor, EditorKeyboardEvent, EditorPointerEvent, Operation } from "client/shapeeditor"
+import { AnchorItem, HandleItem, LineItem } from "client/shapeeditor/Decoration"
+import { Shape } from "client/shapes"
+import { PathShape } from "client/shapes/PathShape"
 import { applyColorAttribute, modelColor } from "client/utils/color"
-import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
+import { distancePointToPoint, pointMultiplyNumber, pointMinusPoint, pointPlusPoint } from "shared/geometry"
+import { PointLike } from "shared/geometry/Point"
+import { Rectangle } from "shared/geometry/Rectangle"
+import { shape, AttributeType, StrokeEndType } from "shared/workflow"
 
-// FIXME: cursor: remove white border from tip and set center one pixel above tip
-// FIXME: cursor: white surrounding for ready, edge, ...
-// FIXME: use (document|body).onmousemove for mouse event outside browser
-//        or https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture
+import { Tool } from "../Tool"
 
 enum Cursor {
     DEFAULT,
@@ -93,17 +52,20 @@ function mirrorPoint(center: PointLike, point: PointLike) {
     return pointMinusPoint(center, pointMinusPoint(point, center))
 }
 
-export class PenTool extends Tool {
+/**
+ * create a new path with the pen tool
+ */
+export class PenCreateTool extends Tool {
     editor!: ShapeEditor
-    state = State.READY
+    state = State.READY;
 
     svg?: SVGElement
     _outline?: PathShape // the outline during editing
     shape?: PathShape // the shape we create
 
-    anchors: AnchorItem[] = []
-    _handles = new Array<HandleItem>(4)
-    lines = new Array<LineItem>(4)
+    anchors: AnchorItem[] = [];
+    _handles = new Array<HandleItem>(4);
+    lines = new Array<LineItem>(4);
 
     constructor() {
         super()
@@ -126,7 +88,6 @@ export class PenTool extends Tool {
         // => maybe we can keep what we have and have an aggregate managing an creator, an editor
         //    actually two kinds of editors? the one to move anchors an handles and one to add/remove handles,
         //    cut... ugh...
-
         // if (!Tool.selection.empty()) {
         //     this.updateOutlineOfSelection(editor)
         //     // PathEditor.createAnchors()
@@ -137,7 +98,7 @@ export class PenTool extends Tool {
             Pen:
             &nbsp;<IconMouseLeft /> Start path
             &nbsp;<IconMouseLeftDrag /> Start path and curve
-            &nbsp;<IconOption/><IconMouseLeftDrag /> Sharp Anchor
+            &nbsp;<IconOption /><IconMouseLeftDrag /> Sharp Anchor
         </>)
     }
 
@@ -158,7 +119,7 @@ export class PenTool extends Tool {
                     case "Control":
                         // this.state = State.DOWN_DRAG_LINE
                         break
-                } break
+                }break
         }
     }
 
@@ -180,7 +141,7 @@ export class PenTool extends Tool {
                     case "Control":
                         // this.state = State.DOWN_DRAG_LINE
                         break
-                } break
+                }break
         }
     }
 
@@ -189,7 +150,6 @@ export class PenTool extends Tool {
         //     console.log(`PenTool.mouseEvent(): state=${State[this.state]}, type=${event.type}`)
         // }
         // console.log(this.shape?.toInternalString())
-
         switch (this.state) {
             case State.READY:
                 switch (event.type) {
@@ -202,7 +162,7 @@ export class PenTool extends Tool {
                         this.updateSVG(event.editor)
                         this.shape!.addEdge(event)
                         break
-                } break
+                }break
             case State.DOWN_ADD_FIRST_ANCHOR:
                 switch (event.type) {
                     case "move": {
@@ -219,7 +179,7 @@ export class PenTool extends Tool {
                         this.setCursor(event.editor, Cursor.ACTIVE)
                         this.state = State.ACTIVE
                     } break
-                } break
+                }break
             case State.DOWN_DRAG_FIRST_ANCHOR:
                 switch (event.type) {
                     case "move": {
@@ -236,7 +196,7 @@ export class PenTool extends Tool {
                         this._outline!.changeEdgeToEdgeAngle(forwardHandle)
                         this.shape!.changeEdgeToEdgeAngle(forwardHandle)
                     } break
-                } break
+                }break
             case State.ACTIVE:
                 switch (event.type) {
                     case "down":
@@ -269,7 +229,7 @@ export class PenTool extends Tool {
                             this.switchHandle(Handle.CURRENT_FORWARD, Handle.PREVIOUS_FORWARD)
                             this.updateHandle(Handle.CURRENT_BACKWARD)
                         }
-                } break
+                }break
             case State.DOWN_ADD_ANCHOR:
                 switch (event.type) {
                     case "move": {
@@ -292,7 +252,7 @@ export class PenTool extends Tool {
                             shapes: [this.shape!]
                         })
                     } break
-                } break
+                }break
             case State.DOWN_DRAG_ANCHOR:
                 switch (event.type) {
                     case "move": {
@@ -318,7 +278,7 @@ export class PenTool extends Tool {
                             shapes: [this.shape!]
                         })
                     } break
-                } break
+                }break
             case State.DOWN_DRAG_EDGE:
                 switch (event.type) {
                     case "move": {
@@ -338,7 +298,7 @@ export class PenTool extends Tool {
                             shapes: [this.shape!]
                         })
                     } break
-                } break
+                }break
             case State.DOWN_CLOSE_EDGE:
                 switch (event.type) {
                     case "move":
@@ -361,7 +321,7 @@ export class PenTool extends Tool {
                             shapes: [this.shape!]
                         })
                         break
-                } break
+                }break
             case State.DRAG_CLOSE_EDGE:
                 switch (event.type) {
                     case "move": {
@@ -388,7 +348,7 @@ export class PenTool extends Tool {
                             shapes: [this.shape!]
                         })
                     } break
-                } break
+                }break
             case State.DOWN_CLOSE_CURVE:
                 switch (event.type) {
                     case "move":
@@ -420,7 +380,7 @@ export class PenTool extends Tool {
                             shapes: [this.shape!]
                         })
                         break
-                } break
+                }break
             case State.DRAG_CLOSE_CURVE:
                 switch (event.type) {
                     case "move": {
@@ -461,7 +421,7 @@ export class PenTool extends Tool {
                             shapes: [this.shape!]
                         })
                     } break
-                } break
+                }break
         }
     }
 
@@ -470,7 +430,6 @@ export class PenTool extends Tool {
         Tool.selection.clear()
 
         // this.updateBoundary() // FIXME: side effect
-
         this._outline = new PathShape()
         this.svg = this._outline.getPath().createSVG()
         Tool.setOutlineColors(this.svg)
@@ -565,7 +524,6 @@ export class PenTool extends Tool {
     }
 
     // use updateHandle
-
     updateHandle(idx: Handle): void
     updateHandle(idx: Handle, anchorPos: PointLike, handlePos: PointLike): void
     updateHandle(idx: Handle, anchorPos?: PointLike, handlePos?: PointLike): void {
