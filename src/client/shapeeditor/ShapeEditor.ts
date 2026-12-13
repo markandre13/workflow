@@ -373,6 +373,14 @@ export class ShapeEditor extends ScrollableVectorGraphics {
         this.invalidate()
     }
 
+    removeOutlines(): void {
+        this.outline.replaceChildren()
+    }
+
+    removeDecoration() {
+        this.decorations.clear()
+    }
+
     private setShapeAttributes(attributes: ShapeAttributes) {
         if (this.shapeAttributes === attributes)
             return

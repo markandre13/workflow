@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ArrangeTool, EditTool, PenTool, TextTool, Tool } from "client/shapetools"
+import { ArrangeTool, BoxTool, EditTool, PenTool, TextTool, Tool } from "client/shapetools"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { Shape } from "client/shapes"
 import * as shape from "client/shapes"
@@ -170,7 +170,7 @@ export class ShapeEditorScene {
         let msg = ""
         const size = this.shapeeditor.decorations.handleSize
         for (let i of [0, 2, 4, 6]) {
-            const { center } = this.shapeeditor.tool!.getBoundaryHandle(i)
+            const { center } = (this.shapeeditor.tool as BoxTool).getBoundaryHandle(i)
             // the same pixel alignment as the decoration uses
             const handle = new Rectangle(
                 Math.round(center.x - size / 2 - 0.5) + 0.5,

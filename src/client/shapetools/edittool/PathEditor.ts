@@ -41,7 +41,7 @@ export class PathEditor extends EditToolEditor {
         if (path.matrix !== undefined)
             outlinePath.transform(path.matrix)
         this.outlineSVG = outlinePath.createSVG()
-        this.tool.setOutlineColors(this.outlineSVG)
+        Tool.setOutlineColors(this.outlineSVG)
         this.editor.outline.appendChild(this.outlineSVG)
 
         // create anchors

@@ -1,6 +1,7 @@
 import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "client/shapeeditor"
 import { PathShape } from "client/shapes/PathShape"
 import { Tool } from "../Tool"
+import { BoxTool } from "../BoxTool"
 import { EditToolEditor } from "./EditToolEditor"
 import { EditToolState } from "./EditToolState"
 import { PathEditor } from "./PathEditor"
@@ -15,7 +16,7 @@ let log: Logger
  * 
  * As each shape class has different requirements, 
  */
-export class EditTool extends Tool {
+export class EditTool extends BoxTool {
     state: EditToolState
     editors: EditToolEditor[] = [];
 

@@ -33,6 +33,7 @@
 // Testing: I want visual unit tests for this!!!
 
 import { Tool } from "./Tool"
+import { BoxTool } from "./BoxTool"
 import { Shape } from "../shapes/Shape"
 import { ShapeEditor, EditorPointerEvent, Operation } from "../shapeeditor"
 import { AnchorItem, HandleItem, LineItem } from "../shapeeditor/Decoration"
@@ -126,10 +127,10 @@ export class PenTool extends Tool {
         //    actually two kinds of editors? the one to move anchors an handles and one to add/remove handles,
         //    cut... ugh...
 
-        if (!Tool.selection.empty()) {
-            this.updateOutlineOfSelection(editor)
-            // PathEditor.createAnchors()
-        }
+        // if (!Tool.selection.empty()) {
+        //     this.updateOutlineOfSelection(editor)
+        //     // PathEditor.createAnchors()
+        // }
         this.setCursor(editor, Cursor.READY)
         // Tool.setHint(`technical pen: <pointer>down</pointer>: add anchor, <pointer>drag</pointer>: smooth anchor, <alt/>+<pointer>drag</pointer>: sharp anchor`)
         Tool.setHint(<>
@@ -143,8 +144,8 @@ export class PenTool extends Tool {
     override deactivate(editor: ShapeEditor) {
         this.clear(editor)
         this.setCursor(editor, Cursor.DEFAULT)
-        this.removeOutlines(editor)
-        this.removeDecoration(editor)
+        editor.removeOutlines()
+        editor.removeDecoration()
     }
 
     override keydown(event: EditorKeyboardEvent): void {
@@ -468,11 +469,11 @@ export class PenTool extends Tool {
         this.clear(event.editor)
         Tool.selection.clear()
 
-        this.updateBoundary() // FIXME: side effect
+        // this.updateBoundary() // FIXME: side effect
 
         this._outline = new PathShape()
         this.svg = this._outline.getPath().createSVG()
-        this.setOutlineColors(this.svg)
+        Tool.setOutlineColors(this.svg)
         event.editor.outline.appendChild(this.svg)
 
         this.shape = new PathShape() // FIXME: won't work in client/server mode
@@ -503,8 +504,8 @@ export class PenTool extends Tool {
         this.lines = new Array<LineItem>(4)
         this._outline = undefined
         this.svg = undefined
-        this.removeOutlines(editor)
-        this.removeDecoration(editor)
+        editor.removeOutlines()
+        editor.removeDecoration()
     }
 
     setCursor(editor: ShapeEditor, cursor: Cursor) {

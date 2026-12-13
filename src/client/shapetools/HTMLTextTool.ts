@@ -20,6 +20,7 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent, Operation } from "../shapeeditor"
 import { Tool } from "./Tool"
+import { BoxTool } from "./BoxTool"
 import * as shapes from "../shapes"
 
 // the browser copies after the key event, see copyNatively
@@ -34,7 +35,7 @@ enum State {
 /**
  * types HTML text (see shapes.HTMLShape) into a text area
  */
-export class HTMLTextTool extends Tool {
+export class HTMLTextTool extends BoxTool {
     state = State.NONE
 
     mouseDownAt!: PointLike

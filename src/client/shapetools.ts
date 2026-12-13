@@ -17,6 +17,7 @@
  */
 
 export * from "./shapetools/Tool"
+export * from "./shapetools/BoxTool"
 export * from "./shapetools/ArrangeTool"
 export * from "./shapetools/edittool/EditTool"
 export * from "./shapetools/PenTool"

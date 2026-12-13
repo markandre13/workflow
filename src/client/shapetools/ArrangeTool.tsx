@@ -36,6 +36,7 @@ import { Shape } from "../shapes/Shape"
 import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "../shapeeditor"
 import { MarqueeItem } from "../shapeeditor/Decoration"
 import { Tool } from "./Tool"
+import { BoxTool } from "./BoxTool"
 import { IconMouseLeft, IconMouseLeftDrag, IconShift } from "client/view/InputIcons"
 
 export enum ArrangeToolState {
@@ -45,7 +46,7 @@ export enum ArrangeToolState {
     MOVE_SELECTION      // move selected
 }
 
-export class ArrangeTool extends Tool {
+export class ArrangeTool extends BoxTool {
     state: ArrangeToolState
 
     pointerDownAt?: PointLike

@@ -29,6 +29,7 @@
 import { PointLike } from "shared/geometry/Point"
 import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent, Operation } from "../shapeeditor"
 import { Tool } from "./Tool"
+import { BoxTool } from "./BoxTool"
 import * as shapes from "../shapes"
 import { TextEditor } from "client/wordwrap/TextEditor"
 
@@ -46,7 +47,7 @@ enum TextToolState {
     EDIT
 }
 
-export class TextTool extends Tool {
+export class TextTool extends BoxTool {
     state: TextToolState
     currentCursor: TextCursorType
 
