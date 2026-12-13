@@ -38,15 +38,39 @@ export interface BoundaryHandle {
     rotation?: { toCenter: PointLike, flipped: boolean, factor: number }
 }
 
+/**
+ * base class for all tools
+ * 
+ * currently also contain code to draw and manipulat the current selection as follows:
+ * * find a boundary for all selected shapes
+ * * draw outlines for the selected shapes
+ * * draw decoration for the selection (rectangle with handles on all corners and sides)
+ * 
+ * (i assume those are only needed for ArrangeTool and ShapeTool)
+ * 
+ */
 export class Tool {
+    /**
+     * current the programs global selection
+     */
     static selection: ShapeSelectionModel // = new ShapeSelectionModel()
+
+    /**
+     * relative path to the directory with all the pointer shapes for all tools
+     */
     static cursorPath = "img/cursor/"
 
     debug = false
     insideHandle?: number
 
     transformation: Matrix
+    /**
+     * boundary of currently selected shapes, centered around (0, 0)
+     */
     boundary: Rectangle
+    /**
+     * translation and rotation for boundary
+     */
     boundaryTransformation: Matrix
 
     handles: Map<Shape, Array<AbstractPath>>
@@ -93,7 +117,7 @@ export class Tool {
             return
         }
 
-        // get rotation of the selected shapes
+        // rotation := common rotation of selected shapes or 0 if there is none
         let firstRotation = true
         let rotation = 0.0
         for (let shape of Tool.selection.selection) {
@@ -119,7 +143,7 @@ export class Tool {
             }
         }
 
-        // get boundary of selected shapes in a coordinate system rotated by 'rotation'
+        // boundary := boundary of selected shapes in a coordinate system rotated by 'rotation'
         let rotationAroundOrigin = new Matrix()
         rotationAroundOrigin.rotate(rotation)
         let inverseRotationAroundOrigin = new Matrix(rotationAroundOrigin).invert()
@@ -140,19 +164,19 @@ export class Tool {
             }, shape.matrix)
         }
 
-        // get center in real coordinate system
+        // center := center of boundary in world coordinates
         let center = rotationAroundOrigin.transformPoint(boundary.center())
 
-        // setup rotated boundary
+        // this.boundary := boundary centered on center
         this.boundary.origin = pointMinusSize(center, sizeMultiplyNumber(boundary.size, 0.5))
         this.boundary.size = boundary.size
 
+        // boundaryTransformation := rotate by rotation around center
         if (rotation != 0.0) {
             this.boundaryTransformation.translate(pointMinus(center))
             this.boundaryTransformation.rotate(rotation)
             this.boundaryTransformation.translate(center)
         }
-        // console.log(`SelectTool.updateBoundary() DONE`)
     }
 
     getBoundaryHandle(handle: number): BoundaryHandle {
