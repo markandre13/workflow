@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 
 import { AttributeType, StrokeEndType } from "shared/workflow"
-import { Rectangle } from "client/shapes"
+import { RectangleShape } from "client/shapes"
 import { PathShape } from "client/shapes/PathShape"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
 import { ShapeEditor, Layer } from "client/shapeeditor"
@@ -11,8 +11,8 @@ import { parseColor } from "client/utils/color"
 
 let nextId = 1000
 
-function rectangle(): Rectangle {
-    return new Rectangle({ id: nextId++, origin: { x: 0, y: 0 }, size: { width: 10, height: 10 } })
+function rectangle(): RectangleShape {
+    return new RectangleShape({ id: nextId++, origin: { x: 0, y: 0 }, size: { width: 10, height: 10 } })
 }
 
 describe("ShapeAttributes.updateFromShapes", () => {

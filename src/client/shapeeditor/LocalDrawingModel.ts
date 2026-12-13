@@ -22,7 +22,7 @@ import { Shape } from "../shapes/Shape"
 
 import { DrawingModel } from "./DrawingModel"
 import { Operation } from "./ShapeEditor"
-import { Group } from 'client/shapes/Group'
+import { GroupShape } from 'client/shapes/GroupShape'
 import { Layer } from './Layer'
 import { AttributeType, StrokeEndType } from "shared/workflow"
 import { applyColorAttribute } from "client/utils/color"
@@ -192,7 +192,7 @@ export class LocalDrawingModel extends DrawingModel {
 
     protected initializeIdCounterHelper(shape: Shape) {
         this.idCounter = Math.max(this.idCounter, shape.id)
-        if (shape instanceof Group) {
+        if (shape instanceof GroupShape) {
             for (let groupShape of shape.childShapes) {
                 this.initializeIdCounterHelper(groupShape)
             }

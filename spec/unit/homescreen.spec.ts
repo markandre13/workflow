@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 
 import { AttributeType } from "shared/workflow"
-import { Rectangle } from "client/shapes"
+import { RectangleShape } from "client/shapes"
 import { Layer } from "client/shapeeditor"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { Tool } from "client/shapetools"
@@ -17,7 +17,7 @@ describe("palette in the home screen", () => {
         const drawing = new LocalDrawingModel()
         const layer = new Layer()
         drawing.layers.push(layer)
-        const shape = new Rectangle({ id: 6000, origin: { x: 10, y: 10 }, size: { width: 50, height: 50 } })
+        const shape = new RectangleShape({ id: 6000, origin: { x: 10, y: 10 }, size: { width: 50, height: 50 } })
 
         const arrangeTool = new ArrangeTool()
         const tool = new ToolModel(arrangeTool, [[arrangeTool, "arrange"]])

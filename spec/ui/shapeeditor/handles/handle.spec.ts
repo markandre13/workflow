@@ -17,7 +17,7 @@ describe("shapeeditor", function () {
             scene.pointerTo(new Point(6, 50))
             scene.pointerUp()
 
-            const x = (scene.shapes[0] as shape.Rectangle).origin.x
+            const x = (scene.shapes[0] as shape.RectangleShape).origin.x
             expect(x).to.equal(6)
         })
     })

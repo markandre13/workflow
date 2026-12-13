@@ -6,13 +6,13 @@ import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { DocumentSettings } from "client/app/DocumentSettings"
 import { Unit } from "client/app/unit/Unit"
 import { unitDefinitions } from "client/app/unit/unitDefinitions"
-import { Rectangle } from "client/shapes"
+import { RectangleShape } from "client/shapes"
 import { screenSync } from "./screenSync"
 
 let nextId = 1
 
-function rectangle(x: number, y: number, width: number, height: number): Rectangle {
-    return new Rectangle({ id: nextId++, origin: { x, y }, size: { width, height } })
+function rectangle(x: number, y: number, width: number, height: number): RectangleShape {
+    return new RectangleShape({ id: nextId++, origin: { x, y }, size: { width, height } })
 }
 
 class RulerPage {
@@ -36,7 +36,7 @@ class RulerPage {
         this.editor.style.height = "480px"
     }
 
-    add(...shapes: Rectangle[]): this {
+    add(...shapes: RectangleShape[]): this {
         for (const shape of shapes) {
             this.editor.addShape(shape)
         }

@@ -3,7 +3,7 @@ import chaiEachEqualsSubset from "./chai-eachequalssubset"
 use(chaiEachEqualsSubset)
 
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Rectangle } from "client/shapes"
+import { RectangleShape } from "client/shapes"
 import { Layer } from "client/shapeeditor"
 
 describe("LocalDrawingModel", function () {
@@ -63,10 +63,10 @@ describe("LocalDrawingModel", function () {
             const layer = new Layer({ id: 1, name: "Layer 1" })
             drawing.layers.push(layer)
 
-            drawing.add(layer, new Rectangle({ id: 10, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
-            drawing.add(layer, new Rectangle({ id: 20, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
-            drawing.add(layer, new Rectangle({ id: 30, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
-            drawing.add(layer, new Rectangle({ id: 40, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 10, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 20, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 30, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 40, origin: { x: 1, y: 0 }, size: { width: 10, height: 10 } }))
 
             expect(layer.data).eachEqualsSubset([{ id: 10 }, { id: 20 }, { id: 30 }, { id: 40 }])
 

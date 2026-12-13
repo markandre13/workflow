@@ -25,8 +25,8 @@ import { rgbaToString } from "client/utils/color"
 import * as valuetype from "shared/workflow_valuetype"
 import * as value     from "shared/workflow_value"
 
-export class Circle extends BoxShape implements valuetype.shape.Circle {
-    constructor(init?: Partial<Circle>) {
+export class CircleShape extends BoxShape implements valuetype.shape.Circle {
+    constructor(init?: Partial<CircleShape>) {
         super(init)
         value.shape.initCircle(this, init)
     }

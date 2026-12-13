@@ -31,7 +31,7 @@ import { Layer } from "./Layer"
 import { DrawingModel } from "./DrawingModel"
 import { EditorPointerEvent } from "./EditorPointerEvent"
 import { EditorKeyboardEvent } from "./EditorKeyboardEvent"
-import { Group } from "client/shapes/Group"
+import { GroupShape } from "client/shapes/GroupShape"
 import { DrawingEvent } from "./DrawingEvent"
 
 import * as shape from "../shapes"
@@ -505,7 +505,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
                     if (!cached) {
                         throw Error(`ShapeEditor.updateView(): ADD_SHAPES cache lacks shape ${shape.id}`)
                     }
-                    if (cached.shape instanceof Group) {
+                    if (cached.shape instanceof GroupShape) {
                         throw Error("ShapeEditor.updateView(): ADD_SHAPES for groups not implemented yet")
                     }
                     if (!cached.path) {
@@ -528,7 +528,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
                     if (!cached) {
                         throw Error(`ShapeEditor error: TRANSFORM_SHAPES cache lacks shape ${shape.id}`)
                     }
-                    if (cached.shape instanceof Group) {
+                    if (cached.shape instanceof GroupShape) {
                         throw Error("ShapeEditor.updateView(): ADD_SHAPES for groups not implemented yet")
                     }
                     if (!cached.path) {
@@ -561,7 +561,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
                     if (!cached) {
                         throw Error(`ShapeEditor error: UPDATE_SHAPES cache lacks shape ${shape.id}`)
                     }
-                    if (cached.shape instanceof Group) {
+                    if (cached.shape instanceof GroupShape) {
                         throw Error("ShapeEditor.updateView(): UPDATE_SHAPES for groups not implemented yet")
                     }
                     if (!cached.path) {

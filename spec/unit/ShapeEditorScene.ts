@@ -133,7 +133,7 @@ export class ShapeEditorScene {
             console.log("### ADD RECTANGLE")
         if (rectangle === undefined)
             rectangle = new Rectangle()
-        let fig = new shape.Rectangle(rectangle)
+        let fig = new shape.RectangleShape(rectangle)
         fig.id = ++this.id
         fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
         fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)

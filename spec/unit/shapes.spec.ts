@@ -1,7 +1,7 @@
 import { ORB } from "corba.js"
 import { initializeORB } from "client/workflow"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Shape, Rectangle, Text } from "client/shapes"
+import { Shape, RectangleShape, TextShape } from "client/shapes"
 import { expect } from "chai"
 
 import {ShapeEditorScene} from "./ShapeEditorScene"
@@ -34,7 +34,7 @@ describe("shape serialization/deserialization", function() {
     }
 
     it("Rectangle", function() {
-        const shape = new Rectangle({origin: {x: 15, y: 20}, size: {width: 25, height: 30} })
+        const shape = new RectangleShape({origin: {x: 15, y: 20}, size: {width: 25, height: 30} })
         expect(layer).to.deep.equal(wire(shape))
     })
 
@@ -45,9 +45,9 @@ describe("shape serialization/deserialization", function() {
         scene.keydown("Space")
         scene.keydown("KeyB")
 
-        const textOrig = scene.model.layers[0].data[0] as Text
+        const textOrig = scene.model.layers[0].data[0] as TextShape
         const stream = orb.serialize(textOrig)
-        const textCopy = orb.deserialize(stream) as Text
+        const textCopy = orb.deserialize(stream) as TextShape
 
         expect(textCopy.text).to.equal("a b")
     })

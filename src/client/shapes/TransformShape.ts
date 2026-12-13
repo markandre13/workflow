@@ -21,13 +21,15 @@ import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { Path } from "client/paths/Path"
 import { Shape } from "./Shape"
-import { Group } from "./Group"
+import { GroupShape } from "./GroupShape"
 import * as valuetype from "shared/workflow_valuetype"
 import * as value from "shared/workflow_value"
 
-// TODO: get rid of this class and move the functionality into Group
-export class Transform extends Group implements valuetype.shape.Transform {
-    constructor(init?: Partial<Transform>) {
+// TODO: get rid of this class and move the functionality into GroupShape
+//       i addded this one just to reduce memory when groups did not need
+//       a transformation... stupid me :)
+export class TransformShape extends GroupShape implements valuetype.shape.Transform {
+    constructor(init?: Partial<TransformShape>) {
         super(init)
         value.shape.initTransform(this, init)
     }

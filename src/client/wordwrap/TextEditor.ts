@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Text } from "../shapes/Text"
+import { TextShape } from "../shapes/TextShape"
 import { Path } from "../paths"
 import { WordBox } from "./WordBox"
 import { Point, PointLike } from "shared/geometry/Point"
@@ -26,7 +26,7 @@ import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "../shapeed
 
 // FIXME: this class quickly turned into an TextEditor, merge it into TextTool
 export class TextEditor {
-    text: Text
+    text: TextShape
     svgParent: SVGElement
     svgCursor?: SVGLineElement
     svgSelection?: SVGPathElement
@@ -47,7 +47,7 @@ export class TextEditor {
     selectionOffsetWord: number | null = null
     selectionOffsetChar: number = 0
 
-    constructor(editor: ShapeEditor, text: Text) {
+    constructor(editor: ShapeEditor, text: TextShape) {
         this.text = text
         this.svgParent = editor.getSVG(text)!
         this.textSource = text.textSource

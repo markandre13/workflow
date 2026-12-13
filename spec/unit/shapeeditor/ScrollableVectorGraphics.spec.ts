@@ -1,17 +1,17 @@
 import { describe, it, expect, vi } from "vitest"
 
-import { Rectangle } from "client/shapes"
+import { RectangleShape } from "client/shapes"
 import { screenSync } from "./screenSync"
 import { Layer, ShapeEditor } from "client/shapeeditor"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 
 let nextId = 1
 
-function rectangle(x: number, y: number, width: number, height: number): Rectangle {
-    return new Rectangle({ id: nextId++, origin: { x, y }, size: { width, height } })
+function rectangle(x: number, y: number, width: number, height: number): RectangleShape {
+    return new RectangleShape({ id: nextId++, origin: { x, y }, size: { width, height } })
 }
 
-function reposition(shape: Rectangle, dx: number, dy: number): void {
+function reposition(shape: RectangleShape, dx: number, dy: number): void {
     shape.origin = { x: shape.origin.x + dx, y: shape.origin.y + dy }
 }
 
@@ -30,7 +30,7 @@ class EditorPage {
         this.editor.style.height = `${height}px`
     }
 
-    add(...shapes: Rectangle[]): this {
+    add(...shapes: RectangleShape[]): this {
         for (const shape of shapes) {
             this.editor.addShape(shape)
         }
@@ -53,7 +53,7 @@ class EditorPage {
         }
     }
 
-    reposition(shape: Rectangle, dx: number, dy: number): void {
+    reposition(shape: RectangleShape, dx: number, dy: number): void {
         reposition(shape, dx, dy)
         // render the new position without laying out, so a pending scroll is still handled before the update
         const cached = this.editor.cache.get(shape)!
@@ -64,7 +64,7 @@ class EditorPage {
         cached.svg = shape.updateSVG(cached.path, this.editor.layer!, cached.svg)
     }
 
-    moveShape(shape: Rectangle, dx: number, dy: number): void {
+    moveShape(shape: RectangleShape, dx: number, dy: number): void {
         this.reposition(shape, dx, dy)
         this.editor.invalidate()
     }

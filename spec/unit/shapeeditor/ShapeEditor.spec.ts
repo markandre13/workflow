@@ -1,7 +1,7 @@
 import { expect } from "chai"
 
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Rectangle } from "client/shapes"
+import { RectangleShape } from "client/shapes"
 import { ShapeEditor, Layer } from "client/shapeeditor"
 
 describe("ShapeEditor", function () {
@@ -46,10 +46,10 @@ describe("ShapeEditor", function () {
             document.body.innerHTML = ""
             document.body.appendChild(editor)
 
-            drawing.add(layer, new Rectangle({ id: 10, origin: { x: 0, y: 0 }, size: { width: 10, height: 10 } }))
-            drawing.add(layer, new Rectangle({ id: 20, origin: { x: 1, y: 1 }, size: { width: 10, height: 10 } }))
-            drawing.add(layer, new Rectangle({ id: 30, origin: { x: 2, y: 2 }, size: { width: 10, height: 10 } }))
-            drawing.add(layer, new Rectangle({ id: 40, origin: { x: 3, y: 3 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 10, origin: { x: 0, y: 0 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 20, origin: { x: 1, y: 1 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 30, origin: { x: 2, y: 2 }, size: { width: 10, height: 10 } }))
+            drawing.add(layer, new RectangleShape({ id: 40, origin: { x: 3, y: 3 }, size: { width: 10, height: 10 } }))
 
             const shape = (id: number) => layer.data.find(s => s.id === id)!
             return { drawing, layer, editor, shape }

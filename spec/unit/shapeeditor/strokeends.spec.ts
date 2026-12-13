@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest"
 
-import { Rectangle } from "client/shapes"
+import { RectangleShape } from "client/shapes"
 import { Layer, ShapeEditor } from "client/shapeeditor"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { Tool } from "client/shapetools"
@@ -12,8 +12,8 @@ import { ShapeAttributes } from "client/app/ShapeAttributes"
 
 let nextId = 1
 
-function rectangle(): Rectangle {
-    return new Rectangle({ id: nextId++, origin: { x: 0, y: 0 }, size: { width: 10, height: 10 } })
+function rectangle(): RectangleShape {
+    return new RectangleShape({ id: nextId++, origin: { x: 0, y: 0 }, size: { width: 10, height: 10 } })
 }
 
 describe("Path shows its stroke ends when they change", () => {

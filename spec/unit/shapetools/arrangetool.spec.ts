@@ -549,7 +549,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.Rectangle(rectangle)
+                    let fig = new shape.RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -573,7 +573,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.Rectangle(rectangle)
+                    let fig = new shape.RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -599,7 +599,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50, y: 50 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.Rectangle(rectangle)
+                    let fig = new shape.RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -637,7 +637,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.Rectangle(rectangle)
+                    let fig = new shape.RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -860,7 +860,7 @@ describe("ShapeEditor", function() {
     describe("shapeeditor's path and svg cache", () => {
         it("adding one shape creates one path and one svg", () => {
             let test = new ShapeEditorScene()
-            let fig1 = new shape.Rectangle({ origin: { x: 50, y: 50 }, size: { width: 20, height: 30 } })
+            let fig1 = new shape.RectangleShape({ origin: { x: 50, y: 50 }, size: { width: 20, height: 30 } })
             test.addShape(fig1)
 
             // cache should contain shape, path & svg
@@ -877,10 +877,10 @@ describe("ShapeEditor", function() {
 
         it("adding two shapes creates two paths and two svgs", () => {
             let scene = new ShapeEditorScene()
-            let fig1 = new shape.Rectangle({ origin: { x: 50, y: 10 }, size: { width: 20, height: 30 } })
+            let fig1 = new shape.RectangleShape({ origin: { x: 50, y: 10 }, size: { width: 20, height: 30 } })
             scene.addShape(fig1)
 
-            let fig2 = new shape.Rectangle({ origin: { x: 50, y: 50 }, size: { width: 10, height: 40 } })
+            let fig2 = new shape.RectangleShape({ origin: { x: 50, y: 50 }, size: { width: 10, height: 40 } })
             scene.addShape(fig2)
 
             // cache should contain shape, path & svg

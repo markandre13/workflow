@@ -7,7 +7,7 @@ use(chaiSubset)
 import { Rectangle } from "shared/geometry/Rectangle"
 import { Point } from "shared/geometry/Point"
 import { ShapeEditorScene } from "../ShapeEditorScene"
-import { Text } from "client/shapes/Text"
+import { TextShape } from "client/shapes/TextShape"
 import { Tool } from "client/shapetools"
 
 describe("ShapeEditor", function () {
@@ -26,8 +26,8 @@ describe("ShapeEditor", function () {
 
                 // THEN we will have a Text shape within this rectangle...
                 expect(scene.model.layers[0].data.length).equals(1)
-                expect(scene.model.layers[0].data[0]).instanceOf(Text)
-                const text = scene.model.layers[0].data[0] as Text
+                expect(scene.model.layers[0].data[0]).instanceOf(TextShape)
+                const text = scene.model.layers[0].data[0] as TextShape
                 expect(text).to.containSubset({ origin: { x: 10, y: 15 }, size: { width: 110, height: 50 } })
 
                 // ...and it's selected
@@ -42,7 +42,7 @@ describe("ShapeEditor", function () {
                 scene.createTextArea()
 
                 // Text's constructor creates the text source using the initial text. "" in this case
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const textSource = text.textSource
                 // TextSource's constructor breaks down the initial text into word boxes
                 const wordBoxes = textSource.wordBoxes
@@ -73,7 +73,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("KeyA")
                 scene.keydown("KeyB")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const word = text.textSource.wordBoxes[0]
                 expect(word.word).to.equal("ab")
@@ -90,7 +90,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("KeyA")
                 scene.keydown("Space")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const textSource = text.textSource
                 const wordBoxes = textSource.wordBoxes
                 expect(wordBoxes.length).to.equal(2)
@@ -105,7 +105,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("Space")
                 scene.keydown("KeyB")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const textSource = text.textSource
                 const wordBoxes = textSource.wordBoxes
@@ -127,7 +127,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("ArrowLeft")
                 scene.keydown("Space")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const textSource = text.textSource
                 const wordBoxes = textSource.wordBoxes
@@ -157,7 +157,7 @@ describe("ShapeEditor", function () {
 
                 scene.keydown("KeyX")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const textSource = text.textSource
                 const wordBoxes = textSource.wordBoxes
@@ -186,7 +186,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("KeyC")
                 scene.keydown("KeyD")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const wordBoxes = text.textSource.wordBoxes
 
@@ -215,7 +215,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("ArrowLeft")
                 scene.keydown("Enter")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const wordBoxes = text.textSource.wordBoxes
 
@@ -240,7 +240,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("ArrowRight", { shift: true })
                 scene.keydown("Enter")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const wordBoxes = text.textSource.wordBoxes
 
@@ -263,7 +263,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("ArrowLeft", { shift: true })
                 scene.keydown("Delete")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const wordBoxes = text.textSource.wordBoxes
                 expect(wordBoxes.length).to.equal(1)
                 expect(wordBoxes[0].word).to.equal("a")
@@ -284,7 +284,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("ArrowLeft")
                     scene.keydown("Delete")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
                     expect(wordBoxes.length).to.equal(1)
@@ -301,7 +301,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("ArrowLeft")
                     scene.keydown("Delete")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
                     expect(wordBoxes.length).to.equal(1)
@@ -317,7 +317,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("ArrowLeft")
                     scene.keydown("Delete")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
                     expect(wordBoxes.length).to.equal(1)
@@ -330,7 +330,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("KeyA")
                     scene.keydown("Delete")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
                     expect(wordBoxes.length).to.equal(1)
@@ -352,7 +352,7 @@ describe("ShapeEditor", function () {
 
                     scene.keydown("Delete")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
                     expect(wordBoxes.length).to.equal(1)
@@ -374,7 +374,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("Delete")
                     scene.keydown("Delete")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
                     expect(wordBoxes.length).to.equal(1)
@@ -387,7 +387,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("KeyA")
                     scene.keydown("Backspace")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
                     expect(wordBoxes.length).to.equal(1)
@@ -412,7 +412,7 @@ describe("ShapeEditor", function () {
 
                         scene.keydown("Delete")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const textSource = text.textSource
                         const wordBoxes = textSource.wordBoxes
@@ -452,7 +452,7 @@ describe("ShapeEditor", function () {
 
                         scene.keydown("Delete")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const textSource = text.textSource
                         const wordBoxes = textSource.wordBoxes
@@ -502,7 +502,7 @@ describe("ShapeEditor", function () {
 
                         scene.keydown("Delete")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const textSource = text.textSource
                         const wordBoxes = textSource.wordBoxes
@@ -534,7 +534,7 @@ describe("ShapeEditor", function () {
 
                     scene.keydown("Backspace")
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const editor = scene.textTool.texteditor!
                     const textSource = text.textSource
                     const wordBoxes = textSource.wordBoxes
@@ -557,7 +557,7 @@ describe("ShapeEditor", function () {
                 const scene = new ShapeEditorScene()
                 scene.createTextArea()
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const word = text.textSource.wordBoxes[0]
 
@@ -578,7 +578,7 @@ describe("ShapeEditor", function () {
                 scene.createTextArea()
                 scene.keydown("KeyA")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const word = text.textSource.wordBoxes[0]
 
@@ -599,7 +599,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("KeyA")
                 scene.keydown("ArrowLeft")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const word = text.textSource.wordBoxes[0]
 
@@ -621,7 +621,7 @@ describe("ShapeEditor", function () {
                 scene.keydown("ArrowLeft")
                 scene.keydown("ArrowRight")
 
-                const text = scene.model.layers[0].data[0] as Text
+                const text = scene.model.layers[0].data[0] as TextShape
                 const editor = scene.textTool.texteditor!
                 const word = text.textSource.wordBoxes[0]
 
@@ -804,7 +804,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("ArrowLeft")
                     scene.keydown("ArrowRight", { shift: true })
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const editor = scene.textTool.texteditor!
 
                     expect(editor.selectionOffsetWord).to.equal(0)
@@ -831,7 +831,7 @@ describe("ShapeEditor", function () {
                     scene.keydown("ArrowLeft", { shift: true })
                     scene.keydown("ArrowLeft", { shift: true })
 
-                    const text = scene.model.layers[0].data[0] as Text
+                    const text = scene.model.layers[0].data[0] as TextShape
                     const editor = scene.textTool.texteditor!
 
                     expect(editor.selectionOffsetWord).to.equal(1)
@@ -950,7 +950,7 @@ describe("ShapeEditor", function () {
                         const xtext = await scene.cut()
                         expect(xtext).to.equal("bc")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const textSource = text.textSource
                         const wordBoxes = textSource.wordBoxes
@@ -1033,7 +1033,7 @@ describe("ShapeEditor", function () {
                         scene.keydown("ArrowLeft")
                         await scene.paste("DEAD\nBEEF")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const wordBoxes = text.textSource.wordBoxes
 
@@ -1055,7 +1055,7 @@ describe("ShapeEditor", function () {
                         scene.keydown("ArrowLeft")
                         await scene.paste("DEAD\n")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const wordBoxes = text.textSource.wordBoxes
 
@@ -1074,7 +1074,7 @@ describe("ShapeEditor", function () {
                         scene.keydown("ArrowLeft")
                         await scene.paste("DEAD\r\nBEEF")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         expect(text.textSource.wordBoxes.length).to.equal(2)
                         expect(text.textSource.toString()).to.equal("aDEAD\nBEEFz")
                     })
@@ -1086,7 +1086,7 @@ describe("ShapeEditor", function () {
                         scene.keydown("ArrowLeft")
                         await scene.paste("DEADBEEF")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const textSource = text.textSource
                         const wordBoxes = textSource.wordBoxes
 
@@ -1107,7 +1107,7 @@ describe("ShapeEditor", function () {
                         scene.keydown("ArrowRight", { shift: true })
                         await scene.paste("DEADBEEF")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const textSource = text.textSource
                         const wordBoxes = textSource.wordBoxes
@@ -1132,7 +1132,7 @@ describe("ShapeEditor", function () {
                         scene.keydown("ArrowRight", { shift: true })
                         await scene.paste("DEAD BEEF")
 
-                        const text = scene.model.layers[0].data[0] as Text
+                        const text = scene.model.layers[0].data[0] as TextShape
                         const editor = scene.textTool.texteditor!
                         const textSource = text.textSource
                         const wordBoxes = textSource.wordBoxes

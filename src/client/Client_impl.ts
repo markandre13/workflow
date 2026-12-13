@@ -21,7 +21,7 @@
 import { ORB } from "corba.js"
 import * as inf from "shared/workflow"
 
-import { Rectangle as RectangleShape, Circle as CircleShape } from "./shapes"
+import { RectangleShape as RectangleShape, CircleShape as CircleShape } from "./shapes"
 
 import { ArrangeTool, HTMLTextTool, PenTool, ShapeTool, TextTool } from "./shapetools"
 import { ToolModel } from "./shapetools/ToolModel"

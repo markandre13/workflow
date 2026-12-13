@@ -5,7 +5,7 @@ import { Rectangle } from 'shared/geometry/Rectangle'
 import { Matrix } from 'shared/geometry/Matrix'
 import { Path } from 'client/paths'
 import { Shape } from "client/shapes/Shape"
-import { Circle, Group, Rectangle as RectangleShape, Text } from "client/shapes"
+import { CircleShape, GroupShape, RectangleShape as RectangleShape, TextShape } from "client/shapes"
 import { PathShape as ShapePath } from "client/shapes/PathShape"
 import { AttributeType, StrokeEndType } from "shared/workflow"
 import { parseColor } from "client/utils/color"
@@ -75,7 +75,7 @@ describe("shapes", function () {
         const black = parseColor("#000")!
 
         it("Circle accepts stroke and fill but not stroke ends", function() {
-            const shape = new Circle()
+            const shape = new CircleShape()
             expect(shape.setAttributeValue(AttributeType.STROKE_RGBA, black)).to.be.true
             expect(shape.setAttributeValue(AttributeType.FILL_RGBA, black)).to.be.true
             expect(shape.getAttributeValue(AttributeType.STROKE_RGBA)).to.deep.equal(black)
@@ -100,7 +100,7 @@ describe("shapes", function () {
         })
 
         it("Text keeps the fill set by its constructor but not stroke ends", function() {
-            const shape = new Text()
+            const shape = new TextShape()
             expect(shape.getAttributeValue(AttributeType.FILL_RGBA)).to.deep.equal(black)
             expect(shape.setAttributeValue(AttributeType.STROKE_RGBA, black)).to.be.true
             expect(shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.SIMPLE)).to.be.false
@@ -108,7 +108,7 @@ describe("shapes", function () {
         })
 
         it("Group rejects all styling attributes", function() {
-            const shape = new Group()
+            const shape = new GroupShape()
             expect(shape.setAttributeValue(AttributeType.STROKE_RGBA, black)).to.be.false
             expect(shape.setAttributeValue(AttributeType.FILL_RGBA, black)).to.be.false
             expect(shape.setAttributeValue(AttributeType.STROKE_WIDTH, 2)).to.be.false

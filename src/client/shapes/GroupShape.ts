@@ -25,7 +25,7 @@ import * as value from "shared/workflow_value"
 import { Path } from "../paths/Path"
 import { AttributeType } from "shared/workflow"
 
-export class Group extends Shape implements valuetype.shape.Group {
+export class GroupShape extends Shape implements valuetype.shape.Group {
     childShapes!: Array<Shape>
     constructor(init?: Partial<value.shape.Group>) {
         super(init)

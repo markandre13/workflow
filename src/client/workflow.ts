@@ -36,7 +36,7 @@ import { Client_impl } from "./Client_impl"
 import { loadFont } from "toad.js/util/loadFont"
 import { loadStyle } from "toad.js/util/loadStyle"
 
-import { Rectangle as RectangleShape } from "./shapes"
+import { RectangleShape as RectangleShape } from "./shapes"
 import { ShapeEditor } from "client/shapeeditor"
 import { Board_stub, Project_stub, Server_stub, WorkflowServer_stub } from "shared/workflow_stub"
 
@@ -134,13 +134,13 @@ export function initializeCORBAValueTypes() {
 
     ORB.registerValueType("Shape", shape.Shape)
     ORB.registerValueType("shape.BoxShape", shape.BoxShape)
-    ORB.registerValueType("shape.Rectangle", shape.Rectangle)
-    ORB.registerValueType("shape.Circle", shape.Circle)
-    ORB.registerValueType("shape.Text", shape.Text)
+    ORB.registerValueType("shape.Rectangle", shape.RectangleShape)
+    ORB.registerValueType("shape.Circle", shape.CircleShape)
+    ORB.registerValueType("shape.Text", shape.TextShape)
     ORB.registerValueType("shape.HTMLShape", shape.HTMLShape)
     ORB.registerValueType("shape.Path", PathShape)
-    ORB.registerValueType("shape.Group", shape.Group)
-    ORB.registerValueType("shape.Transform", shape.Transform)
+    ORB.registerValueType("shape.Group", shape.GroupShape)
+    ORB.registerValueType("shape.Transform", shape.TransformShape)
 
     // ORB.registerValueType("ShapeModel", ShapeModel)
     ORB.registerValueType("Layer", Layer)

@@ -17,71 +17,44 @@
  */
 
 import { PointLike } from "shared/geometry/Point"
-import { AbstractPath, Path } from "client/paths"
+import { AbstractPath, Path } from "../paths"
 import { BoxShape } from "./BoxShape"
+import { AttributeType } from "shared/workflow"
+import { rgbaToString } from "client/utils/color"
 import * as valuetype from "shared/workflow_valuetype"
 import * as value from "shared/workflow_value"
 
-import { AttributeType } from "shared/workflow"
-import { parseColor } from "client/utils/color"
-import { WordWrap } from "client/wordwrap/wordwrap"
-import { TextSource } from "client/wordwrap/TextSource"
-
-export class Text extends BoxShape implements valuetype.shape.Text {
-    textSource!: TextSource
-    constructor(init?: Partial<Text>) {
+export class RectangleShape extends BoxShape implements valuetype.shape.Rectangle {
+    constructor(init?: Partial<RectangleShape>) {
         super(init)
-        this.setAttributeValue(AttributeType.FILL_RGBA, parseColor("#000")!)
-        value.shape.initText(this, init)
+        value.shape.initRectangle(this, init)
     }
     override unsupportedAttributes(): AttributeType[] {
         return [AttributeType.STROKE_START, AttributeType.STROKE_END]
     }
-
-    get text(): string {
-        return this.textSource.toString()
-    }
-    set text(value: string) {
-        this.textSource = new TextSource(value)
-    }
-
     distance(pt: PointLike): number {
         // FIXME: not final: RANGE and fill="none" need to be considered
         if (this.origin.x <= pt.x && pt.x < this.origin.x + this.size.width &&
             this.origin.y <= pt.y && pt.y < this.origin.y + this.size.height) {
-            return -1.0 // even closer than 0
+            return BoxShape.SHAPE_RANGE / 4 * 3
         }
         return Number.MAX_VALUE
     }
-
     getPath(): Path {
         let path = new Path()
         path.appendRect(this)
         return path
     }
-
     override updateSVG(path: AbstractPath, parentSVG: SVGElement, svg?: SVGElement): SVGElement {
         if (!svg) {
-            // console.trace(`Text.updateSVG(): create new SVG group for the text`)
-            // console.log(this)
-            svg = document.createElementNS("http://www.w3.org/2000/svg", "g")
-            svg.style.cursor = "inherit"
-            parentSVG.appendChild(svg) // add to parent to that the calculation works
-
-            this.textSource.initializeWordBoxes(svg)
-            let wordwrap = new WordWrap(path as Path)
-            wordwrap.placeWordBoxes(this.textSource)
-            this.textSource.updateSVG()
-            // this.cursor = new TextEditor(this, svg, this.textSource)
-            parentSVG.removeChild(svg) // FIXME: change API so that shapes add themselves to the parent
-        } else {
-            this.textSource.reset()
-            this.textSource.initializeWordBoxes(svg)
-            let wordwrap = new WordWrap(path as Path)
-            wordwrap.placeWordBoxes(this.textSource)
-            this.textSource.updateSVG()
-            // this.cursor.updateCursor()
+            svg = document.createElementNS("http://www.w3.org/2000/svg", "path")
         }
+        // console.log(`Rectangle.updateSVG()`)
+        // console.log(this)
+        svg.setAttributeNS("", "d", (path as Path).toString())
+        svg.setAttributeNS("", "stroke-width", String(this.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1))
+        svg.setAttributeNS("", "stroke", rgbaToString(this.getAttributeValue(AttributeType.STROKE_RGBA)))
+        svg.setAttributeNS("", "fill", rgbaToString(this.getAttributeValue(AttributeType.FILL_RGBA)))
         return svg
     }
 }

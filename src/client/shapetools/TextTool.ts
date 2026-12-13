@@ -55,7 +55,7 @@ export class TextTool extends BoxTool {
     defs!: SVGDefsElement
     svgRect!: SVGRectElement
 
-    shape!: shapes.Text // FIXME: this doesn't work in server mode
+    shape!: shapes.TextShape // FIXME: this doesn't work in server mode
     texteditor?: TextEditor
 
     constructor() {
@@ -83,7 +83,7 @@ export class TextTool extends BoxTool {
             this.state = TextToolState.AREA
             this.startDrawTextArea(event)
         } else {
-            if (shape instanceof shapes.Text) {
+            if (shape instanceof shapes.TextShape) {
                 this.shape = shape
                 this.state = TextToolState.EDIT
                 Tool.selection.set(shape)
@@ -173,7 +173,7 @@ export class TextTool extends BoxTool {
         if (shape === undefined) {
             this.setCursor(TextCursorType.AREA, event.editor.svg)
         } else {
-            if (shape instanceof shapes.Text) {
+            if (shape instanceof shapes.TextShape) {
                 this.setCursor(TextCursorType.EDIT, event.editor.svg)
             } else {
                 this.setCursor(TextCursorType.SHAPE, event.editor.svg)
@@ -250,7 +250,7 @@ export class TextTool extends BoxTool {
 
         // we add the shape here
         let rect = new Rectangle(x0, y0, x1 - x0, y1 - y0)
-        this.shape = new shapes.Text(rect)
+        this.shape = new shapes.TextShape(rect)
         event.editor.addShape(this.shape)
 
         Tool.selection.set(this.shape)
