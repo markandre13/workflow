@@ -36,7 +36,7 @@ import { Shape } from "../shapes/Shape"
 import { ShapeEditor } from "../shapeeditor/ShapeEditor";
 import { EditorPointerEvent } from "../shapeeditor/EditorPointerEvent";
 import { EditorKeyboardEvent } from "../shapeeditor/EditorKeyboardEvent";
-import { MarqueeItem } from "../shapeeditor/Decoration"
+import { MarqueeItem } from "client/shapeeditor/decoration/MarqueeItem"
 import { Tool } from "./Tool"
 import { BoxTool } from "./BoxTool"
 import { IconMouseLeft, IconMouseLeftDrag, IconShift } from "client/view/InputIcons"

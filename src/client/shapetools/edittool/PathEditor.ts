@@ -9,7 +9,7 @@ import { AnchorElement } from "./AnchorElement"
 import { AnchorType } from "./Anchor"
 import { EditTool } from "./EditTool"
 import { EditToolEditor } from "./EditToolEditor"
-import { Decoration } from "client/shapeeditor/Decoration"
+import { Decoration } from "client/shapeeditor/decoration/Decoration"
 
 /**
  * a sub-editor for EditTool to handle shapes of type Path

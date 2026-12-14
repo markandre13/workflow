@@ -27,7 +27,7 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { Matrix } from "shared/geometry/Matrix"
 import { parseXML, Tag, TagType, Text } from "client/utils/xml"
 import { JSX, replaceChildren } from "toad.jsx/jsx-runtime"
-import { nonScalingStroke } from "client/shapeeditor/Decoration"
+import { nonScalingStroke } from "client/shapeeditor/decoration/util"
 
 /**
  * base class for all tools

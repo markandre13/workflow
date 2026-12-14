@@ -1,4 +1,6 @@
-import { AnchorItem, HandleItem, LineItem } from "client/shapeeditor/Decoration"
+import { LineItem } from "client/shapeeditor/decoration/LineItem"
+import { HandleItem } from "client/shapeeditor/decoration/HandleItem"
+import { AnchorItem } from "client/shapeeditor/decoration/AnchorItem"
 import { PathShape } from "client/shapes/PathShape"
 import { applyColorAttribute, modelColor } from "client/utils/color"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"

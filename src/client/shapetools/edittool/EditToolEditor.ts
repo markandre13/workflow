@@ -1,6 +1,9 @@
 import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent";
 import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent";
-import { AnchorItem, Decoration, HandleItem, LineItem } from "client/shapeeditor/Decoration"
+import { Decoration } from "client/shapeeditor/decoration/Decoration"
+import { LineItem } from "client/shapeeditor/decoration/LineItem"
+import { HandleItem } from "client/shapeeditor/decoration/HandleItem"
+import { AnchorItem } from "client/shapeeditor/decoration/AnchorItem"
 import { Matrix } from "shared/geometry"
 import { PointLike } from "shared/geometry/Point"
 

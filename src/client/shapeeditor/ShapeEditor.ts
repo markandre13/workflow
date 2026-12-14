@@ -38,7 +38,7 @@ import { Shape as ClientShape } from "../shapes/Shape";
 import { ALL } from "toad.js/appkit/Model"
 import { HTMLElementProps } from "toad.jsx/jsx-runtime"
 import { ScrollableVectorGraphics } from "./ScrollableVectorGraphics"
-import { Decoration } from "./Decoration"
+import { Decoration } from "./decoration/Decoration"
 import { unitDefinitions } from "client/app/unit/unitDefinitions"
 import { action } from "toad.js/appkit/Action"
 import type { ShapeAttributes } from "client/app/ShapeAttributes"
