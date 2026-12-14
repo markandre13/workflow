@@ -1,11 +1,14 @@
 import { Rectangle } from "shared/geometry/Rectangle"
+import { ns, COLOR } from "./util"
 import { Decoration } from "./Decoration"
 import { Item } from "./Item"
 
-
 export class MarqueeItem extends Item<SVGRectElement> {
-    constructor(decoration: Decoration, element: SVGRectElement, public rectangle: Rectangle) {
-        super(decoration, element)
+    constructor(decoration: Decoration, public rectangle: Rectangle) {
+        const svg = document.createElementNS(ns, "rect") as SVGRectElement
+        svg.setAttributeNS("", "stroke", COLOR)
+        svg.setAttributeNS("", "fill", "rgba(79,128,255,0.2)")
+        super(decoration, svg)
     }
     move(rectangle: Rectangle) {
         this.rectangle = rectangle

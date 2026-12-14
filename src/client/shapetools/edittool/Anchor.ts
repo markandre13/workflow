@@ -13,7 +13,7 @@ import { PathEditor } from "./PathEditor"
 export const AnchorType = shape.AnchorType
 
 /** 
- * Anchor wraps the somewhat tedious data structure of shape.Path's anchors
+ * Anchor wraps the somewhat tedious data structure of Path's anchors
  * modifications will happen on 'outline' and are then copied to 'shape' by
  * calling apply()
  */

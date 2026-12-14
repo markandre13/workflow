@@ -1,7 +1,7 @@
 import { Path } from "client/paths"
 import { PointLike } from "shared/geometry/Point"
 import { Rectangle } from "shared/geometry/Rectangle"
-import { pixel } from "./util"
+import { pixel, COLOR } from "./util"
 import { Decoration } from "./Decoration"
 import { Item } from "./Item"
 
@@ -10,8 +10,8 @@ import { Item } from "./Item"
  */
 
 export class ScaleItem extends Item<SVGPathElement> {
-    constructor(decoration: Decoration, element: SVGPathElement, public center: PointLike) {
-        super(decoration, element)
+    constructor(decoration: Decoration, public center: PointLike) {
+        super(decoration, new Path().createSVG(COLOR, 1, "#fff"))
     }
     draw(handleSize: number) {
         const rectangle = new Rectangle(

@@ -1,6 +1,7 @@
 import { Path } from "client/paths"
 import { pointPlusPoint, pointMultiplyNumber, rotatePointAroundPointBy } from "shared/geometry"
 import { PointLike } from "shared/geometry/Point"
+import { TRANSPARENT } from "./util"
 import { Decoration } from "./Decoration"
 import { Item } from "./Item"
 
@@ -11,13 +12,12 @@ import { Item } from "./Item"
 export class RotateItem extends Item<SVGPathElement> {
     constructor(
         decoration: Decoration,
-        element: SVGPathElement,
         public center: PointLike,
         private readonly toCenter: PointLike,
         private readonly flipped: boolean,
         private readonly factor: number
     ) {
-        super(decoration, element)
+        super(decoration, new Path().createSVG(TRANSPARENT, 1, TRANSPARENT))
     }
     draw(handleSize: number) {
         const size = handleSize * this.factor

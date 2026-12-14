@@ -1,12 +1,15 @@
 import { PointLike } from "shared/geometry/Point"
-import { pixel } from "./util"
+import { pixel, ns, COLOR } from "./util"
 import { Decoration } from "./Decoration"
 import { Item } from "./Item"
 
 
 export class HandleItem extends Item<SVGCircleElement> {
-    constructor(decoration: Decoration, element: SVGCircleElement, public p: PointLike) {
-        super(decoration, element)
+    constructor(decoration: Decoration, public p: PointLike) {
+        const svg = document.createElementNS(ns, "circle") as SVGCircleElement
+        svg.setAttributeNS("", "stroke", COLOR)
+        svg.setAttributeNS("", "fill", COLOR)
+        super(decoration, svg)
     }
     move(p: PointLike) {
         this.p = p

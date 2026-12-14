@@ -3,7 +3,6 @@ import { Shape } from "client/shapes/Shape"
 import { PointLike } from "shared/geometry/Point"
 import { Rectangle } from "shared/geometry/Rectangle"
 import { AnchorItem } from "./AnchorItem"
-import { ns, COLOR, TRANSPARENT } from "./util"
 import { FrameItem } from "./FrameItem"
 import { HandleItem } from "./HandleItem"
 import { Item } from "./Item"
@@ -30,44 +29,31 @@ export class Decoration {
     }
 
     anchor(p: PointLike): AnchorItem {
-        const svg = document.createElementNS(ns, "rect") as SVGRectElement
-        svg.setAttributeNS("", "stroke", COLOR)
-        svg.setAttributeNS("", "fill", "#fff")
-        return this.append(new AnchorItem(this, svg, p))
+        return this.append(new AnchorItem(this, p))
     }
 
     handle(p: PointLike): HandleItem {
-        const svg = document.createElementNS(ns, "circle") as SVGCircleElement
-        svg.setAttributeNS("", "stroke", COLOR)
-        svg.setAttributeNS("", "fill", COLOR)
-        return this.append(new HandleItem(this, svg, p))
+        return this.append(new HandleItem(this, p))
     }
 
     line(p0: PointLike, p1: PointLike): LineItem {
-        const svg = document.createElementNS(ns, "line") as SVGLineElement
-        svg.setAttributeNS("", "stroke", COLOR)
-        return this.prepend(new LineItem(this, svg, p0, p1))
+        return this.prepend(new LineItem(this, p0, p1))
     }
 
     scaleHandle(center: PointLike): ScaleItem {
-        const svg = new Path().createSVG(COLOR, 1, "#fff")
-        return this.append(new ScaleItem(this, svg, center))
+        return this.append(new ScaleItem(this, center))
     }
 
     rotateHandle(center: PointLike, toCenter: PointLike, flipped: boolean, factor: number): RotateItem {
-        const svg = new Path().createSVG(TRANSPARENT, 1, TRANSPARENT)
-        return this.append(new RotateItem(this, svg, center, toCenter, flipped, factor))
+        return this.append(new RotateItem(this, center, toCenter, flipped, factor))
     }
 
     frame(path: Path): FrameItem {
-        return this.prepend(new FrameItem(this, path.createSVG(COLOR)))
+        return this.prepend(new FrameItem(this, path))
     }
 
     marquee(rectangle: Rectangle): MarqueeItem {
-        const svg = document.createElementNS(ns, "rect") as SVGRectElement
-        svg.setAttributeNS("", "stroke", COLOR)
-        svg.setAttributeNS("", "fill", "rgba(79,128,255,0.2)")
-        return this.append(new MarqueeItem(this, svg, rectangle))
+        return this.append(new MarqueeItem(this, rectangle))
     }
 
     // draws all items again, after the zoom changed

@@ -1,12 +1,15 @@
 import { PointLike } from "shared/geometry/Point"
-import { pixel } from "./util"
+import { pixel, ns, COLOR } from "./util"
 import { Decoration } from "./Decoration"
 import { Item } from "./Item"
 
 
 export class AnchorItem extends Item<SVGRectElement> {
-    constructor(decoration: Decoration, element: SVGRectElement, public p: PointLike) {
-        super(decoration, element)
+    constructor(decoration: Decoration, public p: PointLike) {
+        const svg = document.createElementNS(ns, "rect") as SVGRectElement
+        svg.setAttributeNS("", "stroke", COLOR)
+        svg.setAttributeNS("", "fill", "#fff")
+        super(decoration, svg)
     }
     move(p: PointLike) {
         this.p = p
