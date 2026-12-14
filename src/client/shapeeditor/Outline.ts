@@ -5,11 +5,7 @@ import { Tool } from "../shapetools/Tool"
  * Wrapper for the SVGGElement in which ShapeEditor's outlines are placed
  */
 export class Outline {
-    outlines: SVGGElement
-
-    constructor(svg: SVGGElement) {
-        this.outlines = svg
-    }
+    constructor(public readonly outlines: SVGGElement) { }
 
     createOutlines() {
         for (let shape of Tool.selection.selection) {
