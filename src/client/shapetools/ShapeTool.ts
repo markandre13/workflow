@@ -55,9 +55,9 @@ export class ShapeTool extends Tool {
         }
 
         let path = this.shape.getPath()
-        this.svg = this.shape.updateSVG(path, event.editor.decoration)
+        this.svg = this.shape.updateSVG(path, event.editor.decorations.decorations)
         // Tool.setOutlineColors(path) FIXME
-        event.editor.decoration.appendChild(this.svg)
+        event.editor.decorations.appendChild(this.svg)
     }
 
     override pointermove(event: EditorPointerEvent) {
@@ -67,7 +67,7 @@ export class ShapeTool extends Tool {
         let shape = this.shape!
         shape.setHandlePosition(2, event)
         let path = shape.getPath()
-        shape.updateSVG(path, event.editor.decoration, this.svg)
+        shape.updateSVG(path, event.editor.decorations.decorations, this.svg)
     }
 
     override pointerup(event: EditorPointerEvent) {
@@ -85,7 +85,7 @@ export class ShapeTool extends Tool {
         }
 
         // let path = shape.getPath()
-        event.editor.decoration.removeChild(this.svg!!)
+        event.editor.decorations.removeChild(this.svg!!)
 
         event.editor.addShape(shape)
         this.shape = undefined

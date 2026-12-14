@@ -248,7 +248,7 @@ export class ShapeEditorScene {
     }
 
     outlineHasPoint(point: PointLike): void {
-        let outlines = this.shapeeditor.outline.outlines
+        let outlines = this.shapeeditor.outlines.outlines
         let msg = ""
         let min = Number.MAX_VALUE
         for (let i = 0; i < outlines.childNodes.length; ++i) {
@@ -616,7 +616,7 @@ export class ShapeEditorScene {
     getAnchorHandleCount() {
         let a = 0, h = 0
         // const decorations = this.shapeeditor.shadowRoot?.getElementById("pen-tool-decoration")!
-        const decorations = this.shapeeditor.decoration
+        const decorations = this.shapeeditor.decorations.decorations
         for (let i = 0; i < decorations.children.length; ++i) {
             if (decorations.children[i] instanceof SVGRectElement &&
                 (decorations.children[i] as SVGRectElement).style.display !== "none") {
@@ -633,7 +633,7 @@ export class ShapeEditorScene {
     hasAnchorAt(point: PointLike) {
         // const decorations = this.shapeeditor.shadowRoot?.getElementById("pen-tool-decoration")!
         // console.log(this.shapeeditor.decorationOverlay)
-        const decorations = this.shapeeditor.decoration
+        const decorations = this.shapeeditor.decorations.decorations
         for (let i = 0; i < decorations.children.length; ++i) {
             const child = decorations.children[i]
             if (child instanceof SVGRectElement && child.style.display !== "none") {
@@ -654,8 +654,7 @@ export class ShapeEditorScene {
     hasHandleAt(anchor: PointLike, handle: PointLike) {
         // const decorations = this.shapeeditor.shadowRoot?.getElementById("pen-tool-decoration")!
         let foundAnchor = false, foundHandle = false, foundLine = false
-        const outlines = this.shapeeditor.outline.outlines
-        const decorations = this.shapeeditor.decoration
+        const decorations = this.shapeeditor.decorations.decorations
         for (let i = 0; i < decorations.children.length; ++i) {
             const child = decorations.children[i]
             if (child instanceof SVGRectElement && child.style.display !== "none") {
@@ -682,8 +681,8 @@ export class ShapeEditorScene {
             }
         }
         let msg = ""
-        for (let i = 0; i < outlines.children.length; ++i) {
-            const child = outlines.children[i]
+        for (let i = 0; i < decorations.children.length; ++i) {
+            const child = decorations.children[i]
             if (child instanceof SVGLineElement && child.style.display !== "none") {
                 const
                     x1 = Number.parseFloat(child.getAttributeNS(null, "x1")!),

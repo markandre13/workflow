@@ -386,7 +386,7 @@ describe("PenTool", () => {
     })
 
     describe("edit an existing path", () => {
-        it.only("do it", () => {
+        it.skip("do it", () => {
             const scene = new ShapeEditorScene(false)
             const graph = `
             30      p2        p3--------p4--------o

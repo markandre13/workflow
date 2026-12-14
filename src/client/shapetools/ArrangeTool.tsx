@@ -440,14 +440,14 @@ export class ArrangeTool extends BoxTool {
                 continue
 
             let svg = this.createOutline(editor, shape)
-            editor.decoration.appendChild(svg)
+            editor.decorations.appendChild(svg)
             this.marqueeOutlines.set(shape, svg)
         }
     }
 
     private removeMarqueeOutlines(editor: ShapeEditor) {
         for (let pair of this.marqueeOutlines) {
-            editor.decoration.removeChild(pair[1])
+            editor.decorations.removeChild(pair[1])
         }
         this.marqueeOutlines.clear()
     }

@@ -223,7 +223,7 @@ export class TextTool extends BoxTool {
         this.svgRect = document.createElementNS("http://www.w3.org/2000/svg", "rect")
         this.svgRect.setAttributeNS("", 'stroke', 'rgb(79,128,255)')
         this.svgRect.setAttributeNS("", 'fill', 'url(#textToolPattern)')
-        event.editor.decoration.appendChild(this.svgRect)
+        event.editor.decorations.appendChild(this.svgRect)
     }
 
     protected resizeDrawTextArea(event: EditorPointerEvent) {
@@ -237,7 +237,7 @@ export class TextTool extends BoxTool {
     }
 
     protected stopDrawTextArea(event: EditorPointerEvent) {
-        event.editor.decoration.removeChild(this.svgRect)
+        event.editor.decorations.removeChild(this.svgRect)
         event.editor.svg.removeChild(this.defs)
     }
 

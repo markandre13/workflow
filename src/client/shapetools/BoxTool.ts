@@ -326,7 +326,7 @@ export class BoxTool extends Tool {
         // this.outline.setAttributeNS("", "transform", "translate(-1, 1)")
 
         for (let shape of Tool.selection.selection) {
-            editor.outline.appendChild(this.createOutline(editor, shape))
+            editor.outlines.appendChild(this.createOutline(editor, shape))
         }
 
     }

@@ -61,7 +61,7 @@ export class TextEditor {
 
         this.svgCursor = this.createCursor()
         this.updateCursor()
-        editor.decoration.appendChild(this.svgCursor)
+        editor.decorations.appendChild(this.svgCursor)
     }
 
     hasSelection(): boolean {

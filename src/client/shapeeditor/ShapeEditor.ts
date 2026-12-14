@@ -190,12 +190,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
      */
     private overlay: SVGGElement
 
-    readonly outline: Outline
-    /**
-     * the <g/> to show anchors, handles, ...
-     * always the last element in svgView
-     */
-    decoration: SVGGElement
+    readonly outlines: Outline
     /**
      * anchors, handles, frame and marquee, which keep their size at every zoom
      */
@@ -263,12 +258,12 @@ export class ShapeEditor extends ScrollableVectorGraphics {
         const outline = document.createElementNS("http://www.w3.org/2000/svg", "g")
         outline.id = "overlay-outline"
         this.overlay.appendChild(outline)
-        this.outline = new Outline(outline)
+        this.outlines = new Outline(outline)
 
-        this.decoration = document.createElementNS("http://www.w3.org/2000/svg", "g")
-        this.decoration.id = "overlay-decoration"
-        this.overlay.appendChild(this.decoration)
-        this.decorations = new Decoration(this)
+        const decoration = document.createElementNS("http://www.w3.org/2000/svg", "g")
+        decoration.id = "overlay-decoration"
+        this.overlay.appendChild(decoration)
+        this.decorations = new Decoration(decoration, this.zoom)
 
         // console.log(this.shadowRoot)
         this.shadowRoot!.append(this.inputCatcher)
@@ -373,7 +368,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
     }
 
     removeOutlines(): void {
-        this.outline.removeOutlines()
+        this.outlines.removeOutlines()
     }
 
     removeDecoration() {
@@ -713,7 +708,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
 
     override zoomTo(zoom: number) {
         super.zoomTo(zoom)
-        this.decorations.refresh()
+        this.decorations.zoomTo(zoom)
     }
 
     getPath(shape: Shape): Path | undefined {

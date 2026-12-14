@@ -437,7 +437,7 @@ export class PenCreateTool extends Tool {
         this._outline = new PathShape()
         this.svg = this._outline.getPath().createSVG()
         Tool.setOutlineColors(this.svg)
-        event.editor.outline.appendChild(this.svg)
+        event.editor.outlines.appendChild(this.svg)
 
         this.shape = new PathShape() // FIXME: won't work in client/server mode
         if (event.editor.shapeAttributes) {

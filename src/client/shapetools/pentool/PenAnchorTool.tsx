@@ -14,7 +14,7 @@ export class PenAnchorTool extends Tool {
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
 
-        editor.outline.createOutlines()
+        editor.outlines.createOutlines()
 
         // create outline for all objects in selection -> outline
         // draw anchors for all objects in selection -> decoration

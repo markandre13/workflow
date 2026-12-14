@@ -44,7 +44,7 @@ export class PathEditor extends EditToolEditor {
             outlinePath.transform(path.matrix)
         this.outlineSVG = outlinePath.createSVG()
         Tool.setOutlineColors(this.outlineSVG)
-        this.editor.outline.appendChild(this.outlineSVG)
+        this.editor.outlines.appendChild(this.outlineSVG)
 
         // create anchors
         this.createAnchors()
@@ -59,7 +59,7 @@ export class PathEditor extends EditToolEditor {
             anchor.destructor()
         })
         this.anchors.length = 0
-        this.editor.outline.removeChild(this.outlineSVG)
+        this.editor.outlines.removeChild(this.outlineSVG)
     }
 
     // TODO: this is copied from shape.Path.getPath(), which is covered by tests
