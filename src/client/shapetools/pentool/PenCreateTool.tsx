@@ -568,6 +568,6 @@ export class PenCreateTool extends Tool {
 
     updateSVG(editor: ShapeEditor) {
         // this.svg!.setAttributeNS("", "d", this._outline!.getPath().toString())
-        this._outline!.getPath().updateSVG(editor.outline, this.svg as SVGPathElement)
+        this._outline!.getPath().updateSVG(this.svg as SVGPathElement)
     }
 }

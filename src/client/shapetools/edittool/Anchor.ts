@@ -285,7 +285,7 @@ export class Anchor {
         const path = this.outline.getPath()
         if (this.shape.matrix)
             path.transform(this.shape.matrix)
-        path.updateSVG(this.editor.editor.outline, this.editor.outlineSVG)
+        path.updateSVG(this.editor.outlineSVG)
     }
 
     set backwardHandle(point: PointLike) {
@@ -322,7 +322,7 @@ export class Anchor {
         if (this.shape.matrix) {
             path.transform(this.shape.matrix)
         }
-        path.updateSVG(this.editor.editor.outline, this.editor.outlineSVG)
+        path.updateSVG(this.editor.outlineSVG)
     }
 
     set forwardHandle(point: PointLike) {
@@ -367,7 +367,7 @@ export class Anchor {
         const path = this.outline.getPath()
         if (this.shape.matrix)
             path.transform(this.shape.matrix)
-        path.updateSVG(this.editor.editor.outline, this.editor.outlineSVG)
+        path.updateSVG(this.editor.outlineSVG)
     }
 
     apply() {

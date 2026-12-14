@@ -47,7 +47,7 @@ class Outline {
             path.transform(shape.matrix)
         }
         // path.transform(this.transformation)
-        let svg = path.updateSVG(this.editor.outline, undefined)
+        let svg = path.updateSVG(undefined)
         Tool.setOutlineColors(svg)
         return svg
     }

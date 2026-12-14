@@ -229,7 +229,7 @@ export class PathEditor extends EditToolEditor {
         const path = this.outline.getPath()
         if (this.path.matrix)
             path.transform(this.path.matrix)
-        path.updateSVG(this.editor.outline, this.outlineSVG)
+        path.updateSVG(this.outlineSVG)
 
         this.currentAnchor!.apply()
         this.updateAnchors()
@@ -254,7 +254,7 @@ export class PathEditor extends EditToolEditor {
         const path = this.outline.getPath()
         if (this.path.matrix)
             path.transform(this.path.matrix)
-        path.updateSVG(this.editor.outline, this.outlineSVG)
+        path.updateSVG(this.outlineSVG)
 
         this.currentAnchor!.apply()
         this.updateAnchors()
@@ -281,7 +281,7 @@ export class PathEditor extends EditToolEditor {
         const path = this.outline.getPath()
         if (this.path.matrix)
             path.transform(this.path.matrix)
-        path.updateSVG(this.editor.outline, this.outlineSVG)
+        path.updateSVG(this.outlineSVG)
 
         this.currentAnchor!.apply()
         this.updateAnchors()

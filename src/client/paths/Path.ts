@@ -286,7 +286,7 @@ export class Path extends AbstractPath {
         return svg
     }
 
-    updateSVG(parentSVG: SVGElement, svg?: SVGPathElement): SVGPathElement {
+    updateSVG(svg?: SVGPathElement): SVGPathElement {
         if (!svg)
             svg = document.createElementNS("http://www.w3.org/2000/svg", "path")
         // let svgPath = svg as SVGPathElement

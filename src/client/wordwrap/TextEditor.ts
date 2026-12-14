@@ -601,7 +601,7 @@ export class TextEditor {
                 this.svgSelection = path.createSVG("#b3d7ff", 1, "#b3d7ff")
                 this.svgParent.insertBefore(this.svgSelection, this.svgParent.children[0])
             } else {
-                path.updateSVG(this.svgParent, this.svgSelection)
+                path.updateSVG(this.svgSelection)
             }
         }
 
