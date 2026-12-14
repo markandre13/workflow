@@ -1,15 +1,17 @@
-import { ShapeEditor, EditorKeyboardEvent, EditorPointerEvent, Operation } from "client/shapeeditor"
 import { AnchorItem, HandleItem, LineItem } from "client/shapeeditor/Decoration"
-import { Shape } from "client/shapes"
 import { PathShape } from "client/shapes/PathShape"
 import { applyColorAttribute, modelColor } from "client/utils/color"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
-import { distancePointToPoint, pointMultiplyNumber, pointMinusPoint, pointPlusPoint } from "shared/geometry"
+import { distancePointToPoint, pointMinusPoint, pointMultiplyNumber, pointPlusPoint } from "shared/geometry"
 import { PointLike } from "shared/geometry/Point"
 import { Rectangle } from "shared/geometry/Rectangle"
-import { shape, AttributeType, StrokeEndType } from "shared/workflow"
+import { AttributeType, shape, StrokeEndType } from "shared/workflow"
+import { Operation, ShapeEditor } from "client/shapeeditor/ShapeEditor"
 
 import { Tool } from "../Tool"
+import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
+import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
+import { Shape } from "client/shapes/Shape"
 
 enum Cursor {
     DEFAULT,
@@ -72,10 +74,10 @@ export class PenCreateTool extends Tool {
     }
 
     override activate(editor: ShapeEditor) {
-        console.log("PEN TOOL ACTIVATE")
+        console.log("PEN CREATE TOOL ACTIVATE")
         this.editor = editor // FIXME: why not make this a property of Tool and set in in ShapeEditor before calling activate and unset after calling deactive?
         if (![...Tool.selection.selection].every(shape => shape instanceof PathShape)) {
-            console.log("PEN TOOL CLEAR SELECTION")
+            console.log("PEN CREATE TOOL CLEAR SELECTION")
             Tool.selection.clear()
         }
         // NOTE: 

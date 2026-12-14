@@ -32,14 +32,39 @@
 
 // Testing: I want visual unit tests for this!!!
 
+// cleanup to do before continuing
+// [ ] write domain dictionary
+// [ ] is there a name for the boundary shown by the arrange tool?
+// [ ] make outline and decotations their own classes
+//     (decorations may manage the anchor classes i added)
+
 import { PenCreateTool } from "./PenCreateTool"
 import { DemultiplexerTool } from "../DemultiplexerTool"
+import { Tool } from "../Tool"
+import { PenAnchorTool } from "./PenAnchorTool"
+import { Logger } from "toad.js/util/logger/Logger"
+import { LogLevel } from "toad.js/util/logger/LogLevel"
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor"
 
 export class PenTool extends DemultiplexerTool {
+    readonly createTool = new PenCreateTool()
+    readonly anchorTool = new PenAnchorTool()
+
     constructor() {
         super()
-        this.output = new PenCreateTool()
+        this.output = this.createTool
+    }
+
+    override activate(editor: ShapeEditor): void {
+        if (Tool.selection.empty()) {
+            log.debug("activate: selection is empty -> create")
+            this.output = this.createTool
+        } else {
+            log.debug("activate: selection is NOT empty -> edit anchors")
+            this.output = this.anchorTool
+        }
+        super.activate(editor)
     }
 }
 
-
+const log = Logger.get(PenTool, LogLevel.DEBUG)
