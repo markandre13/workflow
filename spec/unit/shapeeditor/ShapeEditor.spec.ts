@@ -1,8 +1,9 @@
 import { expect } from "chai"
 
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { RectangleShape } from "client/shapes"
-import { ShapeEditor, Layer } from "client/shapeeditor"
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
+import { Layer } from "client/shapeeditor/Layer";
 
 describe("ShapeEditor", function () {
     describe("arrange", function () {

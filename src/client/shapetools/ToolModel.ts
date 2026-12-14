@@ -17,6 +17,6 @@
  */
 
 import { OptionModel } from "toad.js/appkit/OptionModel"
-import { Tool } from "../shapetools"
+import { Tool } from "./Tool";
 
 export class ToolModel extends OptionModel<Tool> {}

@@ -25,7 +25,7 @@ import { Point, PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { AbstractPath } from "client/paths"
 import { Shape } from "shared/workflow_valuetype"
-import { Tool } from "client/shapetools"
+import { Tool } from "client/shapetools/Tool";
 import { ToolModel } from "client/shapetools/ToolModel"
 import { Layer } from "./Layer"
 import { DrawingModel } from "./DrawingModel"
@@ -34,7 +34,7 @@ import { EditorKeyboardEvent } from "./EditorKeyboardEvent"
 import { GroupShape } from "client/shapes/GroupShape"
 import { DrawingEvent } from "./DrawingEvent"
 
-import * as shape from "../shapes"
+import { Shape as ClientShape } from "../shapes/Shape";
 import { ALL } from "toad.js/appkit/Model"
 import { HTMLElementProps } from "toad.jsx/jsx-runtime"
 import { ScrollableVectorGraphics } from "./ScrollableVectorGraphics"
@@ -130,9 +130,9 @@ class CacheEntry {
      */
     svg?: SVGElement
 
-    shape: shape.Shape
+    shape: ClientShape
     parent?: CacheEntry
-    constructor(shape: shape.Shape, parent: CacheEntry | undefined = undefined) {
+    constructor(shape: ClientShape, parent: CacheEntry | undefined = undefined) {
         this.shape = shape
         this.parent = parent
         this.path = undefined

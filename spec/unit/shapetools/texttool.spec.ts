@@ -8,7 +8,7 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { Point } from "shared/geometry/Point"
 import { ShapeEditorScene } from "../ShapeEditorScene"
 import { TextShape } from "client/shapes/TextShape"
-import { Tool } from "client/shapetools"
+import { Tool } from "client/shapetools/Tool";
 
 describe("ShapeEditor", function () {
     describe("TextTool", function () {

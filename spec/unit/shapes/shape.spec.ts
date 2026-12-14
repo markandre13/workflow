@@ -5,7 +5,10 @@ import { Rectangle } from 'shared/geometry/Rectangle'
 import { Matrix } from 'shared/geometry/Matrix'
 import { Path } from 'client/paths'
 import { Shape } from "client/shapes/Shape"
-import { CircleShape, GroupShape, RectangleShape as RectangleShape, TextShape } from "client/shapes"
+import { CircleShape } from "client/shapes/CircleShape";
+import { GroupShape } from "client/shapes/GroupShape";
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { TextShape } from "client/shapes/TextShape";
 import { PathShape as ShapePath } from "client/shapes/PathShape"
 import { AttributeType, StrokeEndType } from "shared/workflow"
 import { parseColor } from "client/utils/color"

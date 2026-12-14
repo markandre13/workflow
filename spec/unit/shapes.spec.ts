@@ -1,11 +1,13 @@
 import { ORB } from "corba.js"
 import { initializeORB } from "client/workflow"
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Shape, RectangleShape, TextShape } from "client/shapes"
+import { Shape } from "client/shapes/Shape";
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { TextShape } from "client/shapes/TextShape";
 import { expect } from "chai"
 
 import {ShapeEditorScene} from "./ShapeEditorScene"
-import { Layer } from "client/shapeeditor"
+import { Layer } from "client/shapeeditor/Layer";
 
 // NOTE: this was originally written to check the get/set of Text's "text" attribute
 // and that it works together with corba.js's serialization/deserialization.

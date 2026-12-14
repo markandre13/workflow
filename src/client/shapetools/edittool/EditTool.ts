@@ -1,4 +1,6 @@
-import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "client/shapeeditor"
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
+import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent";
+import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent";
 import { PathShape } from "client/shapes/PathShape"
 import { Tool } from "../Tool"
 import { BoxTool } from "../BoxTool"

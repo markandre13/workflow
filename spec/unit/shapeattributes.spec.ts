@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest"
 
 import { AttributeType, StrokeEndType } from "shared/workflow"
-import { RectangleShape } from "client/shapes"
+import { RectangleShape } from "client/shapes/RectangleShape";
 import { PathShape } from "client/shapes/PathShape"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
-import { ShapeEditor, Layer } from "client/shapeeditor"
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
+import { Layer } from "client/shapeeditor/Layer";
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Tool } from "client/shapetools"
+import { Tool } from "client/shapetools/Tool";
 import { parseColor } from "client/utils/color"
 
 let nextId = 1000

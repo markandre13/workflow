@@ -1,4 +1,6 @@
-import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "client/shapeeditor"
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
+import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent";
+import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent";
 import { Tool } from "./Tool"
 
 /**

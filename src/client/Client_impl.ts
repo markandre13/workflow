@@ -21,16 +21,21 @@
 import { ORB } from "corba.js"
 import * as inf from "shared/workflow"
 
-import { RectangleShape as RectangleShape, CircleShape as CircleShape } from "./shapes"
+import { RectangleShape } from "./shapes/RectangleShape";
+import { CircleShape } from "./shapes/CircleShape";
 
-import { ArrangeTool, HTMLTextTool, PenTool, ShapeTool, TextTool } from "./shapetools"
+import { ArrangeTool } from "./shapetools/ArrangeTool";
+import { HTMLTextTool } from "./shapetools/HTMLTextTool";
+import { PenTool } from "./shapetools/pentool/PenTool";
+import { ShapeTool } from "./shapetools/ShapeTool";
+import { TextTool } from "./shapetools/TextTool";
 import { ToolModel } from "./shapetools/ToolModel"
 
 import { BoardModel } from "./BoardModel"
 import { BoardListener_impl } from "./BoardListener_impl"
 import { LocalDrawingModel } from "./shapeeditor/LocalDrawingModel"
 
-import { DrawingModel } from "client/shapeeditor"
+import { DrawingModel } from "client/shapeeditor/DrawingModel";
 
 import { homeScreen } from "client/view/pages/homescreen"
 import { ShapeAttributes } from "./app/ShapeAttributes"

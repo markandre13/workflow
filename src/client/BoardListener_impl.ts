@@ -18,7 +18,7 @@
 
 import { ORB } from "corba.js"
 import { Matrix } from "shared/geometry/Matrix"
-import { Shape } from "./shapes"
+import { Shape } from "./shapes/Shape";
 import { BoardModel } from "./BoardModel"
 import { Operation } from "./shapeeditor/ShapeEditor"
 import { BoardListener_skel } from "shared/workflow_skel"

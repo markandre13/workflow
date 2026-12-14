@@ -16,11 +16,18 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ArrangeTool, BoxTool, EditTool, PenTool, TextTool, Tool } from "client/shapetools"
+import { ArrangeTool } from "client/shapetools/ArrangeTool";
+import { BoxTool } from "client/shapetools/BoxTool";
+import { EditTool } from "client/shapetools/edittool/EditTool";
+import { PenTool } from "client/shapetools/pentool/PenTool";
+import { TextTool } from "client/shapetools/TextTool";
+import { Tool } from "client/shapetools/Tool";
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Shape } from "client/shapes"
-import * as shape from "client/shapes"
-import { ShapeEditor, KeyCode, Layer } from "client/shapeeditor"
+import { Shape } from "client/shapes/Shape";
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
+import { KeyCode } from "client/shapeeditor/EditorKeyboardEvent";
+import { Layer } from "client/shapeeditor/Layer";
 import { Path } from "client/paths"
 
 import {
@@ -136,7 +143,7 @@ export class ShapeEditorScene {
             console.log("### ADD RECTANGLE")
         if (rectangle === undefined)
             rectangle = new Rectangle()
-        let fig = new shape.RectangleShape(rectangle)
+        let fig = new RectangleShape(rectangle)
         fig.id = ++this.id
         fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
         fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
@@ -414,7 +421,7 @@ export class ShapeEditorScene {
     }
 
     centerOfNWScaleHandle(index = 0): PointLike {
-        // let range = shape.Shape.HANDLE_RANGE/2
+        // let range = Shape.HANDLE_RANGE/2
         // return this.shapes[index].origin // pointMinusPoint(this.shape.bounds().origin, new Point({x: range, y: range}))
         // return this.shapes[index].getHandlePosition(0)
         return this.shapes[index].bounds().origin
@@ -422,7 +429,7 @@ export class ShapeEditorScene {
 
     centerOfNWRotateHandle(index = 0): Point {
         // return this.shapes[index].getHandlePosition(0)
-        let handleRange = shape.Shape.HANDLE_RANGE
+        let handleRange = Shape.HANDLE_RANGE
         return pointMinusPoint(this.shapes[index].bounds().origin, { x: handleRange, y: handleRange })
     }
 

@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest"
 import { ShapeEditorScene } from "../ShapeEditorScene"
 import { HTMLTextTool } from "client/shapetools/HTMLTextTool"
 import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
-import { HTMLShape } from "client/shapes"
+import { HTMLShape } from "client/shapes/HTMLShape";
 
 function keydown(scene: ShapeEditorScene, key: string, options: KeyboardEventInit = {}) {
     const event = new EditorKeyboardEvent(scene.shapeeditor, new KeyboardEvent("keydown", { key, ...options }))

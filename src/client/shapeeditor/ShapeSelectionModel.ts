@@ -17,7 +17,7 @@
  */
 
 import { Signal } from "toad.js/reactive/Signal"
-import { Shape } from "../shapes"
+import { Shape } from "../shapes/Shape";
 
 export class ShapeSelectionModel {
     readonly signal = new Signal()

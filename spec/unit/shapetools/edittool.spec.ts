@@ -10,7 +10,7 @@ import { pointMinusPoint, pointPlusPoint, pointMultiplyNumber, mirrorPoint } fro
 import { PointLike } from 'shared/geometry/Point'
 import { Logger } from "toad.js/util/logger/Logger"
 import { LogLevel } from "toad.js/util/logger/LogLevel"
-import { EditTool } from "client/shapetools"
+import { EditTool } from "client/shapetools/edittool/EditTool";
 
 describe("EditTool", function () {
     beforeAll(async function () {

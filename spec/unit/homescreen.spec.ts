@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest"
 
 import { AttributeType } from "shared/workflow"
-import { RectangleShape } from "client/shapes"
-import { Layer } from "client/shapeeditor"
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { Layer } from "client/shapeeditor/Layer";
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Tool } from "client/shapetools"
-import { ArrangeTool } from "client/shapetools"
+import { Tool } from "client/shapetools/Tool";
+import { ArrangeTool } from "client/shapetools/ArrangeTool";
 import { ToolModel } from "client/shapetools/ToolModel"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
 import { ColorSwatchModel } from "client/view/widgets/colorswatch"

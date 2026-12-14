@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest"
 import { ShapeEditorScene } from "../ShapeEditorScene"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
 import { ShapeTool } from "client/shapetools/ShapeTool"
-import { RectangleShape } from "client/shapes"
+import { RectangleShape } from "client/shapes/RectangleShape";
 import { AttributeType } from "shared/workflow"
 
 describe("ShapeTool new shapes", () => {

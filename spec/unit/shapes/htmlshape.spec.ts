@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 
-import { HTMLShape } from "client/shapes"
+import { HTMLShape } from "client/shapes/HTMLShape";
 
 describe("HTMLShape", () => {
     it("the size of the shape is the size of the text", () => {

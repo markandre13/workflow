@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest"
 
 import { Ruler, Orientation } from "client/shapeeditor/Ruler"
-import { Layer, ShapeEditor } from "client/shapeeditor"
+import { Layer } from "client/shapeeditor/Layer";
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 import { DocumentSettings } from "client/app/DocumentSettings"
 import { Unit } from "client/app/unit/Unit"
 import { unitDefinitions } from "client/app/unit/unitDefinitions"
-import { RectangleShape } from "client/shapes"
+import { RectangleShape } from "client/shapes/RectangleShape";
 import { screenSync } from "./screenSync"
 
 let nextId = 1

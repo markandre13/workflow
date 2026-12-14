@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from "vitest"
 
-import { RectangleShape } from "client/shapes"
+import { RectangleShape } from "client/shapes/RectangleShape";
 import { screenSync } from "./screenSync"
-import { Layer, ShapeEditor } from "client/shapeeditor"
+import { Layer } from "client/shapeeditor/Layer";
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
 
 let nextId = 1

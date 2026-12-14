@@ -3,8 +3,8 @@ import chaiEachEqualsSubset from "./chai-eachequalssubset"
 use(chaiEachEqualsSubset)
 
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { RectangleShape } from "client/shapes"
-import { Layer } from "client/shapeeditor"
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { Layer } from "client/shapeeditor/Layer";
 
 describe("LocalDrawingModel", function () {
     describe("arrange", function () {

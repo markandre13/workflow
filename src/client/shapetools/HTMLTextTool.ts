@@ -18,10 +18,12 @@
 
 import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
-import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent, Operation } from "../shapeeditor"
+import { ShapeEditor, Operation } from "../shapeeditor/ShapeEditor";
+import { EditorPointerEvent } from "../shapeeditor/EditorPointerEvent";
+import { EditorKeyboardEvent } from "../shapeeditor/EditorKeyboardEvent";
 import { Tool } from "./Tool"
 import { BoxTool } from "./BoxTool"
-import * as shapes from "../shapes"
+import { HTMLShape } from "../shapes/HTMLShape";
 
 // the browser copies after the key event, see copyNatively
 const COPY_DELAY = 1000
@@ -33,7 +35,7 @@ enum State {
 }
 
 /**
- * types HTML text (see shapes.HTMLShape) into a text area
+ * types HTML text (see HTMLShape) into a text area
  */
 export class HTMLTextTool extends BoxTool {
     state = State.NONE
@@ -42,7 +44,7 @@ export class HTMLTextTool extends BoxTool {
     defs!: SVGDefsElement
     svgRect!: SVGRectElement
 
-    shape?: shapes.HTMLShape
+    shape?: HTMLShape
 
     /** true while the browser copies the hidden selection, see copyNatively */
     protected copying = false
@@ -71,7 +73,7 @@ export class HTMLTextTool extends BoxTool {
             this.state = State.AREA
             this.startDrawTextArea(event)
         } else
-        if (shape instanceof shapes.HTMLShape) {
+        if (shape instanceof HTMLShape) {
             this.shape = shape
             this.state = State.EDIT
             Tool.selection.set(shape)
@@ -222,7 +224,7 @@ export class HTMLTextTool extends BoxTool {
         })
     }
 
-    protected localPosition(shape: shapes.HTMLShape, event: EditorPointerEvent): PointLike {
+    protected localPosition(shape: HTMLShape, event: EditorPointerEvent): PointLike {
         return { x: event.x - shape.origin.x, y: event.y - shape.origin.y }
     }
 
@@ -272,7 +274,7 @@ export class HTMLTextTool extends BoxTool {
         if (x1 < x0) [x0, x1] = [x1, x0]
         if (y1 < y0) [y0, y1] = [y1, y0]
 
-        this.shape = new shapes.HTMLShape(new Rectangle(x0, y0, x1 - x0, y1 - y0))
+        this.shape = new HTMLShape(new Rectangle(x0, y0, x1 - x0, y1 - y0))
         event.editor.addShape(this.shape)
 
         Tool.selection.set(this.shape)

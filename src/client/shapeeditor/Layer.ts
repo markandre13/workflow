@@ -20,7 +20,7 @@ import * as value from "shared/workflow_value"
 import * as valuetype from "shared/workflow_valuetype"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
-import { Shape } from "../shapes"
+import { Shape } from "../shapes/Shape";
 import { GIOPDecoder } from "corba.js"
 
 export class ShapeModel implements valuetype.ShapeModel {

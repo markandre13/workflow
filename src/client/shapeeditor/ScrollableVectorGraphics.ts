@@ -1,4 +1,4 @@
-import { DrawingModel } from "client/shapeeditor"
+import { DrawingModel } from "client/shapeeditor/DrawingModel";
 import { Point } from "shared/geometry"
 import { Rectangle } from "shared/geometry/Rectangle"
 import { Shape } from "shared/workflow_valuetype"

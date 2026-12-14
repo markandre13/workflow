@@ -33,7 +33,9 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { Point, PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { Shape } from "../shapes/Shape"
-import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "../shapeeditor"
+import { ShapeEditor } from "../shapeeditor/ShapeEditor";
+import { EditorPointerEvent } from "../shapeeditor/EditorPointerEvent";
+import { EditorKeyboardEvent } from "../shapeeditor/EditorKeyboardEvent";
 import { MarqueeItem } from "../shapeeditor/Decoration"
 import { Tool } from "./Tool"
 import { BoxTool } from "./BoxTool"

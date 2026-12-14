@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from "vitest"
 
-import { RectangleShape } from "client/shapes"
-import { Layer, ShapeEditor } from "client/shapeeditor"
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { Layer } from "client/shapeeditor/Layer";
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
 import { LocalDrawingModel } from "client/shapeeditor/LocalDrawingModel"
-import { Tool } from "client/shapetools"
+import { Tool } from "client/shapetools/Tool";
 import { ShapeSelectionModel } from "client/shapeeditor/ShapeSelectionModel"
 import { ShapeAttributes } from "client/app/ShapeAttributes"
 import { AttributeType } from "shared/workflow"

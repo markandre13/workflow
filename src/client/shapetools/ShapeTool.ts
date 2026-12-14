@@ -18,7 +18,8 @@
 
 import { Tool } from "./Tool"
 import { BoxShape } from "../shapes/BoxShape"
-import { EditorPointerEvent, ShapeEditor } from "../shapeeditor"
+import { EditorPointerEvent } from "../shapeeditor/EditorPointerEvent";
+import { ShapeEditor } from "../shapeeditor/ShapeEditor";
 import { AttributeType } from "shared/workflow"
 import { applyColorAttribute, modelColor } from "client/utils/color"
 

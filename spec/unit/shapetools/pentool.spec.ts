@@ -7,7 +7,7 @@ import { initializeCORBAValueTypes } from "client/workflow"
 import { Point, mirrorPoint } from 'shared/geometry'
 import { PointLike } from 'shared/geometry/Point'
 import { PathShape } from "client/shapes/PathShape"
-import { Tool } from "client/shapetools"
+import { Tool } from "client/shapetools/Tool";
 import { State } from "client/shapetools/pentool/PenCreateTool"
 
 describe("PenTool", () => {

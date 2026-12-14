@@ -1,4 +1,4 @@
-import { DrawingModel } from "client/shapeeditor"
+import { DrawingModel } from "client/shapeeditor/DrawingModel";
 import { ORB } from "corba.js"
 
 export class ImportDrawingDialog {

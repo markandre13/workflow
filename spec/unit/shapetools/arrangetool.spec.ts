@@ -24,8 +24,10 @@ import { Rectangle } from "shared/geometry/Rectangle"
 import { Point } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 
-import * as shape from "client/shapes"
-import { Tool, ArrangeToolState } from "client/shapetools"
+import { RectangleShape } from "client/shapes/RectangleShape";
+import { Shape } from "client/shapes/Shape";
+import { Tool } from "client/shapetools/Tool";
+import { ArrangeToolState } from "client/shapetools/ArrangeTool";
 import { ShapeEditorScene } from "../ShapeEditorScene"
 import { AttributeType } from "shared/workflow"
 import { parseColor } from "client/utils/color"
@@ -549,7 +551,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.RectangleShape(rectangle)
+                    let fig = new RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -573,7 +575,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.RectangleShape(rectangle)
+                    let fig = new RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -599,7 +601,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50, y: 50 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.RectangleShape(rectangle)
+                    let fig = new RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -620,7 +622,7 @@ describe("ShapeEditor", function() {
                     scene.pointerUp()
 
                     // 2nd rotation
-                    let p1 = { x: 48.5 + shape.Shape.HANDLE_RANGE / 2.0, y: 38.5 + shape.Shape.HANDLE_RANGE / 2.0 }
+                    let p1 = { x: 48.5 + Shape.HANDLE_RANGE / 2.0, y: 38.5 + Shape.HANDLE_RANGE / 2.0 }
                     position2 = rotatePointAroundPointBy(p1, center, Math.PI / 8)
 
                     scene.pointerDownAt(p1)
@@ -637,7 +639,7 @@ describe("ShapeEditor", function() {
                     // GIVEN
                     let scene = new ShapeEditorScene()
                     let rectangle = new Rectangle({ origin: { x: 50.5, y: 50.5 }, size: { width: 20, height: 30 } })
-                    let fig = new shape.RectangleShape(rectangle)
+                    let fig = new RectangleShape(rectangle)
                     fig.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
                     fig.setAttributeValue(AttributeType.FILL_RGBA, parseColor("rgba(255,0,0,0.2)")!)
 
@@ -660,7 +662,7 @@ describe("ShapeEditor", function() {
                     scene.renderHasRectangle(rectangle, center, Math.PI / 8)
 
                     // 2nd rotation
-                    let p1 = { x: 48.5 + shape.Shape.HANDLE_RANGE / 2.0, y: 38.5 + shape.Shape.HANDLE_RANGE / 2.0 }
+                    let p1 = { x: 48.5 + Shape.HANDLE_RANGE / 2.0, y: 38.5 + Shape.HANDLE_RANGE / 2.0 }
                     position2 = rotatePointAroundPointBy(p1, center, Math.PI / 8)
 
                     scene.pointerDownAt(p1)
@@ -683,7 +685,7 @@ describe("ShapeEditor", function() {
                     scene.selectShape()
 
                     // WHEN
-                    let handleRange = shape.Shape.HANDLE_RANGE
+                    let handleRange = Shape.HANDLE_RANGE
                     let center = pointPlusPoint(rectangle0.center(), translate)
                     let down = pointMinusPoint(
                         pointPlusPoint(rectangle0.origin, translate), { x: handleRange, y: handleRange })
@@ -860,7 +862,7 @@ describe("ShapeEditor", function() {
     describe("shapeeditor's path and svg cache", () => {
         it("adding one shape creates one path and one svg", () => {
             let test = new ShapeEditorScene()
-            let fig1 = new shape.RectangleShape({ origin: { x: 50, y: 50 }, size: { width: 20, height: 30 } })
+            let fig1 = new RectangleShape({ origin: { x: 50, y: 50 }, size: { width: 20, height: 30 } })
             test.addShape(fig1)
 
             // cache should contain shape, path & svg
@@ -877,10 +879,10 @@ describe("ShapeEditor", function() {
 
         it("adding two shapes creates two paths and two svgs", () => {
             let scene = new ShapeEditorScene()
-            let fig1 = new shape.RectangleShape({ origin: { x: 50, y: 10 }, size: { width: 20, height: 30 } })
+            let fig1 = new RectangleShape({ origin: { x: 50, y: 10 }, size: { width: 20, height: 30 } })
             scene.addShape(fig1)
 
-            let fig2 = new shape.RectangleShape({ origin: { x: 50, y: 50 }, size: { width: 10, height: 40 } })
+            let fig2 = new RectangleShape({ origin: { x: 50, y: 50 }, size: { width: 10, height: 40 } })
             scene.addShape(fig2)
 
             // cache should contain shape, path & svg

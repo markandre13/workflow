@@ -1,4 +1,6 @@
-import { ShapeEditor, EditorPointerEvent, Operation, EditorKeyboardEvent } from "client/shapeeditor"
+import { ShapeEditor, Operation } from "client/shapeeditor/ShapeEditor";
+import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent";
+import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent";
 import { PathShape } from "client/shapes/PathShape"
 import { Matrix, mirrorPoint } from "shared/geometry"
 import { Tool } from "../Tool"

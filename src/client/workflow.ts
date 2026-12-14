@@ -24,7 +24,14 @@ import { Size } from "shared/geometry/Size"
 import { Point } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 
-import * as shape from "./shapes"
+import { Shape } from "./shapes/Shape";
+import { BoxShape } from "./shapes/BoxShape";
+import { RectangleShape } from "./shapes/RectangleShape";
+import { CircleShape } from "./shapes/CircleShape";
+import { TextShape } from "./shapes/TextShape";
+import { HTMLShape } from "./shapes/HTMLShape";
+import { GroupShape } from "./shapes/GroupShape";
+import { TransformShape } from "./shapes/TransformShape";
 import { PathShape } from "./shapes/PathShape.js"
 
 import { Layer } from "./shapeeditor/Layer.js"
@@ -36,8 +43,7 @@ import { Client_impl } from "./Client_impl"
 import { loadFont } from "toad.js/util/loadFont"
 import { loadStyle } from "toad.js/util/loadStyle"
 
-import { RectangleShape as RectangleShape } from "./shapes"
-import { ShapeEditor } from "client/shapeeditor"
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
 import { Board_stub, Project_stub, Server_stub, WorkflowServer_stub } from "shared/workflow_stub"
 
 
@@ -132,15 +138,15 @@ export function initializeCORBAValueTypes() {
     ORB.registerValueType("Rectangle", Rectangle)
     ORB.registerValueType("Matrix", Matrix)
 
-    ORB.registerValueType("Shape", shape.Shape)
-    ORB.registerValueType("shape.BoxShape", shape.BoxShape)
-    ORB.registerValueType("shape.Rectangle", shape.RectangleShape)
-    ORB.registerValueType("shape.Circle", shape.CircleShape)
-    ORB.registerValueType("shape.Text", shape.TextShape)
-    ORB.registerValueType("shape.HTMLShape", shape.HTMLShape)
+    ORB.registerValueType("Shape", Shape)
+    ORB.registerValueType("shape.BoxShape", BoxShape)
+    ORB.registerValueType("shape.Rectangle", RectangleShape)
+    ORB.registerValueType("shape.Circle", CircleShape)
+    ORB.registerValueType("shape.Text", TextShape)
+    ORB.registerValueType("shape.HTMLShape", HTMLShape)
     ORB.registerValueType("shape.Path", PathShape)
-    ORB.registerValueType("shape.Group", shape.GroupShape)
-    ORB.registerValueType("shape.Transform", shape.TransformShape)
+    ORB.registerValueType("shape.Group", GroupShape)
+    ORB.registerValueType("shape.Transform", TransformShape)
 
     // ORB.registerValueType("ShapeModel", ShapeModel)
     ORB.registerValueType("Layer", Layer)

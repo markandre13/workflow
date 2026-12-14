@@ -21,10 +21,10 @@ import { ShapeAttributes } from "client/app/ShapeAttributes"
 import { parseColor } from "client/utils/color"
 import { ColorSwatchModel } from "client/view/widgets/colorswatch"
 import { ColorSwatch } from "client/view/widgets/colorswatch"
-import { ShapeEditor } from "client/shapeeditor"
+import { ShapeEditor } from "client/shapeeditor/ShapeEditor";
 
 import { ToolModel } from "client/shapetools/ToolModel"
-import { DrawingModel } from "client/shapeeditor"
+import { DrawingModel } from "client/shapeeditor/DrawingModel";
 import { HtmlModel } from "toad.js/appkit/HtmlModel"
 import { makeRef } from "toad.jsx"
 import { SpringLayout } from "toad.js/viewkit/SpringLayout"

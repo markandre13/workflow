@@ -22,7 +22,9 @@ import { WordBox } from "./WordBox"
 import { Point, PointLike } from "shared/geometry/Point"
 import { WordWrap } from "./wordwrap"
 import { TextSource } from "./TextSource"
-import { ShapeEditor, EditorPointerEvent, EditorKeyboardEvent } from "../shapeeditor"
+import { ShapeEditor } from "../shapeeditor/ShapeEditor";
+import { EditorPointerEvent } from "../shapeeditor/EditorPointerEvent";
+import { EditorKeyboardEvent } from "../shapeeditor/EditorKeyboardEvent";
 
 // FIXME: this class quickly turned into an TextEditor, merge it into TextTool
 export class TextEditor {
