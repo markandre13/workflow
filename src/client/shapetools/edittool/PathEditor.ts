@@ -1,6 +1,6 @@
-import { ShapeEditor, Operation } from "client/shapeeditor/ShapeEditor";
-import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent";
-import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent";
+import { ShapeEditor, Operation } from "client/shapeeditor/ShapeEditor"
+import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
+import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 import { PathShape } from "client/shapes/PathShape"
 import { Matrix, mirrorPoint } from "shared/geometry"
 import { Tool } from "../Tool"
@@ -307,12 +307,13 @@ export class PathEditor extends EditToolEditor {
         let idxAnchor = 0, idxValue = 0
         for (let idxType = 0; idxType < this.outline.types.length; ++idxType) {
             const type = this.outline.types[idxType]
-            if (type !== AnchorType.CLOSE) {
-                const anchor = this.anchors[idxAnchor++]
-                const length = anchor.lengthOfType(type)
-                anchor.idxValue = idxValue
-                idxValue += length
+            if (type === AnchorType.CLOSE) {
+                break
             }
+            const anchor = this.anchors[idxAnchor++]
+            const length = this.outline.lengthOfType(type)
+            anchor.idxValue = idxValue
+            idxValue += length
         }
     }
 }

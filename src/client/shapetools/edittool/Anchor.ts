@@ -13,22 +13,18 @@ import { PathEditor } from "./PathEditor"
 export const AnchorType = shape.AnchorType
 
 /** 
- * Anchor wraps the somewhat tedious data structure of Path's anchors
+ * Anchor wraps the somewhat tedious data structure of Path's anchors.
+ * 
+ * it handles an anchor's rectangle and direction handles
+ * 
  * modifications will happen on 'outline' and are then copied to 'shape' by
  * calling apply()
  */
 export class Anchor {
-    tool: EditTool
-    editor: PathEditor
-    shape: PathShape
-    outline: PathShape
-
-    _selected: boolean
+    _selected: boolean = false
     anchorElement!: AnchorElement
 
     // pointers into shape/outlines types and values array
-    idxType: number
-    idxValue: number
 
     // decoration managed by this class
     private anchorItem: AnchorItem
@@ -37,15 +33,15 @@ export class Anchor {
     private forwardLine?: LineItem
     private forwardHandleItem?: HandleItem
 
-    constructor(tool: EditTool, editor: PathEditor, shape: PathShape, outline: PathShape, idxType: number, idxValue: number) {
-        this.tool = tool
-        this.editor = editor
-        this.shape = shape
-        this.outline = outline
-        this._selected = false
-        this.idxType = idxType
-        this.idxValue = idxValue
-
+    constructor(
+        public tool: EditTool, 
+        public editor: PathEditor, 
+        public shape: PathShape, 
+        public outline: PathShape, 
+        // pointers into shape/outlines types and values array
+        public idxType: number, 
+        public idxValue: number
+    ) {
         // HOW TO DO THIS:
         // o each EditToolEditor (PathEditor) manages one shape hence
         // o each EditToolEditor is going to maintain two matrices, one
@@ -190,38 +186,11 @@ export class Anchor {
     }
 
     get length(): number {
-        return this.lengthOfType(this.shape.types[this.idxType])
-    }
-
-    public lengthOfType(type: shape.AnchorType) {
-        switch (type) {
-            case AnchorType.ANCHOR_EDGE:
-                return 2
-            case AnchorType.ANCHOR_EDGE_ANGLE:
-            case AnchorType.ANCHOR_ANGLE_EDGE:
-            case AnchorType.ANCHOR_SYMMETRIC:
-                return 4
-            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
-            case AnchorType.ANCHOR_ANGLE_ANGLE:
-                return 6
-            case AnchorType.CLOSE:
-                return 0
-        }
+        return this.shape.length(this.idxType)
     }
 
     get pos(): PointLike {
-        switch (this.outline.types[this.idxType]) {
-            case AnchorType.ANCHOR_EDGE:
-            case AnchorType.ANCHOR_EDGE_ANGLE:
-                return { x: this.outline.values[this.idxValue], y: this.outline.values[this.idxValue + 1] }
-            case AnchorType.ANCHOR_ANGLE_EDGE:
-            case AnchorType.ANCHOR_SYMMETRIC:
-            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
-            case AnchorType.ANCHOR_ANGLE_ANGLE:
-                return { x: this.outline.values[this.idxValue + 2], y: this.outline.values[this.idxValue + 3] }
-            case AnchorType.CLOSE:
-                throw Error(`anchor type CLOSE has no position to get`)
-        }
+        return this.outline.pos(this.idxType, this.idxValue)
     }
 
     moveTo(point: PointLike) {
@@ -381,8 +350,8 @@ export class Anchor {
     }
 
     protected copyAnchorFromTo(source: PathShape, destination: PathShape) {
-        const oldLength = this.lengthOfType(destination.types[this.idxType])
-        const newLength = this.lengthOfType(source.types[this.idxType])
+        const oldLength = destination.length(this.idxType)
+        const newLength = source.length(this.idxType)
         if (oldLength !== newLength) {
             if (oldLength < newLength) {
                 destination.values.splice(this.idxValue, 0, ...new Array(newLength - oldLength).fill(0))

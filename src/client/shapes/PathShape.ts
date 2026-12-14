@@ -53,7 +53,53 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         return path
     }
 
+    /**
+     * number of numbers needed to encode segment number idxType
+     */
+    length(idxType: number): number {
+        return this.lengthOfType(this.types[idxType])
+    }
+
+    /**
+     * number of numbers needed to encode segment of type type
+     */
+    public lengthOfType(type: shape.AnchorType) {
+        switch (type) {
+            case AnchorType.ANCHOR_EDGE:
+                return 2
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+            case AnchorType.ANCHOR_ANGLE_EDGE:
+            case AnchorType.ANCHOR_SYMMETRIC:
+                return 4
+            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case AnchorType.ANCHOR_ANGLE_ANGLE:
+                return 6
+            case AnchorType.CLOSE:
+                return 0
+        }
+    }
+
+    /**
+     * screen position of anchor with type at idxType and values at idxValue
+     */
+    pos(idxType: number, idxValue: number): PointLike {
+        switch (this.types[idxType]) {
+            case AnchorType.ANCHOR_EDGE:
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+                return { x: this.values[idxValue], y: this.values[idxValue + 1] }
+            case AnchorType.ANCHOR_ANGLE_EDGE:
+            case AnchorType.ANCHOR_SYMMETRIC:
+            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case AnchorType.ANCHOR_ANGLE_ANGLE:
+                return { x: this.values[idxValue + 2], y: this.values[idxValue + 3] }
+            case AnchorType.CLOSE:
+                throw Error(`anchor type CLOSE has no position to get`)
+        }
+    }
+
+    //
     // Add Anchors
+    //
     addEdge(p0: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_EDGE)
         this.values.push(p0.x)
@@ -471,7 +517,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
 
         const rawPath = (path as Path)
         const data = rawPath.data
-        const isClosed = data.length > 0 && data[data.length-1].type === "Z"
+        const isClosed = data.length > 0 && data[data.length - 1].type === "Z"
         if (isClosed) {
             start = end = undefined
         }
@@ -530,7 +576,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             } else {
                 d = arrow2path(end,
                     { x: data[i].values![0], y: data[i].values![1] },
-                    { x: data[i-1].values![0], y: data[i-1].values![1] },
+                    { x: data[i - 1].values![0], y: data[i - 1].values![1] },
                     10, 10
                 )
             }
