@@ -182,7 +182,7 @@ export class Decoration {
     line(p0: PointLike, p1: PointLike): LineItem {
         const svg = document.createElementNS(ns, "line") as SVGLineElement
         svg.setAttributeNS("", "stroke", COLOR)
-        return this.add(this.editor.outline, new LineItem(this, svg, p0, p1))
+        return this.add(this.editor.outline.outlines, new LineItem(this, svg, p0, p1))
     }
 
     scaleHandle(center: PointLike): ScaleItem {
@@ -196,7 +196,7 @@ export class Decoration {
     }
 
     frame(path: Path): FrameItem {
-        return this.add(this.editor.outline, new FrameItem(this, path.createSVG(COLOR)))
+        return this.add(this.editor.outline.outlines, new FrameItem(this, path.createSVG(COLOR)))
     }
 
     marquee(rectangle: Rectangle): MarqueeItem {

@@ -248,11 +248,11 @@ export class ShapeEditorScene {
     }
 
     outlineHasPoint(point: PointLike): void {
-        let outline = this.shapeeditor.outline
+        let outlines = this.shapeeditor.outline.outlines
         let msg = ""
         let min = Number.MAX_VALUE
-        for (let i = 0; i < outline.childNodes.length; ++i) {
-            let path = outline.childNodes[i] as SVGPathElement
+        for (let i = 0; i < outlines.childNodes.length; ++i) {
+            let path = outlines.childNodes[i] as SVGPathElement
             let data = path.getPathData()
             for (let segment of data) {
                 switch (segment.type) {
@@ -654,7 +654,7 @@ export class ShapeEditorScene {
     hasHandleAt(anchor: PointLike, handle: PointLike) {
         // const decorations = this.shapeeditor.shadowRoot?.getElementById("pen-tool-decoration")!
         let foundAnchor = false, foundHandle = false, foundLine = false
-        const outlines = this.shapeeditor.outline
+        const outlines = this.shapeeditor.outline.outlines
         const decorations = this.shapeeditor.decoration
         for (let i = 0; i < decorations.children.length; ++i) {
             const child = decorations.children[i]

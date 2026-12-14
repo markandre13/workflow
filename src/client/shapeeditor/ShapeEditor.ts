@@ -43,6 +43,7 @@ import { unitDefinitions } from "client/app/unit/unitDefinitions"
 import { action } from "toad.js/appkit/Action"
 import type { ShapeAttributes } from "client/app/ShapeAttributes"
 import { ShapeSelectionModel } from "./ShapeSelectionModel"
+import { Outline } from "./Outline"
 
 interface InputEventInit extends UIEventInit {
     inputType: string
@@ -188,11 +189,8 @@ export class ShapeEditor extends ScrollableVectorGraphics {
      *       the decorationOverlay and use this.outline and this.decoration directly
      */
     private overlay: SVGGElement
-    /**
-     * the <g/> to show outlines
-     * always the second to last element in svgView
-     */
-    outline: SVGGElement
+
+    readonly outline: Outline
     /**
      * the <g/> to show anchors, handles, ...
      * always the last element in svgView
@@ -262,9 +260,10 @@ export class ShapeEditor extends ScrollableVectorGraphics {
         this.documentOutline.id = "overlay-document"
         this.overlay.appendChild(this.documentOutline)
 
-        this.outline = document.createElementNS("http://www.w3.org/2000/svg", "g")
-        this.outline.id = "overlay-outline"
-        this.overlay.appendChild(this.outline)
+        const outline = document.createElementNS("http://www.w3.org/2000/svg", "g")
+        outline.id = "overlay-outline"
+        this.overlay.appendChild(outline)
+        this.outline = new Outline(outline)
 
         this.decoration = document.createElementNS("http://www.w3.org/2000/svg", "g")
         this.decoration.id = "overlay-decoration"
@@ -374,7 +373,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
     }
 
     removeOutlines(): void {
-        this.outline.replaceChildren()
+        this.outline.removeOutlines()
     }
 
     removeDecoration() {
