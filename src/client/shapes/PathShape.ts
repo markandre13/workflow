@@ -622,7 +622,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     override distance(pt: PointLike): number {
         const path = this.getPath() // FIXME: slow
         // TODO: consider range/scale, or is pt already in shape coordinates?
-        if (this.getAttributeValue(AttributeType.FILL_RGBA) && path.contains(pt)) {
+        if (this.isClosed() && this.getAttributeValue(AttributeType.FILL_RGBA) && path.contains(pt)) {
             return Shape.SHAPE_RANGE / 4 * 3 // TODO: path.distance() is in shape coordinates, this one should be in screen coordinates
         }
         return path.distance(pt)

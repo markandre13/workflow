@@ -4,13 +4,57 @@ import { LogLevel } from "toad.js/util/logger/LogLevel"
 import { ShapeEditor } from "client/shapeeditor/ShapeEditor"
 import { PathShape } from "client/shapes/PathShape"
 import { AnchorType } from "../edittool/Anchor"
+import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
+import { Shape } from "client/shapes/Shape"
+import { PointLike } from "shared/geometry/Point"
+import { Matrix } from "shared/geometry"
+
+enum Cursor {
+    DEFAULT,
+    READY,
+    ACTIVE,
+    DIRECT,
+    // CORNER, // this is a handle cursor
+    ADD_ANCHOR, // position dependent
+    DEL_ANCHOR, // this is a handle cursor
+    CONTINUE, // this is a handle cursor
+    CLOSE // this is a handle cursor
+}
+
+function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
+    switch (cursor) {
+        case Cursor.DEFAULT:
+            element.style.cursor = ""
+            break
+        case Cursor.READY:
+            element.style.cursor = `url(${Tool.cursorPath}pen-ready.svg) 5 1, crosshair`
+            break
+        case Cursor.ACTIVE:
+            element.style.cursor = `url(${Tool.cursorPath}pen-active.svg) 5 1, crosshair`
+            break
+        case Cursor.DIRECT:
+            element.style.cursor = `url(${Tool.cursorPath}edit-cursor.svg) 1 1, crosshair`
+            break
+        case Cursor.ADD_ANCHOR:
+            element.style.cursor = `url(${Tool.cursorPath}pen-add.svg) 5 1, crosshair`
+            break
+        case Cursor.DEL_ANCHOR:
+            element.style.cursor = `url(${Tool.cursorPath}pen-del.svg) 5 1, crosshair`
+            break
+        case Cursor.CONTINUE:
+            element.style.cursor = `url(${Tool.cursorPath}pen-cont.svg) 5 1, crosshair`
+            break
+        case Cursor.CLOSE:
+            element.style.cursor = `url(${Tool.cursorPath}pen-close.svg) 5 1, crosshair`
+            break
+    }
+}
 
 /**
  * sub tool for pen tool
  *
  * add/delete anchors, cut path into two
  */
-
 export class PenAnchorTool extends Tool {
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
@@ -19,11 +63,18 @@ export class PenAnchorTool extends Tool {
 
         // create anchors
         // TODO: set cursors and attach additional information to anchors, etc.
+        // [ ] x  ready as default
+        // [ ] +  add   when over line
+        // [ ] |  cont  when over end anchor
+        // [ ] -  del   CTRL when over anchor and a line indicating where it would be placed
+        // [ ] -- cut   CTRL when over line and a line indicating where it would be cut
+        // (not quite sure, the cont and del is an unexpected conflict... i hadn't considered cont yet)
         for (const shape of Tool.selection.selection) {
             if (!(shape instanceof PathShape)) {
                 // TODO: should work for all shapes
                 continue
             }
+
             for (let idxType = 0, idxValue = 0; idxType < shape.types.length; ++idxType) {
                 if (shape.types[idxType] === AnchorType.CLOSE) {
                     break
@@ -32,10 +83,43 @@ export class PenAnchorTool extends Tool {
                 if (shape.matrix !== undefined) {
                     pos = shape.matrix.transformPoint(pos)
                 }
-                editor.decorations.anchor(pos)
+                const anchor = editor.decorations.anchor(pos)
+                if (idxType === 0 || idxType === shape.types.length - 1) {
+                    setCursor(anchor.element, Cursor.CONTINUE)
+                } else {
+                    setCursor(anchor.element, Cursor.DEL_ANCHOR)
+                }
+
                 idxValue += shape.length(idxType)
             }
         }
+
+        setCursor(editor.svg, Cursor.READY)
+        // Tool.setHint(`technical pen: <pointer>down</pointer>: add anchor, <pointer>drag</pointer>: smooth anchor, <alt/>+<pointer>drag</pointer>: sharp anchor`)
+        Tool.setHint(<>
+            continue path, add/remove anchor, cut path
+        </>)
+    }
+
+    override pointermove(event: EditorPointerEvent): void {
+        let cursor = Cursor.READY
+        for (const shape of Tool.selection.selection) {
+            if (!(shape instanceof PathShape)) {
+                // TODO: should work for all shapes
+                continue
+            }
+            let pt: PointLike = event
+            if (shape.matrix !== undefined) {
+                const m = new Matrix(shape.matrix)
+                m.invert()
+                pt = m.transformPoint(event)
+            }
+            if (shape.distance(pt) < event.editor.decorations.handleSize) {
+                cursor = Cursor.ADD_ANCHOR
+                break
+            }
+        }
+        setCursor(event.editor.svg, cursor)
     }
 }
 
