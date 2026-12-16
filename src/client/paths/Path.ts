@@ -132,20 +132,20 @@ export class Path extends AbstractPath {
                 case "C":
                     p0 = p1
                     p1 = { x: entry.values[4], y: entry.values[5] }
-                    // r = nearestPointOnCurve2(
-                    //     point, [
-                    //     p0,
-                    //     { x: entry.values[0], y: entry.values[1] },
-                    //     { x: entry.values[2], y: entry.values[3] },
-                    //     p1
-                    // ])
-                    r = bezpoint(
-                        point.x, point.y,
-                        p0.x, p0.y,
-                        entry.values[0], entry.values[1],
-                        entry.values[2], entry.values[3],
-                        p1.x, p1.y
-                    )
+                    r = nearestPointOnCurve2(
+                        point, [
+                        p0,
+                        { x: entry.values[0], y: entry.values[1] },
+                        { x: entry.values[2], y: entry.values[3] },
+                        p1
+                    ])
+                    // r = bezpoint(
+                    //     point.x, point.y,
+                    //     p0.x, p0.y,
+                    //     entry.values[0], entry.values[1],
+                    //     entry.values[2], entry.values[3],
+                    //     p1.x, p1.y
+                    // )
                     if (r.distance < minDist) {
                         minPoint = r.point
                         minDist = r.distance
@@ -158,6 +158,7 @@ export class Path extends AbstractPath {
             }
             // console.log(`    d = ${d}`)
         }
+        console.log(minDist)
         return {
             d: minDist,
             pt: minPoint

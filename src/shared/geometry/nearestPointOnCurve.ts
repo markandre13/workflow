@@ -77,7 +77,7 @@ export function nearestPointOnCurve2(P: PointLike, V: PointLike[]): BezPointDist
 
     // return the point on the curve at parameter value t
     return {
-        distance: dist,
+        distance: Math.sqrt(dist),
         u: t,
         point: Bezier(V, DEGREE, t)
     }
@@ -133,7 +133,7 @@ function ConvertToBezierForm(P: PointLike, V: PointLike[]): PointLike[]
     /* Also, set up the x-values, making these "points"		*/
     const w = Array<PointLike>(W_DEGREE + 1)
     for (let i = 0; i <= W_DEGREE; i++) {
-        w[i] = { x: 0.0, y: i / W_DEGREE }
+        w[i] = { x: i / W_DEGREE, y: 0.0 }
     }
 
     const n = DEGREE
