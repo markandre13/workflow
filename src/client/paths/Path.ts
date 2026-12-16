@@ -158,7 +158,6 @@ export class Path extends AbstractPath {
             }
             // console.log(`    d = ${d}`)
         }
-        console.log(minDist)
         return {
             d: minDist,
             pt: minPoint

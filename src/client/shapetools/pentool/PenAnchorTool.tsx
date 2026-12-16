@@ -137,18 +137,19 @@ export class PenAnchorTool extends Tool {
             }
             const path = shape.getPath()
             const r = path.pointNear(pt)
-            if (r.d < event.editor.decorations.handleSize && r.d < closestDistance) {
-                closestDistance = r.d
+            if (r.pt === undefined)
+                continue
+            const worldPoint = shape.matrix !== undefined ? shape.matrix.transformPoint(r.pt) : r.pt
+            const d = Math.hypot(event.x - worldPoint.x, event.y - worldPoint.y)
+            if (d < event.editor.decorations.handleSize && d < closestDistance) {
+                closestDistance = d
                 cursor = Cursor.ADD_ANCHOR
                 closestShape = shape
-                closestPoint = r.pt
+                closestPoint = worldPoint
             }
         }
 
         if (closestPoint) {
-            if (closestShape!.matrix !== undefined) {
-                closestPoint = closestShape!.matrix.transformPoint(closestPoint)
-            }
             this.cut.setAttributeNS(null, "cx", `${closestPoint.x}`)
             this.cut.setAttributeNS(null, "cy", `${closestPoint.y}`)
             this.cut.style.display = ""
