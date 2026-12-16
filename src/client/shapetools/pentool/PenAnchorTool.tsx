@@ -8,7 +8,6 @@ import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 import { Shape } from "client/shapes/Shape"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry"
-import { CircleShape } from "client/shapes/CircleShape"
 
 enum Cursor {
     DEFAULT,
@@ -136,10 +135,10 @@ export class PenAnchorTool extends Tool {
                 pt = m.transformPoint(event)
             }
             const path = shape.getPath()
-            const r = path.pointNear(pt)
-            if (r.pt === undefined)
+            const nearestPoint = path.pointNear(pt)
+            if (nearestPoint === undefined)
                 continue
-            const worldPoint = shape.matrix !== undefined ? shape.matrix.transformPoint(r.pt) : r.pt
+            const worldPoint = shape.matrix !== undefined ? shape.matrix.transformPoint(nearestPoint.point) : nearestPoint.point
             const d = Math.hypot(event.x - worldPoint.x, event.y - worldPoint.y)
             if (d < event.editor.decorations.handleSize && d < closestDistance) {
                 closestDistance = d

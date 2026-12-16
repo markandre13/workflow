@@ -20,7 +20,7 @@ import { Point, PointLike } from "./geometry/Point"
 import { Size } from "./geometry/Size"
 import { Rectangle } from "./geometry/Rectangle"
 import { Matrix } from "./geometry/Matrix"
-import { BezPointDistance } from "./geometry/bezpoint"
+import { NearestPoint2Segment } from "./geometry/NearestPoint2Segment"
 export { Point, Size, Matrix }
 
 export function pointPlusSize(point: PointLike, size: Size): Point {
@@ -174,7 +174,7 @@ export function distancePointToLine(q: PointLike, p0: PointLike, p1: PointLike):
  * @param p0 one end of line 
  * @param p1 other end of line
  */
-export function linepoint(q: PointLike, p0: PointLike, p1: PointLike): BezPointDistance {
+export function linepoint(q: PointLike, p0: PointLike, p1: PointLike): NearestPoint2Segment {
     let b = pointMinusPoint(p1, p0),
         a = pointMinusPoint(q, p0),
         lb = squaredLength(b),

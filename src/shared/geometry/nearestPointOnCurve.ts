@@ -1,5 +1,5 @@
 import { pointMinusPoint, pointMultiplyNumber, dot, squaredLength } from "../geometry"
-import { BezPointDistance } from "./bezpoint"
+import { NearestPoint2Segment } from "./NearestPoint2Segment"
 import { PointLike } from "./Point"
 
 // NOTE: try to use the one from toad2/fischland/fpath.cc and change it to take a minimum distance at which to abort?
@@ -39,7 +39,7 @@ export function nearestPointOnCurve(P: PointLike, V: PointLike[]): PointLike
     return nearestPointOnCurve2(P, V).point
 }
 
-export function nearestPointOnCurve2(P: PointLike, V: PointLike[]): BezPointDistance
+export function nearestPointOnCurve2(P: PointLike, V: PointLike[]): NearestPoint2Segment
 {
     //  possible roots
     const t_candidate = new Array<number>(W_DEGREE)

@@ -6,8 +6,6 @@
 // be held liable for any real or imagined damage from its use.
 // Users of this code must verify correctness for their application.
 
-// a Point is defined by its coordinates {int x, y;}
-
 import { PointLike } from "./Point"
 import { Path } from "client/paths/Path"
 import { gslPolySolveCubic } from "./solveCubic"

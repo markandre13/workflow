@@ -16,16 +16,17 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { distancePointToLine, linepoint } from "shared/geometry"
+import { linepoint } from "shared/geometry"
 import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { AbstractPath } from "./AbstractPath"
-import { bezpoint, BezPointDistance } from "shared/geometry/bezpoint"
+import { NearestPoint2Segment } from "shared/geometry/NearestPoint2Segment"
 import { curveBounds } from "shared/geometry/curveBounds"
 import { pointPlusSize } from "shared/geometry"
 import { pointInPath } from "shared/geometry/pointInPath"
 import { nearestPointOnCurve2 } from "shared/geometry/nearestPointOnCurve"
+import { NearestPoint2Path } from "shared/geometry/NearestPoint2Path"
 
 interface CloseSegment {
     type: 'Z'
@@ -109,12 +110,17 @@ export class Path extends AbstractPath {
     }
 
     distance(point: PointLike) {
-        return this.pointNear(point).d
+        const nearestPoint = this.pointNear(point)
+        return nearestPoint ? nearestPoint.distance : Number.POSITIVE_INFINITY
     }
-    pointNear(point: PointLike) {
+    pointNear(point: PointLike): NearestPoint2Path | undefined {
         // console.log(`Path.distance()`)
-        let startPoint!: PointLike, p0!: PointLike, p1!: PointLike, minDist = Number.MAX_VALUE, minPoint!: PointLike, r: BezPointDistance
-        for (let entry of this.data) {
+        let startPoint!: PointLike, p0!: PointLike, p1!: PointLike,
+            nearestPoint: NearestPoint2Segment,
+            minDist = Number.MAX_VALUE, minSegment: number | undefined, minNearestPoint: NearestPoint2Segment
+        let segment = -1
+        for (const entry of this.data) {
+            ++segment
             // console.log(`  type = ${entry.type}`)
             switch (entry.type) {
                 case "M":
@@ -123,44 +129,46 @@ export class Path extends AbstractPath {
                 case "L":
                     p0 = p1
                     p1 = { x: entry.values[0], y: entry.values[1] }
-                    r = linepoint(point, p0, p1)
-                    if (r.distance < minDist) {
-                        minPoint = r.point
-                        minDist = r.distance
+                    nearestPoint = linepoint(point, p0, p1)
+                    if (nearestPoint.distance < minDist) {
+                        minNearestPoint = nearestPoint
+                        minSegment = segment
+                        minDist = nearestPoint.distance
                     }
                     break
                 case "C":
                     p0 = p1
                     p1 = { x: entry.values[4], y: entry.values[5] }
-                    r = nearestPointOnCurve2(
+                    nearestPoint = nearestPointOnCurve2(
                         point, [
                         p0,
                         { x: entry.values[0], y: entry.values[1] },
                         { x: entry.values[2], y: entry.values[3] },
                         p1
                     ])
-                    // r = bezpoint(
-                    //     point.x, point.y,
-                    //     p0.x, p0.y,
-                    //     entry.values[0], entry.values[1],
-                    //     entry.values[2], entry.values[3],
-                    //     p1.x, p1.y
-                    // )
-                    if (r.distance < minDist) {
-                        minPoint = r.point
-                        minDist = r.distance
+                    if (nearestPoint.distance < minDist) {
+                        minNearestPoint = nearestPoint
+                        minSegment = segment
+                        minDist = nearestPoint.distance
                     }
                     break
                 case "Z":
-                    minDist = Math.min(distancePointToLine(point, startPoint, p1), minDist)
+                    nearestPoint = linepoint(point, p1, startPoint)
+                    if (nearestPoint.distance < minDist) {
+                        minNearestPoint = nearestPoint
+                        minSegment = segment
+                        minDist = nearestPoint.distance
+                    }
                     p1 = startPoint
                     break
             }
-            // console.log(`    d = ${d}`)
+        }
+        if (minSegment === undefined) {
+            return undefined
         }
         return {
-            d: minDist,
-            pt: minPoint
+            segment: minSegment,
+            ...minNearestPoint!
         }
     }
 
@@ -185,8 +193,7 @@ export class Path extends AbstractPath {
                     pt = matrix.transformArrayPoint([segment.values[4], segment.values[5]])
                     segment.values[4] = pt[0]
                     segment.values[5] = pt[1]
-                }
-                    break
+                } break
             }
         }
         return this
@@ -244,10 +251,8 @@ export class Path extends AbstractPath {
         return this
     }
     appendCircle(rectangle: any): Path {
-        // Michael Goldapp, "Approximation of circular arcs by cubic polynomials"
-        // Computer Aided Geometric Design (#8 1991 pp.227-238) Tor Dokken and   
-        // Morten Daehlen, "Good Approximations of circles by curvature-continuous
-        // Bezier curves" Computer Aided Geometric Design (#7 1990 pp.  33-41).   
+        // Michael Goldapp, "Approximation of circular arcs by cubic polynomials", Computer Aided Geometric Design (#8 1991 pp.227-238) Tor Dokken
+        // Morten Daehlen, "Good Approximations of circles by curvature-continuous Bezier curves" Computer Aided Geometric Design (#7 1990 pp. 33-41).
         // error is about 0.0273% of the circles radius
         // n := 4 segments, f := (4/3)*tan(pi/(2n))
         let f = 0.552284749831
