@@ -16,15 +16,16 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { distancePointToLine } from "shared/geometry"
+import { distancePointToLine, linepoint } from "shared/geometry"
 import { Rectangle } from "shared/geometry/Rectangle"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry/Matrix"
 import { AbstractPath } from "./AbstractPath"
-import { bezpoint } from "shared/geometry/bezpoint"
+import { bezpoint, BezPointDistance } from "shared/geometry/bezpoint"
 import { curveBounds } from "shared/geometry/curveBounds"
 import { pointPlusSize } from "shared/geometry"
 import { pointInPath } from "shared/geometry/pointInPath"
+import { nearestPointOnCurve2 } from "shared/geometry/nearestPointOnCurve"
 
 interface CloseSegment {
     type: 'Z'
@@ -108,8 +109,11 @@ export class Path extends AbstractPath {
     }
 
     distance(point: PointLike) {
+        return this.pointNear(point).d
+    }
+    pointNear(point: PointLike) {
         // console.log(`Path.distance()`)
-        let startPoint!: PointLike, p0!: PointLike, p1!: PointLike, d = Number.MAX_VALUE
+        let startPoint!: PointLike, p0!: PointLike, p1!: PointLike, minDist = Number.MAX_VALUE, minPoint!: PointLike, r: BezPointDistance
         for (let entry of this.data) {
             // console.log(`  type = ${entry.type}`)
             switch (entry.type) {
@@ -119,29 +123,45 @@ export class Path extends AbstractPath {
                 case "L":
                     p0 = p1
                     p1 = { x: entry.values[0], y: entry.values[1] }
-                    d = Math.min(distancePointToLine(point, p0, p1), d)
+                    r = linepoint(point, p0, p1)
+                    if (r.distance < minDist) {
+                        minPoint = r.point
+                        minDist = r.distance
+                    }
                     break
                 case "C":
                     p0 = p1
                     p1 = { x: entry.values[4], y: entry.values[5] }
-                    const r = bezpoint(
+                    // r = nearestPointOnCurve2(
+                    //     point, [
+                    //     p0,
+                    //     { x: entry.values[0], y: entry.values[1] },
+                    //     { x: entry.values[2], y: entry.values[3] },
+                    //     p1
+                    // ])
+                    r = bezpoint(
                         point.x, point.y,
                         p0.x, p0.y,
                         entry.values[0], entry.values[1],
                         entry.values[2], entry.values[3],
                         p1.x, p1.y
                     )
-                    d = Math.min(r.distance, d)
+                    if (r.distance < minDist) {
+                        minPoint = r.point
+                        minDist = r.distance
+                    }
                     break
                 case "Z":
-                    // console.log(`    Z point=(${point.x}, ${point.y}), startPoint=(${startPoint.x}, ${startPoint.y}), p1=(${p1.x}, ${p1.y})`)
-                    d = Math.min(distancePointToLine(point, startPoint, p1), d)
+                    minDist = Math.min(distancePointToLine(point, startPoint, p1), minDist)
                     p1 = startPoint
                     break
             }
             // console.log(`    d = ${d}`)
         }
-        return d
+        return {
+            d: minDist,
+            pt: minPoint
+        }
     }
 
     // relativeMove

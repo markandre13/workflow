@@ -26,7 +26,7 @@ export interface BezPointDistance {
 /**
  * find the minimal distance and position of curve to point (px, py)
  * 
- * TODO: isn't this the same as nearestPointOnCurve ???
+ * FIXNE: this mark's implementation before he found nearestPointOnCurve ???
  */
 export function bezpoint(
     px: number, py: number,

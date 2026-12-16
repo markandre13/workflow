@@ -1,4 +1,5 @@
 import { pointMinusPoint, pointMultiplyNumber, dot, squaredLength } from "../geometry"
+import { BezPointDistance } from "./bezpoint"
 import { PointLike } from "./Point"
 
 // NOTE: try to use the one from toad2/fischland/fpath.cc and change it to take a minimum distance at which to abort?
@@ -35,6 +36,11 @@ const W_DEGREE = 5                        // Degree of eqn to find roots of
  */
 export function nearestPointOnCurve(P: PointLike, V: PointLike[]): PointLike
 {
+    return nearestPointOnCurve2(P, V).point
+}
+
+export function nearestPointOnCurve2(P: PointLike, V: PointLike[]): BezPointDistance
+{
     //  possible roots
     const t_candidate = new Array<number>(W_DEGREE)
 
@@ -70,7 +76,11 @@ export function nearestPointOnCurve(P: PointLike, V: PointLike[]): PointLike
     }
 
     // return the point on the curve at parameter value t
-    return Bezier(V, DEGREE, t)
+    return {
+        distance: dist,
+        u: t,
+        point: Bezier(V, DEGREE, t)
+    }
 }
 
 /**

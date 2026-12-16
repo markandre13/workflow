@@ -20,6 +20,7 @@ import { Point, PointLike } from "./geometry/Point"
 import { Size } from "./geometry/Size"
 import { Rectangle } from "./geometry/Rectangle"
 import { Matrix } from "./geometry/Matrix"
+import { BezPointDistance } from "./geometry/bezpoint"
 export { Point, Size, Matrix }
 
 export function pointPlusSize(point: PointLike, size: Size): Point {
@@ -85,7 +86,7 @@ export function pointMinus(a: PointLike) {
 export function rotatePointAroundPointBy(point: PointLike, center: PointLike, byRadiant: number): Point {
     let vector = pointMinusPoint(point, center)
     let radiant = Math.atan2(vector.y, vector.x) + byRadiant
-    let diameter = Math.sqrt(vector.x*vector.x + vector.y*vector.y)
+    let diameter = Math.sqrt(vector.x * vector.x + vector.y * vector.y)
     let p = new Point(center.x + Math.cos(radiant) * diameter, center.y + Math.sin(radiant) * diameter)
 
     // FIXME: move this sanity check into separate test
@@ -112,7 +113,7 @@ export function isOne(a: number): boolean {
 }
 
 export function isEqual(a: number, b: number) {
-    return isZero(a-b)
+    return isZero(a - b)
 }
 
 export function isLessEqual(a: number, b: number): boolean {
@@ -122,15 +123,15 @@ export function isLessEqual(a: number, b: number): boolean {
 }
 
 export function pointEqualsPoint(a: PointLike, b: PointLike): boolean {
-    return isZero(a.x-b.x) && isZero(a.y-b.y)
+    return isZero(a.x - b.x) && isZero(a.y - b.y)
 }
 
 export function sizeEqualsSize(a: Size, b: Size): boolean {
-    return isZero(a.width-b.width) && isZero(a.height-b.height)
+    return isZero(a.width - b.width) && isZero(a.height - b.height)
 }
 
 export function signedArea(p0: PointLike, p1: PointLike, p2: PointLike): number {
-  return (p0.x- p2.x) * (p1.y - p2.y) - (p1.x - p2.x) * (p0.y - p2.y)
+    return (p0.x - p2.x) * (p1.y - p2.y) - (p1.x - p2.x) * (p0.y - p2.y)
 }
 
 export function squaredLength(a: PointLike): number {
@@ -147,7 +148,7 @@ export function distancePointToPoint(p0: PointLike, p1: PointLike): number {
 }
 
 /**
- * distance of point q to line from p0 to p1
+ * minimal distance of point q to line from p0 to p1
  * 
  * TODO: at the moment Infinity when not between p0 and p1, distance to either p0 or p1 might be better
  * TODO: add unit tests
@@ -157,16 +158,47 @@ export function distancePointToLine(q: PointLike, p0: PointLike, p1: PointLike):
         a = pointMinusPoint(q, p0),
         lb = squaredLength(b),
         t = dot(a, b) / lb
+    if (isZero(lb) || t < 0) {
+        return distancePointToPoint(q, p0)
+    }
+    if (t > 1.0) {
+        return distancePointToPoint(q, p1)
+    }
+    return Math.abs(b.y * a.x - b.x * a.y) / Math.sqrt(lb)
+}
 
-        // p0 = p1
-        if (isZero(lb)) {
-            return distancePointToPoint(q, p0)
-        }
+/**
+ * minimal distance of point q to line from p0 to p1
+ * 
+ * @param q 
+ * @param p0 one end of line 
+ * @param p1 other end of line
+ */
+export function linepoint(q: PointLike, p0: PointLike, p1: PointLike): BezPointDistance {
+    let b = pointMinusPoint(p1, p0),
+        a = pointMinusPoint(q, p0),
+        lb = squaredLength(b),
+        t = dot(a, b) / lb
 
-        if (t < 0.0 || t > 1.0) {
-            return Infinity
+    if (isZero(lb) || t < 0.0) {
+        return {
+            distance: distancePointToPoint(q, p0),
+            u: 0,
+            point: p0
         }
-        return Math.abs(b.y * a.x - b.x * a.y) / Math.sqrt(lb)
+    }
+    if (t > 1.0) {
+        return {
+            distance: distancePointToPoint(q, p1),
+            u: 1,
+            point: p1
+        }
+    }
+    return {
+        distance: Math.abs(b.y * a.x - b.x * a.y) / Math.sqrt(lb),
+        u: t,
+        point: pointPlusPoint(p0, pointMultiplyNumber(b, t))
+    }
 }
 
 export function rectangleEqualsRectangle(a: Rectangle, b: Rectangle): boolean {
@@ -175,7 +207,7 @@ export function rectangleEqualsRectangle(a: Rectangle, b: Rectangle): boolean {
 
 // this function gives the maximum
 function maxi(arr: Array<number>, n: number): number {
-    let  m = 0
+    let m = 0
     for (let i = 0; i < n; ++i)
         if (m < arr[i])
             m = arr[i]
@@ -230,24 +262,24 @@ function liang_barsky_clipper(
             negarr[negind++] = r3
             posarr[posind++] = r4
         } else {
-            negarr[negind++] = r4;
-            posarr[posind++] = r3;
+            negarr[negind++] = r4
+            posarr[posind++] = r3
         }
     }
 
     let rn1 = maxi(negarr, negind), // maximum of negative array
-        rn2 = mini(posarr, posind); // minimum of positive array
+        rn2 = mini(posarr, posind) // minimum of positive array
 
-    if (rn1 > rn2)  { // reject
+    if (rn1 > rn2) { // reject
         // line is outside the clipping window!
         return false
     }
-    
+
     // if (rn1 === rn2) // SURE?
     //     return false
 
-//    console.log("rn1=", rn1)
-//    console.log("rn2=", rn2)
+    //    console.log("rn1=", rn1)
+    //    console.log("rn2=", rn2)
 
     return true
     /*
@@ -259,30 +291,29 @@ function liang_barsky_clipper(
     */
 }
 
-export function lineCrossesLine(lineA: Array<PointLike>, lineB: Array<PointLike>): boolean
-{
+export function lineCrossesLine(lineA: Array<PointLike>, lineB: Array<PointLike>): boolean {
     // console.log("lineCrossesLine")
 
     let ax = lineA[1].x - lineA[0].x,
         ay = lineA[1].y - lineA[0].y,
         bx = lineB[1].x - lineB[0].x,
         by = lineB[1].y - lineB[0].y,
-        cross = ax*by - ay*bx
+        cross = ax * by - ay * bx
 
     if (isZero(cross))
         return false
-     
+
     let dx = lineA[0].x - lineB[0].x,
         dy = lineA[0].y - lineB[0].y,
         a = (bx * dy - by * dx) / cross,
         b = (ax * dy - ay * dx) / cross
-  
+
     if (isZero(a) || isOne(a) || isZero(b) || isOne(b))
         return false
-        
-    if (a<=0.0 || a>=1.0 || b<=0.0 || b>=1.0)
+
+    if (a <= 0.0 || a >= 1.0 || b <= 0.0 || b >= 1.0)
         return false
-  
+
     // console.log("=> TRUE", a, b)
 
     return true
@@ -291,16 +322,15 @@ export function lineCrossesLine(lineA: Array<PointLike>, lineB: Array<PointLike>
 export function lineCrossesRect(
     x1: number, y1: number, x2: number, y2: number,         // line
     xmin: number, ymin: number, xmax: number, ymax: number  // rectangle
-): boolean
-{
-    let line = [{x: x1, y: y1}, {x: x2, y: y2}]
-    if (lineCrossesLine(line, [{x: xmin, y: ymin}, {x: xmax, y: ymin}]))
+): boolean {
+    let line = [{ x: x1, y: y1 }, { x: x2, y: y2 }]
+    if (lineCrossesLine(line, [{ x: xmin, y: ymin }, { x: xmax, y: ymin }]))
         return true
-    if (lineCrossesLine(line, [{x: xmin, y: ymax}, {x: xmax, y: ymax}]))
+    if (lineCrossesLine(line, [{ x: xmin, y: ymax }, { x: xmax, y: ymax }]))
         return true
-    if (lineCrossesLine(line, [{x: xmin, y: ymin}, {x: xmin, y: ymax}]))
+    if (lineCrossesLine(line, [{ x: xmin, y: ymin }, { x: xmin, y: ymax }]))
         return true
-    if (lineCrossesLine(line, [{x: xmax, y: ymin}, {x: xmax, y: ymax}]))
+    if (lineCrossesLine(line, [{ x: xmax, y: ymin }, { x: xmax, y: ymax }]))
         return true
     return false
 }
@@ -322,8 +352,8 @@ export function intersectsRectLine(rect: Rectangle, line: Array<PointLike>): boo
     if (ymin > ymax)
         [ymin, ymax] = [ymax, ymin]
 
-    for(let i=1; i<line.length; ++i) {
-        if (lineCrossesRect(xmin, ymin, xmax, ymax, line[i-1].x, line[i-1].y, line[i].x, line[i].y))
+    for (let i = 1; i < line.length; ++i) {
+        if (lineCrossesRect(xmin, ymin, xmax, ymax, line[i - 1].x, line[i - 1].y, line[i].x, line[i].y))
             return true
     }
     return false

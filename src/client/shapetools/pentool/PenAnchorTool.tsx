@@ -8,6 +8,7 @@ import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 import { Shape } from "client/shapes/Shape"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry"
+import { CircleShape } from "client/shapes/CircleShape"
 
 enum Cursor {
     DEFAULT,
@@ -56,10 +57,21 @@ function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
  * add/delete anchors, cut path into two
  */
 export class PenAnchorTool extends Tool {
+
+    cut!: SVGGraphicsElement
+
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
 
         editor.outlines.createOutlines()
+
+        this.cut = document.createElementNS("http://www.w3.org/2000/svg", "circle")
+        this.cut.setAttributeNS(null, "r", "5")
+        this.cut.setAttributeNS(null, "stroke", "#f00")
+        this.cut.setAttributeNS(null, "fill", "none")
+        this.cut.style.display = "none"
+        editor.outlines.appendChild(this.cut)
+
 
         // create anchors
         // TODO: set cursors and attach additional information to anchors, etc.
@@ -101,8 +113,17 @@ export class PenAnchorTool extends Tool {
         </>)
     }
 
+    override deactivate(editor: ShapeEditor): void {
+        editor.outlines.removeChild(this.cut)
+    }
+
     override pointermove(event: EditorPointerEvent): void {
         let cursor = Cursor.READY
+
+        let closestDistance = Number.MAX_VALUE
+        let closestShape: Shape | undefined
+        let closestPoint: PointLike | undefined
+
         for (const shape of Tool.selection.selection) {
             if (!(shape instanceof PathShape)) {
                 // TODO: should work for all shapes
@@ -115,12 +136,26 @@ export class PenAnchorTool extends Tool {
                 pt = m.transformPoint(event)
             }
             const path = shape.getPath()
-
-            if (path.distance(pt) < event.editor.decorations.handleSize) {
+            const r = path.pointNear(pt)
+            if (r.d < event.editor.decorations.handleSize && r.d < closestDistance) {
+                closestDistance = r.d
                 cursor = Cursor.ADD_ANCHOR
-                break
+                closestShape = shape
+                closestPoint = r.pt
             }
         }
+
+        if (closestPoint) {
+            if (closestShape!.matrix !== undefined) {
+                closestPoint = closestShape!.matrix.transformPoint(closestPoint)
+            }
+            this.cut.setAttributeNS(null, "cx", `${closestPoint.x}`)
+            this.cut.setAttributeNS(null, "cy", `${closestPoint.y}`)
+            this.cut.style.display = ""
+        } else {
+            this.cut.style.display = "none"
+        }
+
         setCursor(event.editor.svg, cursor)
     }
 }
