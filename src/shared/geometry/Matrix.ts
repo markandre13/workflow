@@ -23,6 +23,7 @@ import { Size } from "./Size"
 import { Point, PointLike } from "./Point"
 
 // FIXME: DO A HUGE OVERHAUL: ADOPT FUNCTIONAL STYLE, DON'T LET METHODS RETURNING A MATRIX MODIFY THE MATRIX, RETURN A NEW ONE
+//        BUT: this makes only sense performance wise if we have assignments as in gl-matrix...
 
 export class Matrix implements value.Matrix {
     a!: number

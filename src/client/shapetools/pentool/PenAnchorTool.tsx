@@ -114,7 +114,9 @@ export class PenAnchorTool extends Tool {
                 m.invert()
                 pt = m.transformPoint(event)
             }
-            if (shape.distance(pt) < event.editor.decorations.handleSize) {
+            const path = shape.getPath()
+
+            if (path.distance(pt) < event.editor.decorations.handleSize) {
                 cursor = Cursor.ADD_ANCHOR
                 break
             }

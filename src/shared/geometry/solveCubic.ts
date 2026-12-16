@@ -1,12 +1,12 @@
+import { isZero } from "../geometry"
+import { PointLike } from "./Point"
+
 /**
  * Solve the cubic polynomial with coefficients a, b, c for roots
  * (zero crossings) and returns the solutions in array 'roots'
  *
  * x^3 + a*x^2 + b*x + c = 0
  */
-
-import { isZero } from "../geometry"
-import { PointLike } from "./Point"
 
 // Based on gsl_poly_solve_cubic from the GNU Scientific Library and
 // modified to return only unique solutions.

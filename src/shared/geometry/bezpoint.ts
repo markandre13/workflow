@@ -8,9 +8,12 @@ function mid(a: number, b: number) {
     return (a + b) / 2.0
 }
 
-function distance(x: number, y: number, x1: number, y1: number) {
-    const ax = x - x1
-    const ay = y - y1
+/**
+ * distance from point (x0, y0) to (x1, y1)
+ */
+function distance(x0: number, y0: number, x1: number, y1: number) {
+    const ax = x0 - x1
+    const ay = y0 - y1
     return Math.sqrt(ax * ax + ay * ay)
 }
 
@@ -20,7 +23,11 @@ export interface BezPointDistance {
     point: PointLike
 }
 
-// find the minimal distance and position of curve to point (px, py)
+/**
+ * find the minimal distance and position of curve to point (px, py)
+ * 
+ * TODO: isn't this the same as nearestPointOnCurve ???
+ */
 export function bezpoint(
     px: number, py: number,
     x0: number, y0: number,

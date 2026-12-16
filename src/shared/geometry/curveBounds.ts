@@ -3,25 +3,15 @@ import { Rectangle } from "./Rectangle"
 import { pointMinusPointAsSize } from "../geometry"
 import { solveQuadratic } from "./solveQuadratic"
 
-// Code ported and further optimised from:
-// http://blog.hackers-cafe.net/2009/06/how-to-calculate-bezier-curves-bounding.html
-function add(value: number, padding: number, coord: number, min: PointLike, max: PointLike): void {
-    let left = value - padding,
-        right = value + padding
-    if (coord == 0) {
-        if (left < min.x)
-            min.x = left
-        if (right > max.x)
-            max.x = right
-    } else {
-        if (left < min.y)
-            min.y = left
-        if (right > max.y)
-            max.y = right
-    }
+export function curveBounds(v: PointLike[]): Rectangle {
+    let min = { x: v[0].x, y: v[0].y },
+        max = { x: v[0].x, y: v[0].y }
+    addBounds(v[0].x, v[1].x, v[2].x, v[3].x, 0, 0, min, max)
+    addBounds(v[0].y, v[1].y, v[2].y, v[3].y, 1, 0, min, max)
+    return new Rectangle({ origin: min, size: pointMinusPointAsSize(max, min) })
 }
 
-function _addBounds(v0: number, v1: number, v2: number, v3: number, coord: number, padding: number, min: PointLike, max: PointLike) {
+function addBounds(v0: number, v1: number, v2: number, v3: number, coord: number, padding: number, min: PointLike, max: PointLike) {
     // Calculate derivative of our bezier polynomial, divided by 3.
     // Doing so allows for simpler calculations of a, b, c and leads to the
     // same quadratic roots.
@@ -55,10 +45,20 @@ function _addBounds(v0: number, v1: number, v2: number, v3: number, coord: numbe
     }
 }
 
-export function curveBounds(v: PointLike[]): Rectangle {
-    let min = { x: v[0].x, y: v[0].y },
-        max = { x: v[0].x, y: v[0].y }
-    _addBounds(v[0].x, v[1].x, v[2].x, v[3].x, 0, 0, min, max)
-    _addBounds(v[0].y, v[1].y, v[2].y, v[3].y, 1, 0, min, max)
-    return new Rectangle({ origin: min, size: pointMinusPointAsSize(max, min) })
+// Code ported and further optimised from:
+// http://blog.hackers-cafe.net/2009/06/how-to-calculate-bezier-curves-bounding.html
+function add(value: number, padding: number, coord: number, min: PointLike, max: PointLike): void {
+    let left = value - padding,
+        right = value + padding
+    if (coord == 0) {
+        if (left < min.x)
+            min.x = left
+        if (right > max.x)
+            max.x = right
+    } else {
+        if (left < min.y)
+            min.y = left
+        if (right > max.y)
+            max.y = right
+    }
 }

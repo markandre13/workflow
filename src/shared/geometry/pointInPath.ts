@@ -8,11 +8,19 @@
 
 // a Point is defined by its coordinates {int x, y;}
 
-import { Point, PointLike } from "./Point"
+import { PointLike } from "./Point"
 import { Path } from "client/paths/Path"
 import { gslPolySolveCubic } from "./solveCubic"
 import { bez2x, bez2dy } from "./Intersection"
 import { isZero, isEqual } from "../geometry"
+
+/**
+ * return _true_ when point pt is within path _path_
+ * 
+ * @param path 
+ * @param pt 
+ * @returns 
+ */
 
 // FIXME: this assumes a fill-rule of "evenodd", while the browsers default to "nonzero"
 // https://www.w3.org/TR/SVG2/painting.html#FillRuleProperty
