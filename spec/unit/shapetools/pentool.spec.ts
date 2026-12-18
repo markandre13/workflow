@@ -409,9 +409,9 @@ describe("PenTool", () => {
             const p5 = { x: 70, y: 70 }
             const p6 = { x: 50, y: 70 }
             const path = new PathShape()
-            path.addEdgeAngle(p1, p2)
-            path.addSymmetric(p3, p4)
-            path.addAngleEdge(p5, p6)
+            path.appendEdgeAngle(p1, p2)
+            path.appendSymmetric(p3, p4)
+            path.appendAngleEdge(p5, p6)
             // path.addClose()
             scene.addShape(path)
 

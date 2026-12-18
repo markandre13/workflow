@@ -186,11 +186,11 @@ export class Anchor {
     }
 
     get length(): number {
-        return this.shape.length(this.idxType)
+        return this.shape.lengthOfSegment(this.idxType)
     }
 
     get pos(): PointLike {
-        return this.outline.pos(this.idxType, this.idxValue)
+        return this.outline.getAnchorPos(this.idxType, this.idxValue)
     }
 
     moveTo(point: PointLike) {
@@ -350,8 +350,8 @@ export class Anchor {
     }
 
     protected copyAnchorFromTo(source: PathShape, destination: PathShape) {
-        const oldLength = destination.length(this.idxType)
-        const newLength = source.length(this.idxType)
+        const oldLength = destination.lengthOfSegment(this.idxType)
+        const newLength = source.lengthOfSegment(this.idxType)
         if (oldLength !== newLength) {
             if (oldLength < newLength) {
                 destination.values.splice(this.idxValue, 0, ...new Array(newLength - oldLength).fill(0))

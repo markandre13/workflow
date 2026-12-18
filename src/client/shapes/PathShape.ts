@@ -56,7 +56,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     /**
      * number of numbers needed to encode segment number idxType
      */
-    length(idxType: number): number {
+    lengthOfSegment(idxType: number): number {
         return this.lengthOfType(this.types[idxType])
     }
 
@@ -82,7 +82,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     /**
      * screen position of anchor with type at idxType and values at idxValue
      */
-    pos(idxType: number, idxValue: number): PointLike {
+    getAnchorPos(idxType: number, idxValue: number): PointLike {
         switch (this.types[idxType]) {
             case AnchorType.ANCHOR_EDGE:
             case AnchorType.ANCHOR_EDGE_ANGLE:
@@ -98,53 +98,35 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     }
 
     //
-    // Add Anchors
+    // Append Anchors
     //
-    addEdge(p0: PointLike) {
+    appendEdge(p0: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_EDGE)
-        this.values.push(p0.x)
-        this.values.push(p0.y)
+        this.values.push(p0.x, p0.y)
     }
-    addEdgeAngle(p0: PointLike, p1: PointLike) {
+    appendEdgeAngle(p0: PointLike, p1: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_EDGE_ANGLE)
-        this.values.push(p0.x)
-        this.values.push(p0.y)
-        this.values.push(p1.x)
-        this.values.push(p1.y)
+        this.values.push(p0.x, p0.y, p1.x, p1.y)
     }
-    addAngleEdge(p0: PointLike, p1: PointLike) {
+    appendAngleEdge(p0: PointLike, p1: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_ANGLE_EDGE)
-        this.values.push(p0.x)
-        this.values.push(p0.y)
-        this.values.push(p1.x)
-        this.values.push(p1.y)
+        this.values.push(p0.x, p0.y, p1.x, p1.y)
+
     }
-    addSymmetric(p0: PointLike, p1: PointLike) {
+    appendSymmetric(p0: PointLike, p1: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_SYMMETRIC)
-        this.values.push(p0.x)
-        this.values.push(p0.y)
-        this.values.push(p1.x)
-        this.values.push(p1.y)
+        this.values.push(p0.x, p0.y, p1.x, p1.y)
+
     }
-    addSmoothAngleAngle(p0: PointLike, p1: PointLike, p2: PointLike) {
+    appendSmoothAngleAngle(p0: PointLike, p1: PointLike, p2: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE)
-        this.values.push(p0.x)
-        this.values.push(p0.y)
-        this.values.push(p1.x)
-        this.values.push(p1.y)
-        this.values.push(p2.x)
-        this.values.push(p2.y)
+        this.values.push(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y)
     }
-    addAngleAngle(p0: PointLike, p1: PointLike, p2: PointLike) {
+    appendAngleAngle(p0: PointLike, p1: PointLike, p2: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_ANGLE_ANGLE)
-        this.values.push(p0.x)
-        this.values.push(p0.y)
-        this.values.push(p1.x)
-        this.values.push(p1.y)
-        this.values.push(p2.x)
-        this.values.push(p2.y)
+        this.values.push(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y)
     }
-    addClose() {
+    appendClose() {
         this.types.push(shape.AnchorType.CLOSE)
     }
 
@@ -159,8 +141,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         const y = this.values[this.values.length - 1]
         this.values[this.values.length - 2] = backwardHandle.x
         this.values[this.values.length - 1] = backwardHandle.y
-        this.values.push(x)
-        this.values.push(y)
+        this.values.push(x, y)
     }
     changeSymmetricToSmoothAngleAngle(forwardHandle: PointLike) {
         if (this.types.length === 0)
@@ -169,8 +150,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             throw Error(`shape.Path.changeSymmetricToSmoothAngleAngle(): last anchor is not symmetric`)
         }
         this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE
-        this.values.push(forwardHandle.x)
-        this.values.push(forwardHandle.y)
+        this.values.push(forwardHandle.x, forwardHandle.y)
     }
     changeEdgeToSmoothAngleAngle(backwardHandle: PointLike, forwardHandle: PointLike) {
         if (this.types.length === 0)
@@ -182,10 +162,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         const anchor = { x: this.values[this.values.length - 2], y: this.values[this.values.length - 1] }
         this.values[this.values.length - 2] = backwardHandle.x
         this.values[this.values.length - 1] = backwardHandle.y
-        this.values.push(anchor.x)
-        this.values.push(anchor.y)
-        this.values.push(forwardHandle.x)
-        this.values.push(forwardHandle.y)
+        this.values.push(anchor.x, anchor.y, forwardHandle.x, forwardHandle.y)
     }
     changeSmoothAngleAngleToSymmetric() {
         if (this.types.length === 0)
@@ -235,8 +212,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             throw Error(`shape.Path.changeEdgeToEdgeAngle(): last anchor is not an edge`)
         }
         this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_EDGE_ANGLE
-        this.values.push(p0.x)
-        this.values.push(p0.y)
+        this.values.push(p0.x,p0.y)
     }
     changeAngleEdgeToSymmetric() {
         if (this.types.length === 1) // FIXME: hack not reflected in method name

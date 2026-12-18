@@ -162,9 +162,9 @@ export class PenCreateTool extends Tool {
                         this.setCursor(event.editor, Cursor.DIRECT)
                         this.state = State.DOWN_ADD_FIRST_ANCHOR
                         this.addAnchor(event)
-                        this._outline!.addEdge(event)
+                        this._outline!.appendEdge(event)
                         this.updateSVG(event.editor)
-                        this.shape!.addEdge(event)
+                        this.shape!.appendEdge(event)
                         break
                 }break
             case State.DOWN_ADD_FIRST_ANCHOR:
@@ -221,15 +221,15 @@ export class PenCreateTool extends Tool {
                                 default:
                                     throw Error(`PenTool: mousedown at state ACTIVE unexpected 1st anchor of type ${shape.AnchorType[this._outline!.types[0]]}`)
                             }
-                            this._outline!.addClose()
+                            this._outline!.appendClose()
                             this.updateSVG(event.editor)
                         } else {
                             this.setCursor(event.editor, Cursor.DIRECT)
                             this.state = State.DOWN_ADD_ANCHOR
                             this.addAnchor(event)
-                            this._outline!.addEdge(event)
+                            this._outline!.appendEdge(event)
                             this.updateSVG(event.editor)
-                            this.shape!.addEdge(event)
+                            this.shape!.appendEdge(event)
                             this.switchHandle(Handle.CURRENT_FORWARD, Handle.PREVIOUS_FORWARD)
                             this.updateHandle(Handle.CURRENT_BACKWARD)
                         }
@@ -319,7 +319,7 @@ export class PenCreateTool extends Tool {
                     case "up":
                         this.state = State.READY
                         this.setCursor(event.editor, Cursor.READY)
-                        this.shape!.addClose()
+                        this.shape!.appendClose()
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
                             shapes: [this.shape!]
@@ -345,7 +345,7 @@ export class PenCreateTool extends Tool {
                         this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateAngleEdge(0, backwardHandle)
                         this.updateSVG(event.editor)
-                        this.shape!.addClose()
+                        this.shape!.appendClose()
                         this.shape!.changeEdgeToAngleEdge(0, backwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
@@ -378,7 +378,7 @@ export class PenCreateTool extends Tool {
                     case "up":
                         this.state = State.READY
                         this.setCursor(event.editor, Cursor.READY)
-                        this.shape!.addClose()
+                        this.shape!.appendClose()
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
                             shapes: [this.shape!]
@@ -418,7 +418,7 @@ export class PenCreateTool extends Tool {
                         this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
                         this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateSmooth(0, backwardHandle, forwardHandle)
-                        this.shape!.addClose()
+                        this.shape!.appendClose()
                         this.shape!.changeEdgeAngleToSmooth(0, backwardHandle, forwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,

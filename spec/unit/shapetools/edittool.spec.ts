@@ -32,8 +32,8 @@ describe("EditTool", function () {
             const path = new PathShape()
             const p0 = { x: 10, y: 50 }
             const p1 = { x: 90, y: 50 }
-            path.addEdge(p0)
-            path.addEdge(p1)
+            path.appendEdge(p0)
+            path.appendEdge(p1)
             scene.addShape(path)
             scene.selectEditTool()
 
@@ -69,11 +69,11 @@ describe("EditTool", function () {
                 const p5 = { x: 90, y: 70 }
                 const p6 = { x: 100, y: 50 }
                 const p7 = { x: 120, y: 50 }
-                path.addEdge(p0)
-                path.addSymmetric(p1, p2)
-                path.addSymmetric(p3, p4)
-                path.addSymmetric(p5, p6)
-                path.addEdge(p7)
+                path.appendEdge(p0)
+                path.appendSymmetric(p1, p2)
+                path.appendSymmetric(p3, p4)
+                path.appendSymmetric(p5, p6)
+                path.appendEdge(p7)
                 scene.addShape(path)
                 scene.selectEditTool()
 
@@ -152,9 +152,9 @@ describe("EditTool", function () {
                 const p5 = { x: 80, y: 70 }
 
                 const path = new PathShape()
-                path.addSymmetric(p0, p1)
-                path.addSymmetric(p2, p3)
-                path.addSymmetric(p4, p5)
+                path.appendSymmetric(p0, p1)
+                path.appendSymmetric(p2, p3)
+                path.appendSymmetric(p4, p5)
                 scene.addShape(path)
 
                 scene.selectEditTool()
@@ -205,10 +205,10 @@ describe("EditTool", function () {
                 const p5 = { x: 70, y: 70 }
                 const p6 = { x: 50, y: 70 }
                 const path = new PathShape()
-                path.addSmoothAngleAngle(p0, p1, p2)
-                path.addSymmetric(p3, p4)
-                path.addSymmetric(p5, p6)
-                path.addClose()
+                path.appendSmoothAngleAngle(p0, p1, p2)
+                path.appendSymmetric(p3, p4)
+                path.appendSymmetric(p5, p6)
+                path.appendClose()
                 scene.addShape(path)
 
                 scene.selectEditTool()
@@ -300,9 +300,9 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSymmetric(p1, p2)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSymmetric(p1, p2)
+                    path.appendEdge(p4)
                     scene.addShape(path)
 
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
@@ -343,9 +343,9 @@ describe("EditTool", function () {
                     const p4 = { x: 90, y: 50 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSymmetric(p1, p2)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSymmetric(p1, p2)
+                    path.appendEdge(p4)
                     scene.addShape(path)
 
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
@@ -384,9 +384,9 @@ describe("EditTool", function () {
                             const p6 = { x: 35, y: 65 }
 
                             const path = new PathShape()
-                            path.addEdge(p0)
-                            path.addSymmetric(p1, p2)
-                            path.addEdge(p4)
+                            path.appendEdge(p0)
+                            path.appendSymmetric(p1, p2)
+                            path.appendEdge(p4)
                             scene.addShape(path)
                             expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -448,9 +448,9 @@ describe("EditTool", function () {
                             const p6 = { x: 35, y: 65 }
 
                             const path = new PathShape()
-                            path.addEdge(p0)
-                            path.addSymmetric(p1, p2)
-                            path.addEdge(p4)
+                            path.appendEdge(p0)
+                            path.appendSymmetric(p1, p2)
+                            path.appendEdge(p4)
                             scene.addShape(path)
                             expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -512,9 +512,9 @@ describe("EditTool", function () {
                             const p6 = { x: 40, y: 90 }
 
                             const path = new PathShape()
-                            path.addSymmetric(p0, p1)
-                            path.addSymmetric(p2, p3)
-                            path.addSymmetric(p4, p5)
+                            path.appendSymmetric(p0, p1)
+                            path.appendSymmetric(p2, p3)
+                            path.appendSymmetric(p4, p5)
                             scene.addShape(path)
                             // expect(path.toInternalString()).to.equal(`S ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -575,9 +575,9 @@ describe("EditTool", function () {
                         const p6 = { x: 35, y: 65 }
 
                         const path = new PathShape()
-                        path.addEdge(p0)
-                        path.addSymmetric(p1, p2)
-                        path.addEdge(p4)
+                        path.appendEdge(p0)
+                        path.appendSymmetric(p1, p2)
+                        path.appendEdge(p4)
                         scene.addShape(path)
                         expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -656,8 +656,8 @@ describe("EditTool", function () {
                     const p1 = { x: 90, y: 50 }
                     const p2 = { x: 20, y: 30 }
 
-                    path.addEdge(p0)
-                    path.addEdge(p1)
+                    path.appendEdge(p0)
+                    path.appendEdge(p1)
                     scene.addShape(path)
                     scene.selectEditTool()
 
@@ -698,9 +698,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addEdgeAngle(p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendEdgeAngle(p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p2)} ${p(p3)} E ${p(p4)}`)
 
@@ -734,9 +734,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addEdgeAngle(p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendEdgeAngle(p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p2)} ${p(p3)} E ${p(p4)}`)
 
@@ -786,9 +786,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addAngleEdge(p1, p2)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendAngleEdge(p1, p2)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} AE ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -822,9 +822,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addAngleEdge(p1, p2)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendAngleEdge(p1, p2)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} AE ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -876,9 +876,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSymmetric(p1, p2)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSymmetric(p1, p2)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -912,9 +912,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSymmetric(p1, p2)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSymmetric(p1, p2)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -963,9 +963,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSymmetric(p1, p2)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSymmetric(p1, p2)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} S ${p(p1)} ${p(p2)} E ${p(p4)}`)
 
@@ -1018,9 +1018,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSmoothAngleAngle(p1, p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSmoothAngleAngle(p1, p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} SAA ${p(p1)} ${p(p2)} ${p(p3)} E ${p(p4)}`)
 
@@ -1061,9 +1061,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 165 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSmoothAngleAngle(p1, p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSmoothAngleAngle(p1, p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} SAA ${p(p1)} ${p(p2)} ${p(p3)} E ${p(p4)}`)
 
@@ -1113,9 +1113,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 165 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addSmoothAngleAngle(p1, p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendSmoothAngleAngle(p1, p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} SAA ${p(p1)} ${p(p2)} ${p(p3)} E ${p(p4)}`)
 
@@ -1167,9 +1167,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addAngleAngle(p1, p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendAngleAngle(p1, p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} AA ${p(p1)} ${p(p2)} ${p(p3)} E ${p(p4)}`)
 
@@ -1203,9 +1203,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addAngleAngle(p1, p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendAngleAngle(p1, p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} AA ${p(p1)} ${p(p2)} ${p(p3)} E ${p(p4)}`)
 
@@ -1253,9 +1253,9 @@ describe("EditTool", function () {
                     const p5 = { x: 55, y: 65 }
 
                     const path = new PathShape()
-                    path.addEdge(p0)
-                    path.addAngleAngle(p1, p2, p3)
-                    path.addEdge(p4)
+                    path.appendEdge(p0)
+                    path.appendAngleAngle(p1, p2, p3)
+                    path.appendEdge(p4)
                     scene.addShape(path)
                     expect(path.toInternalString()).to.equal(`E ${p(p0)} AA ${p(p1)} ${p(p2)} ${p(p3)} E ${p(p4)}`)
 

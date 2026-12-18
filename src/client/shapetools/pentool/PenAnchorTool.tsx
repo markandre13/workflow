@@ -90,7 +90,7 @@ export class PenAnchorTool extends Tool {
                 if (shape.types[idxType] === AnchorType.CLOSE) {
                     break
                 }
-                let pos = shape.pos(idxType, idxValue)
+                let pos = shape.getAnchorPos(idxType, idxValue)
                 if (shape.matrix !== undefined) {
                     pos = shape.matrix.transformPoint(pos)
                 }
@@ -101,7 +101,7 @@ export class PenAnchorTool extends Tool {
                     setCursor(anchor.element, Cursor.DEL_ANCHOR)
                 }
 
-                idxValue += shape.length(idxType)
+                idxValue += shape.lengthOfSegment(idxType)
             }
         }
 

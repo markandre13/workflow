@@ -22,8 +22,8 @@ describe("Path shows its stroke ends when they change", () => {
         const layer = document.createElementNS("http://www.w3.org/2000/svg", "g")
         document.body.append(layer)
         const path = new PathShape()
-        path.addEdge({ x: 10, y: 20 })
-        path.addEdge({ x: 100, y: 20 })
+        path.appendEdge({ x: 10, y: 20 })
+        path.appendEdge({ x: 100, y: 20 })
         const raw = path.getPath()
 
         const plain = path.updateSVG(raw, layer, undefined)
@@ -95,8 +95,8 @@ describe("stroke ends follow the selection", () => {
         editor.setModel(model)
 
         const shape = new PathShape()
-        shape.addEdge({ x: 10, y: 20 })
-        shape.addEdge({ x: 100, y: 20 })
+        shape.appendEdge({ x: 10, y: 20 })
+        shape.appendEdge({ x: 100, y: 20 })
         shape.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         shape.setAttributeValue(AttributeType.STROKE_END, StrokeEndType.SIMPLE)
         editor.addShape(shape)
@@ -134,8 +134,8 @@ describe("stroke ends follow the selection", () => {
         editor.setModel(model)
 
         const first = new PathShape()
-        first.addEdge({ x: 10, y: 20 })
-        first.addEdge({ x: 100, y: 20 })
+        first.appendEdge({ x: 10, y: 20 })
+        first.appendEdge({ x: 100, y: 20 })
         const second = rectangle()
         first.setAttributeValue(AttributeType.STROKE_START, StrokeEndType.FILLED)
         editor.addShape(first)
