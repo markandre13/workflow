@@ -97,74 +97,110 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         }
     }
 
+    /**
+     * insert an anchor into the segment nearest to pt
+     */
     insertAnchorNear(pt: PointLike) {
-
+        //
+        // use Path to find out where to insert the anchor
+        //
         const path = this.getPath()
-        const r = path.pointNear(pt)
-        if (r === undefined) {
+        const nearestPointOnPath = path.pointNear(pt)
+        if (nearestPointOnPath === undefined) {
             return
         }
-        if (r.segment === 0) {
-            throw Error('yikes')
+        // pointNear() reports the zero length line back to the start point after the last segment
+        if (nearestPointOnPath.segment >= this.types.length) {
+            return
         }
 
-        // convert Path's segment to PathShapes idxType and idxValue with 
-        // 0 indicating the start of the segment and 1 the end of the segment
-        const idxType0 = r.segment-1
-        let idxValue0 = 0
-        for(let i=0; i<idxType0; ++i) {
-            idxValue0 += this.lengthOfType(this.types[i])
-        }
-
-        const idxType1 = r.segment
-        const idxValue1 = idxValue0 + this.lengthOfType(idxType0)
-
+        //
+        // convert nearestPointOnPath to values suitable for PathShape's path representation
+        // (idxType0/idxValue0 as start of segment and idxType1/idxValue1 its end)
+        //
+        const idxType0 = nearestPointOnPath.segment - 1
         const type0 = this.types[idxType0]
-        const type1 = this.types[idxType1]
+        let idxValue0 = 0
+        for (let i = 0; i < idxType0; ++i) {
+            idxValue0 += this.lengthOfSegment(i)
+        }
 
-        // when both sides of the segment are edges, the segment is a line
-        // insert a single point
+        const idxType1 = nearestPointOnPath.segment
+        const idxValue1 = idxValue0 + this.lengthOfSegment(idxType0)
+        // the segment closing the path ends at the first anchor
+        const closing = this.types[idxType1] === AnchorType.CLOSE
+        const type1 = closing ? this.types[0] : this.types[idxType1]
+        const idxTypeEnd = closing ? 0 : idxType1
+        const idxValueEnd = closing ? 0 : idxValue1
+
+        // a point on an existing anchor would only duplicate it
+        const p0 = this.getAnchorPos(idxType0, idxValue0)
+        const p3 = this.getAnchorPos(idxTypeEnd, idxValueEnd)
+        const epsilon = 1e-3
+        const isAt = (a: PointLike, b: PointLike) => Math.hypot(a.x - b.x, a.y - b.y) < epsilon
+        if (isAt(nearestPointOnPath.point, p0) || isAt(nearestPointOnPath.point, p3)) {
+            return
+        }
+
+        //
+        // when the segment is a line, insert a single edge anchor
+        //
         if (
-            (type0 === AnchorType.ANCHOR_EDGE || type0 == AnchorType.ANCHOR_ANGLE_EDGE)
+            (type0 === AnchorType.ANCHOR_EDGE || type0 === AnchorType.ANCHOR_ANGLE_EDGE)
             &&
-            (type1 === AnchorType.ANCHOR_EDGE || type1 == AnchorType.ANCHOR_EDGE_ANGLE)
+            (type1 === AnchorType.ANCHOR_EDGE || type1 === AnchorType.ANCHOR_EDGE_ANGLE)
         ) {
-            // FIXME: positions!!!
-            this.types.splice(1, 0, AnchorType.ANCHOR_EDGE)
-            this.values.splice(4, 0, r.point.x, r.point.y)
+            this.types.splice(idxType1, 0, AnchorType.ANCHOR_EDGE)
+            this.values.splice(idxValue1, 0, nearestPointOnPath.point.x, nearestPointOnPath.point.y)
+            return
         }
 
-        // extract the segment found in PathShape into a cubic bezier
-        const bezier: PointLike[] = []
+        //
+        // the segment is a cubic bezier: p0 -> p1 (forward handle of anchor 0) -> p2 (backward handle of anchor 1) -> p3
+        //
+        let p1: PointLike
         switch (type0) {
-            case AnchorType.ANCHOR_EDGE_ANGLE:
-                bezier.push(
-                    { x: this.values[idxValue0+0], y: this.values[idxValue0+1] },
-                    { x: this.values[idxValue0+2], y: this.values[idxValue0+3] },
-                )
-                break
-            default:
-                throw Error(`yikes: get segment ${r.segment} 1st anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
-        }
-        switch (type1) {
+            case AnchorType.ANCHOR_EDGE:
             case AnchorType.ANCHOR_ANGLE_EDGE:
-                bezier.push(
-                    { x: this.values[idxValue1+0], y: this.values[idxValue1+1] },
-                    { x: this.values[idxValue1+2], y: this.values[idxValue1+3] },
-                )
+                p1 = p0
+                break
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+                p1 = { x: this.values[idxValue0 + 2], y: this.values[idxValue0 + 3] }
+                break
+            case AnchorType.ANCHOR_ANGLE_ANGLE:
+            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+                p1 = { x: this.values[idxValue0 + 4], y: this.values[idxValue0 + 5] }
+                break
+            case AnchorType.ANCHOR_SYMMETRIC:
+                p1 = mirrorPoint(p0, { x: this.values[idxValue0], y: this.values[idxValue0 + 1] })
                 break
             default:
-                throw Error(`yikes: get segment ${r.segment} 2nd anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
+                throw Error(`insertAnchorNear(): unsupported anchor type ${AnchorType[type0]}`)
+        }
+        let p2: PointLike
+        switch (type1) {
+            case AnchorType.ANCHOR_EDGE:
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+                p2 = p3
+                break
+            case AnchorType.ANCHOR_ANGLE_EDGE:
+            case AnchorType.ANCHOR_ANGLE_ANGLE:
+            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case AnchorType.ANCHOR_SYMMETRIC:
+                p2 = { x: this.values[idxValueEnd], y: this.values[idxValueEnd + 1] }
+                break
+            default:
+                throw Error(`insertAnchorNear(): unsupported anchor type ${AnchorType[type1]}`)
         }
 
         // divide bezier with De Casteljau's algorithm 3x to get new points
-        const u = r.u
-        const x0 = u * (bezier[1].x - bezier[0].x) + bezier[0].x
-        const y0 = u * (bezier[1].y - bezier[0].y) + bezier[0].y
-        const x1 = u * (bezier[2].x - bezier[1].x) + bezier[1].x
-        const y1 = u * (bezier[2].y - bezier[1].y) + bezier[1].y
-        const x2 = u * (bezier[3].x - bezier[2].x) + bezier[2].x
-        const y2 = u * (bezier[3].y - bezier[2].y) + bezier[2].y
+        const u = nearestPointOnPath.u
+        const x0 = u * (p1.x - p0.x) + p0.x
+        const y0 = u * (p1.y - p0.y) + p0.y
+        const x1 = u * (p2.x - p1.x) + p1.x
+        const y1 = u * (p2.y - p1.y) + p1.y
+        const x2 = u * (p3.x - p2.x) + p2.x
+        const y2 = u * (p3.y - p2.y) + p2.y
 
         const x3 = u * (x1 - x0) + x0
         const y3 = u * (y1 - y0) + y0
@@ -174,27 +210,64 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         const x5 = u * (x4 - x3) + x3
         const y5 = u * (y4 - y3) + y3
 
-        // adjust path to new anchor
-        switch (this.types[r.segment - 1]) {
-            case AnchorType.ANCHOR_EDGE_ANGLE:
-                this.values[idxValue0+2] = x0
-                this.values[idxValue0+3] = y0
+        // adjust anchor 0's forward handle to x0,y0 (the left half of the split segment)
+        switch (type0) {
+            case AnchorType.ANCHOR_EDGE:
+                this.types[idxType0] = AnchorType.ANCHOR_EDGE_ANGLE
+                this.values.splice(idxValue0 + 2, 0, x0, y0)
                 break
-            default:
-                throw Error(`yikes: set segment ${r.segment} 1st anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
-        }
-
-        switch (this.types[r.segment]) {
             case AnchorType.ANCHOR_ANGLE_EDGE:
-                this.values[idxValue1+0] = x2
-                this.values[idxValue1+1] = y2
+                this.types[idxType0] = AnchorType.ANCHOR_ANGLE_ANGLE
+                this.values.splice(idxValue0 + 4, 0, x0, y0)
                 break
-            default:
-                throw Error(`yikes: set segment ${r.segment} 2nd anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+                this.values[idxValue0 + 2] = x0
+                this.values[idxValue0 + 3] = y0
+                break
+            case AnchorType.ANCHOR_ANGLE_ANGLE:
+            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+                this.values[idxValue0 + 4] = x0
+                this.values[idxValue0 + 5] = y0
+                break
+            case AnchorType.ANCHOR_SYMMETRIC:
+                this.types[idxType0] = AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE
+                this.values.splice(idxValue0 + 4, 0, x0, y0)
+                break
         }
 
+        // insert the new anchor
+        const idxValueNew = idxValue0 + this.lengthOfSegment(idxType0)
         this.types.splice(idxType1, 0, AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE)
-        this.values.splice(idxValue1, 0, x3, y3, x5, y5, x4, y4)
+        this.values.splice(idxValueNew, 0, x3, y3, x5, y5, x4, y4)
+
+        // adjust anchor 1's backward handle to x2,y2 (the right half of the split segment)
+        // the path's first anchor is at the start of the values when closing
+        const idxTypeAnchor1 = closing ? 0 : idxType1 + 1
+        const idxValueAnchor1 = closing ? 0 : idxValueNew + 6
+        switch (type1) {
+            case AnchorType.ANCHOR_EDGE:
+                this.types[idxTypeAnchor1] = AnchorType.ANCHOR_ANGLE_EDGE
+                this.values.splice(idxValueAnchor1, 0, x2, y2)
+                break
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+                this.types[idxTypeAnchor1] = AnchorType.ANCHOR_ANGLE_ANGLE
+                this.values.splice(idxValueAnchor1, 0, x2, y2)
+                break
+            case AnchorType.ANCHOR_ANGLE_EDGE:
+            case AnchorType.ANCHOR_ANGLE_ANGLE:
+            case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+                this.values[idxValueAnchor1] = x2
+                this.values[idxValueAnchor1 + 1] = y2
+                break
+            case AnchorType.ANCHOR_SYMMETRIC: {
+                // keep the forward handle which was implicitly the mirror of the backward handle
+                const forward = mirrorPoint(p3, p2)
+                this.types[idxTypeAnchor1] = AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE
+                this.values[idxValueAnchor1] = x2
+                this.values[idxValueAnchor1 + 1] = y2
+                this.values.splice(idxValueAnchor1 + 4, 0, forward.x, forward.y)
+            } break
+        }
     }
 
     //
