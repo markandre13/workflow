@@ -411,7 +411,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             throw Error(`shape.Path.changeEdgeAngleToAngleAngle(): anchor is not edge-angle ${shape.AnchorType[this.types[index]]}`)
         }
         this.types[index] = shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE
-        this.values = [beforeAnchor.x, beforeAnchor.y].concat(this.values)
+        this.values.unshift(beforeAnchor.x, beforeAnchor.y)
         this.values[4] = afterAnchor.x
         this.values[5] = afterAnchor.y
     }
@@ -441,7 +441,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             throw Error(`shape.Path.changeEdgeAngleToAngleAngle(): anchor is not edge ${shape.AnchorType[this.types[index]]}`)
         }
         this.types[index] = shape.AnchorType.ANCHOR_ANGLE_EDGE
-        this.values = [p0.x, p0.y].concat(this.values)
+        this.values.unshift(p0.x, p0.y)
     }
     changeEdgeAngleToAngleAngle(index: number, p0: PointLike) {
         if (index !== 0) {
@@ -454,7 +454,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             throw Error(`shape.Path.changeEdgeAngleToAngleAngle(): anchor is not edge-angle ${shape.AnchorType[this.types[index]]}`)
         }
         this.types[index] = shape.AnchorType.ANCHOR_ANGLE_ANGLE
-        this.values = [p0.x, p0.y].concat(this.values)
+        this.values.unshift(p0.x, p0.y)
     }
 
     override getPath(): Path {
