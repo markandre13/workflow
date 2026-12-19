@@ -97,8 +97,108 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         }
     }
 
+    insertAnchorNear(pt: PointLike) {
+
+        const path = this.getPath()
+        const r = path.pointNear(pt)
+        if (r === undefined) {
+            return
+        }
+        if (r.segment === 0) {
+            throw Error('yikes')
+        }
+
+        // convert Path's segment to PathShapes idxType and idxValue with 
+        // 0 indicating the start of the segment and 1 the end of the segment
+        const idxType0 = r.segment-1
+        let idxValue0 = 0
+        for(let i=0; i<idxType0; ++i) {
+            idxValue0 += this.lengthOfType(this.types[i])
+        }
+
+        const idxType1 = r.segment
+        const idxValue1 = idxValue0 + this.lengthOfType(idxType0)
+
+        const type0 = this.types[idxType0]
+        const type1 = this.types[idxType1]
+
+        // when both sides of the segment are edges, the segment is a line
+        // insert a single point
+        if (
+            (type0 === AnchorType.ANCHOR_EDGE || type0 == AnchorType.ANCHOR_ANGLE_EDGE)
+            &&
+            (type1 === AnchorType.ANCHOR_EDGE || type1 == AnchorType.ANCHOR_EDGE_ANGLE)
+        ) {
+            // FIXME: positions!!!
+            this.types.splice(1, 0, AnchorType.ANCHOR_EDGE)
+            this.values.splice(4, 0, r.point.x, r.point.y)
+        }
+
+        // extract the segment found in PathShape into a cubic bezier
+        const bezier: PointLike[] = []
+        switch (type0) {
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+                bezier.push(
+                    { x: this.values[idxValue0+0], y: this.values[idxValue0+1] },
+                    { x: this.values[idxValue0+2], y: this.values[idxValue0+3] },
+                )
+                break
+            default:
+                throw Error(`yikes: get segment ${r.segment} 1st anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
+        }
+        switch (type1) {
+            case AnchorType.ANCHOR_ANGLE_EDGE:
+                bezier.push(
+                    { x: this.values[idxValue1+0], y: this.values[idxValue1+1] },
+                    { x: this.values[idxValue1+2], y: this.values[idxValue1+3] },
+                )
+                break
+            default:
+                throw Error(`yikes: get segment ${r.segment} 2nd anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
+        }
+
+        // divide bezier with De Casteljau's algorithm 3x to get new points
+        const u = r.u
+        const x0 = u * (bezier[1].x - bezier[0].x) + bezier[0].x
+        const y0 = u * (bezier[1].y - bezier[0].y) + bezier[0].y
+        const x1 = u * (bezier[2].x - bezier[1].x) + bezier[1].x
+        const y1 = u * (bezier[2].y - bezier[1].y) + bezier[1].y
+        const x2 = u * (bezier[3].x - bezier[2].x) + bezier[2].x
+        const y2 = u * (bezier[3].y - bezier[2].y) + bezier[2].y
+
+        const x3 = u * (x1 - x0) + x0
+        const y3 = u * (y1 - y0) + y0
+        const x4 = u * (x2 - x1) + x1
+        const y4 = u * (y2 - y1) + y1
+
+        const x5 = u * (x4 - x3) + x3
+        const y5 = u * (y4 - y3) + y3
+
+        // adjust path to new anchor
+        switch (this.types[r.segment - 1]) {
+            case AnchorType.ANCHOR_EDGE_ANGLE:
+                this.values[idxValue0+2] = x0
+                this.values[idxValue0+3] = y0
+                break
+            default:
+                throw Error(`yikes: set segment ${r.segment} 1st anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
+        }
+
+        switch (this.types[r.segment]) {
+            case AnchorType.ANCHOR_ANGLE_EDGE:
+                this.values[idxValue1+0] = x2
+                this.values[idxValue1+1] = y2
+                break
+            default:
+                throw Error(`yikes: set segment ${r.segment} 2nd anchor has unsupported type ${AnchorType[this.types[r.segment]]}`)
+        }
+
+        this.types.splice(idxType1, 0, AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE)
+        this.values.splice(idxValue1, 0, x3, y3, x5, y5, x4, y4)
+    }
+
     //
-    // Append Anchors
+    // Append Anchors (TODO: these seem to be only used by the tests? if so, move out?)
     //
     appendEdge(p0: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_EDGE)
@@ -111,7 +211,6 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     appendAngleEdge(p0: PointLike, p1: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_ANGLE_EDGE)
         this.values.push(p0.x, p0.y, p1.x, p1.y)
-
     }
     appendSymmetric(p0: PointLike, p1: PointLike) {
         this.types.push(shape.AnchorType.ANCHOR_SYMMETRIC)
@@ -130,6 +229,9 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         this.types.push(shape.AnchorType.CLOSE)
     }
 
+    //
+    // the following methods seem only to be used by the PenCreateTool?
+    //
     changeEdgeToSymmetric(backwardHandle: PointLike) {
         if (this.types.length === 0)
             throw Error(`shape.Path.changeEdgeToSymmetric(): shape is empty`)
@@ -212,7 +314,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             throw Error(`shape.Path.changeEdgeToEdgeAngle(): last anchor is not an edge`)
         }
         this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_EDGE_ANGLE
-        this.values.push(p0.x,p0.y)
+        this.values.push(p0.x, p0.y)
     }
     changeAngleEdgeToSymmetric() {
         if (this.types.length === 1) // FIXME: hack not reflected in method name
@@ -633,25 +735,30 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     toInternalString() {
         let d = ""
         let idxValue = 0
+
+        const n = () => {
+            return Math.round(this.values[idxValue++]*100)/100
+        }
+
         for (let idxType = 0; idxType < this.types.length; ++idxType) {
             switch (this.types[idxType]) {
                 case shape.AnchorType.ANCHOR_EDGE:
-                    d += `E ${this.values[idxValue++]} ${this.values[idxValue++]} `
+                    d += `E ${n()} ${n()} `
                     break
                 case shape.AnchorType.ANCHOR_EDGE_ANGLE:
-                    d += `EA ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} `
+                    d += `EA ${n()} ${n()} ${n()} ${n()} `
                     break
                 case shape.AnchorType.ANCHOR_ANGLE_EDGE:
-                    d += `AE ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} `
+                    d += `AE ${n()} ${n()} ${n()} ${n()} `
                     break
                 case shape.AnchorType.ANCHOR_SYMMETRIC:
-                    d += `S ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} `
+                    d += `S ${n()} ${n()} ${n()} ${n()} `
                     break
                 case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
-                    d += `SAA ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} `
+                    d += `SAA ${n()} ${n()} ${n()} ${n()} ${n()} ${n()} `
                     break
                 case shape.AnchorType.ANCHOR_ANGLE_ANGLE:
-                    d += `AA ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} ${this.values[idxValue++]} `
+                    d += `AA ${n()} ${n()} ${n()} ${n()} ${n()} ${n()} `
                     break
                 case shape.AnchorType.CLOSE:
                     d += `Z `

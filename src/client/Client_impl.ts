@@ -19,23 +19,23 @@
 // import { AccountPreferences } from "./AccountPreferences"
 
 import { ORB } from "corba.js"
-import * as inf from "shared/workflow"
+import { Server, AttributeType } from "shared/workflow"
 
-import { RectangleShape } from "./shapes/RectangleShape";
-import { CircleShape } from "./shapes/CircleShape";
+import { RectangleShape } from "./shapes/RectangleShape"
+import { CircleShape } from "./shapes/CircleShape"
 
-import { ArrangeTool } from "./shapetools/ArrangeTool";
-import { HTMLTextTool } from "./shapetools/HTMLTextTool";
-import { PenTool } from "./shapetools/pentool/PenTool";
-import { ShapeTool } from "./shapetools/ShapeTool";
-import { TextTool } from "./shapetools/TextTool";
+import { ArrangeTool } from "./shapetools/ArrangeTool"
+import { HTMLTextTool } from "./shapetools/HTMLTextTool"
+import { PenTool } from "./shapetools/pentool/PenTool"
+import { ShapeTool } from "./shapetools/ShapeTool"
+import { TextTool } from "./shapetools/TextTool"
 import { ToolModel } from "./shapetools/ToolModel"
 
 import { BoardModel } from "./BoardModel"
 import { BoardListener_impl } from "./BoardListener_impl"
 import { LocalDrawingModel } from "./shapeeditor/LocalDrawingModel"
 
-import { DrawingModel } from "client/shapeeditor/DrawingModel";
+import { DrawingModel } from "client/shapeeditor/DrawingModel"
 
 import { homeScreen } from "client/view/pages/homescreen"
 import { ShapeAttributes } from "./app/ShapeAttributes"
@@ -51,6 +51,7 @@ import { DocumentSettingsDialog } from "./view/dialogs/DocumentSettingsDialog"
 import { DocumentSettings } from "./app/DocumentSettings"
 import { EditTool } from "./shapetools/edittool/EditTool"
 import { Client_skel } from "shared/workflow_skel"
+import { PathShape } from "./shapes/PathShape"
 
 namespace dom {
     export function erase(n: Element): void {
@@ -74,9 +75,9 @@ namespace dom {
 }
 
 export class Client_impl extends Client_skel {
-    server: inf.Server | undefined
+    server: Server | undefined
 
-    constructor(orb: ORB, server?: inf.Server) {
+    constructor(orb: ORB, server?: Server) {
         super(orb)
         if (server !== undefined) {
             this.server = server
@@ -150,7 +151,7 @@ export class Client_impl extends Client_skel {
         // let homeScreen = dom.instantiateTemplate('homeScreen')
         // msg.board.socket = msg.socket
 
-        dom.erase(document.body)
+        // dom.erase(document.body)
         // homeScreen.appendTo(document.body)
         // dom.add(document.body, homeScreen)
 
@@ -191,56 +192,162 @@ export class Client_impl extends Client_skel {
         let model = new LocalDrawingModel()
         let layer = new Layer()
 
-        try {
-            const db = await xdb.openDatabase("workflow2", 1, (event: IDBVersionChangeEvent) => {
-                const db = (event.target as IDBOpenDBRequest).result
-                if (event.oldVersion < 1) {
-                    console.log(`IndexedDB: update to version 1`)
-                    db.createObjectStore("document", { keyPath: "name" })
-                } else {
-                    console.log(`IndexedDB: no update required. on version 1`)
-                }
-            })
-            const page = await xdb.get(db, "document", "Untitled.wf") as { name: string, content: ArrayBuffer }
+        if (true) {
 
-            if (page === undefined) {
-                console.log("CREATE INITIAL PAGE")
-                await xdb.add(db, "document", { name: "Untitled.wf", content: new ArrayBuffer(0) })
-            } else {
-                console.log("FOUND PREVIOUS PAGE")
-                // console.log(page)
-                if (page.content.byteLength > 0) {
-                    try {
-                        const layer2 = this._orb.deserialize(page.content) as Layer
-                        layer.data = layer2.data
+            try {
+                const db = await xdb.openDatabase("workflow2", 1, (event: IDBVersionChangeEvent) => {
+                    const db = (event.target as IDBOpenDBRequest).result
+                    if (event.oldVersion < 1) {
+                        console.log(`IndexedDB: update to version 1`)
+                        db.createObjectStore("document", { keyPath: "name" })
+                    } else {
+                        console.log(`IndexedDB: no update required. on version 1`)
                     }
-                    catch (error) {
-                        console.log(`Failed to deserialize 'Untitled.wf': ${error}`)
+                })
+                const page = await xdb.get(db, "document", "Untitled.wf") as { name: string, content: ArrayBuffer }
+
+                if (page === undefined) {
+                    console.log("CREATE INITIAL PAGE")
+                    await xdb.add(db, "document", { name: "Untitled.wf", content: new ArrayBuffer(0) })
+                } else {
+                    console.log("FOUND PREVIOUS PAGE")
+                    // console.log(page)
+                    if (page.content.byteLength > 0) {
+                        try {
+                            const layer2 = this._orb.deserialize(page.content) as Layer
+                            layer.data = layer2.data
+                        }
+                        catch (error) {
+                            console.log(`Failed to deserialize 'Untitled.wf': ${error}`)
+                        }
                     }
                 }
+                model.signal.add(() => {
+                    console.log("SAVE")
+                    xdb.put(db, "document", { name: "Untitled.wf", content: this._orb.serialize(layer) })
+                })
             }
-            model.signal.add(() => {
-                console.log("SAVE")
-                xdb.put(db, "document", { name: "Untitled.wf", content: this._orb.serialize(layer) })
-            })
-        }
-        catch (error) {
-            console.log(`Failed to access workflow's IndexedDB: ${error}`)
-            console.log(error)
-            console.log(`Deleting IndexedDB`)
-            await xdb.deleteDatabase("workflow")
-            await xdb.deleteDatabase("workflow2")
+            catch (error) {
+                console.log(`Failed to access workflow's IndexedDB: ${error}`)
+                console.log(error)
+                console.log(`Deleting IndexedDB`)
+                await xdb.deleteDatabase("workflow")
+                await xdb.deleteDatabase("workflow2")
+            }
+        } else {
+            function test1() {
+                const graph = `
+
+                200
+
+                300     p1             p3
+                        |              |
+                400      |              |
+                        |              |
+                500     p0             p4           
+                        
+                    0   100  200  300  400  500  600  700  800
+                `
+                const p0 = { x: 100, y: 500 }
+                const p1 = { x: 100, y: 300 }
+                const p2 = { x: 400, y: 300 }
+                const p3 = { x: 400, y: 500 }
+                const path0 = new PathShape()
+                path0.appendEdgeAngle(p0, p1)
+                path0.appendAngleEdge(p2, p3)
+
+                path0.setAttributeValue(AttributeType.STROKE_RGBA, { r: 0, g: 0, b: 0, a: 255 })
+                path0.setAttributeValue(AttributeType.STROKE_WIDTH, 1)
+
+                const path1 = new PathShape()
+                path1.appendEdgeAngle(p0, p1)
+                path1.appendAngleEdge(p2, p3)
+
+                path1.setAttributeValue(AttributeType.STROKE_RGBA, { r: 255, g: 128, b: 0, a: 255 })
+                path1.setAttributeValue(AttributeType.STROKE_WIDTH, 1)
+
+                const pt = { x: 200.5, y: 355.5 }
+
+                path1.insertAnchorNear(pt)
+
+                console.log(path0.toInternalString())
+                console.log(path1.toInternalString())
+
+                const r = new RectangleShape({ id: 2, origin: pt, size: { width: 3, height: 3 } })
+                r.setAttributeValue(AttributeType.STROKE_WIDTH, 1)
+                r.setAttributeValue(AttributeType.STROKE_RGBA, { r: 255, g: 128, b: 0, a: 255 })
+                r.setAttributeValue(AttributeType.FILL_RGBA, { r: 255, g: 128, b: 0, a: 255 })
+
+                // M 100 500 C 100 300 400 300 400 500
+                // console.log(path.toPathString())
+
+                model.add(layer, path0)
+                model.add(layer, path1)
+                model.add(layer, r)
+            }
+
+            function test2() {
+                const graph = `
+
+                200
+
+                300     p2             p3
+                        |              |
+                400     |              |
+                        |              |
+                500     p1             p4
+                
+                600
+
+                700     p0
+                        
+                    0   100  200  300  400  500  600  700  800
+                `
+                const p0 = { x: 100, y: 700 }
+                const p1 = { x: 100, y: 500 }
+                const p2 = { x: 100, y: 300 }
+                const p3 = { x: 400, y: 300 }
+                const p4 = { x: 400, y: 500 }
+                const path0 = new PathShape()
+                path0.appendEdge(p0)
+                path0.appendEdgeAngle(p1, p2)
+                path0.appendAngleEdge(p3, p4)
+
+                path0.setAttributeValue(AttributeType.STROKE_RGBA, { r: 0, g: 0, b: 0, a: 255 })
+                path0.setAttributeValue(AttributeType.STROKE_WIDTH, 1)
+
+                const path1 = new PathShape()
+                path1.appendEdge(p0)
+                path1.appendEdgeAngle(p1, p2)
+                path1.appendAngleEdge(p3, p4)
+
+                path1.setAttributeValue(AttributeType.STROKE_RGBA, { r: 255, g: 128, b: 0, a: 255 })
+                path1.setAttributeValue(AttributeType.STROKE_WIDTH, 1)
+
+                const pt = { x: 200.5, y: 355.5 }
+
+                path1.insertAnchorNear(pt)
+
+                console.log(path0.toInternalString())
+                console.log(path1.toInternalString())
+
+                const r = new RectangleShape({ id: 2, origin: pt, size: { width: 3, height: 3 } })
+                r.setAttributeValue(AttributeType.STROKE_WIDTH, 1)
+                r.setAttributeValue(AttributeType.STROKE_RGBA, { r: 255, g: 128, b: 0, a: 255 })
+                r.setAttributeValue(AttributeType.FILL_RGBA, { r: 255, g: 128, b: 0, a: 255 })
+
+                // M 100 500 C 100 300 400 300 400 500
+                // console.log(path.toPathString())
+
+                model.add(layer, path0)
+                model.add(layer, path1)
+                model.add(layer, r)
+            }
+
+            test2()
         }
 
         model.layers.push(layer)
-
-        // const r = new RectangleShape({ id: 1, origin: { x: 50.5, y: 70.5 }, size: { width: 80, height: 20 } })
-        // r.stroke = "#000"
-        // r.strokeWidth = 1
-        // r.fill = "#f80"
-        // model.add(layer.id, r)
-
-        // bindModel("board", model)
 
         // FIXME: move into shape editor?
         action("file|export", () => {

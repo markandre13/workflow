@@ -25,7 +25,7 @@ import { NearestPoint2Segment } from "shared/geometry/NearestPoint2Segment"
 import { curveBounds } from "shared/geometry/curveBounds"
 import { pointPlusSize } from "shared/geometry"
 import { pointInPath } from "shared/geometry/pointInPath"
-import { nearestPointOnCurve2 } from "shared/geometry/nearestPointOnCurve"
+import { nearestPointOnCurve } from "shared/geometry/nearestPointOnCurve"
 import { NearestPoint2Path } from "shared/geometry/NearestPoint2Path"
 
 interface CloseSegment {
@@ -139,7 +139,7 @@ export class Path extends AbstractPath {
                 case "C":
                     p0 = p1
                     p1 = { x: entry.values[4], y: entry.values[5] }
-                    nearestPoint = nearestPointOnCurve2(
+                    nearestPoint = nearestPointOnCurve(
                         point, [
                         p0,
                         { x: entry.values[0], y: entry.values[1] },

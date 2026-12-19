@@ -2,15 +2,6 @@ import { pointMinusPoint, pointMultiplyNumber, dot, squaredLength } from "../geo
 import { NearestPoint2Segment } from "./NearestPoint2Segment"
 import { PointLike } from "./Point"
 
-// NOTE: try to use the one from toad2/fischland/fpath.cc and change it to take a minimum distance at which to abort?
-
-//
-// "Solving the Nearest Point-on-Curve Problem" and "A Bezier Curve-Based Root-Finder"
-// by Philip J. Schneider
-// from "Graphics Gems", Academic Press, 1990
-//
-// derived from https://github.com/erich666/GraphicsGems/blob/master/gems/NearestPoint.c
-//
 function ldexp(mantissa: number, exponent: number) {
     var steps = Math.min(3, Math.ceil(Math.abs(exponent) / 1023))
     var result = mantissa
@@ -26,20 +17,19 @@ const DEGREE = 3                          // Cubic Bezier curve
 const W_DEGREE = 5                        // Degree of eqn to find roots of
 
 /**
- * Compute the parameter value of the point on a Bezier
- * curve segment closest to some arbtitrary, user-input point.
- * Return the point on the curve at that parameter value.
+ * Find point on cubic bezier path segment V nearest to a given point P
  * 
- * @param P The user-supplied point
- * @param V Control points of cubic Bezier
- * @returns 
+ * based on
+ * 
+ * "Solving the Nearest Point-on-Curve Problem" and "A Bezier Curve-Based Root-Finder"
+ * by Philip J. Schneider, "Graphics Gems", Academic Press, 1990
+ * 
+ * https://github.com/erich666/GraphicsGems/blob/master/gems/NearestPoint.c
+ * 
+ * with corrections from James Walker, jw@jwwalker.com, to ControlPolygonFlatEnough().
+ * (see full comment at isControlPolygonFlatEnough() below)
  */
-export function nearestPointOnCurve(P: PointLike, V: PointLike[]): PointLike
-{
-    return nearestPointOnCurve2(P, V).point
-}
-
-export function nearestPointOnCurve2(P: PointLike, V: PointLike[]): NearestPoint2Segment
+export function nearestPointOnCurve(P: PointLike, V: PointLike[]): NearestPoint2Segment
 {
     //  possible roots
     const t_candidate = new Array<number>(W_DEGREE)

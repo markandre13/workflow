@@ -1,5 +1,5 @@
 import { expect } from "chai"
-import { nearestPointOnCurve, nearestPointOnCurve2 } from "shared/geometry/nearestPointOnCurve"
+import { nearestPointOnCurve } from "shared/geometry/nearestPointOnCurve"
 
 describe("geometry", function () {
     it("nearestPointOnCurve2 matches brute force", function () {
@@ -25,7 +25,7 @@ describe("geometry", function () {
                 const y = mt * mt * mt * curve[0].y + 3 * mt * mt * t * curve[1].y + 3 * mt * t * t * curve[2].y + t * t * t * curve[3].y
                 bruteDist = Math.min(bruteDist, Math.hypot(p.x - x, p.y - y))
             }
-            const r = nearestPointOnCurve2(p, curve)
+            const r = nearestPointOnCurve(p, curve)
             expect(r.distance).to.be.closeTo(Math.hypot(p.x - r.point.x, p.y - r.point.y), 1e-9)
             expect(r.distance).to.be.closeTo(bruteDist, 1e-3)
         }

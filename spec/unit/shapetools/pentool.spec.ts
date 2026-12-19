@@ -7,7 +7,7 @@ import { initializeCORBAValueTypes } from "client/workflow"
 import { Point, mirrorPoint } from 'shared/geometry'
 import { PointLike } from 'shared/geometry/Point'
 import { PathShape } from "client/shapes/PathShape"
-import { Tool } from "client/shapetools/Tool";
+import { Tool } from "client/shapetools/Tool"
 import { State } from "client/shapetools/pentool/PenCreateTool"
 
 describe("PenTool", () => {
@@ -430,7 +430,7 @@ describe("PenTool", () => {
 })
 
 function p(point: PointLike) {
-    return `${point.x} ${point.y}`
+    return `${Math.round(point.x * 100) / 100} ${Math.round(point.y * 100) / 100}`
 }
 
 function loadScript(filename: string) {

@@ -146,6 +146,7 @@ export abstract class Shape implements valuetype.Shape {
     abstract getPath(): Path
     /**
      * create/update the shape's SVGElement
+     * 
      * @param path The result from getPath() with transformations being applied.
      * @param parentSVG The SVGElement which will be this SVGElement's parent.
      * @param svg The SVGElement from a former invocation of updateSVG().

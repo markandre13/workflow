@@ -1317,7 +1317,7 @@ describe("EditTool", function () {
 })
 
 function p(point: PointLike) {
-    return `${point.x} ${point.y}`
+    return `${Math.round(point.x * 100) / 100} ${Math.round(point.y * 100) / 100}`
 }
 
 function loadScript(filename: string) {

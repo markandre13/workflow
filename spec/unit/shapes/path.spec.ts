@@ -2,6 +2,7 @@ import { expect } from "chai"
 
 import { PathShape } from "client/shapes/PathShape"
 import { mirrorPoint } from "shared/geometry"
+import { AttributeType } from "shared/workflow"
 
 // E EA AE AA S
 
@@ -22,16 +23,16 @@ import { mirrorPoint } from "shared/geometry"
 // valid last E AE S?
 
 describe("shapes", function () {
-    describe("Path", function () {
-        const p0 = { x: 10, y: 20 }
-        const p1 = { x: 30, y: 40 }
-        const p2 = { x: 50, y: 60 }
-        const p3 = { x: 70, y: 80 }
-        const p4 = { x: 90, y: 100 }
-        const p5 = { x: 110, y: 120 }
-        const p6 = { x: 130, y: 140 }
-        const p9 = { x: 210, y: 220 }
-        describe("create SVG Path", function () {
+    describe("PathShape", function () {
+        describe("toPathString()", function () {
+            const p0 = { x: 10, y: 20 }
+            const p1 = { x: 30, y: 40 }
+            const p2 = { x: 50, y: 60 }
+            const p3 = { x: 70, y: 80 }
+            const p4 = { x: 90, y: 100 }
+            const p5 = { x: 110, y: 120 }
+            const p6 = { x: 130, y: 140 }
+            const p9 = { x: 210, y: 220 }
             describe("first anchor", function () {
                 it("E ...", function () {
                     const path = new PathShape()
@@ -299,7 +300,7 @@ describe("shapes", function () {
                     const m = mirrorPoint(p4, p3)
                     expect(path.toPathString()).to.equal(`M 10 20 C 10 20 30 40 50 60 C 50 60 70 80 90 100 C ${m.x} ${m.y} 210 220 210 220`)
                 })
-                it("... AA S ...", function () { 
+                it("... AA S ...", function () {
                     const path = new PathShape()
                     path.appendEdge(p0)
                     path.appendAngleAngle(p1, p2, p3)
@@ -369,6 +370,24 @@ describe("shapes", function () {
                 //     const m = mirrorPoint(p1, p0)
                 //     expect(path.toPathString()).to.equal(`M 30 40 C ${m.x} ${m.y} 210 220 210 220`)
                 // })
+            })
+        })
+        describe("insertAnchorNear()", () => {
+            it("EA AE", () => {
+                const p0 = { x: 100, y: 700 }
+                const p1 = { x: 100, y: 500 }
+                const p2 = { x: 100, y: 300 }
+                const p3 = { x: 400, y: 300 }
+                const p4 = { x: 400, y: 500 }
+                const path = new PathShape()
+                path.appendEdge(p0)
+                path.appendEdgeAngle(p1, p2)
+                path.appendAngleEdge(p3, p4)
+
+                const pt = { x: 200.5, y: 355.5 }
+                path.insertAnchorNear(pt)
+
+                expect(path.toInternalString()).to.equal("E 100 700 EA 100 500 100 422.11 SAA 145.5 374.55 201.07 357.33 288.17 330.34 AE 400 377.89 400 500")
             })
         })
     })
