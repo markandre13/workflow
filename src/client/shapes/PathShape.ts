@@ -40,8 +40,12 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             super(init)
             value.shape.initPath(this, init)
         }
-        this.setAttributeValue(AttributeType.STROKE_RGBA, parseColor("#000")!)
     }
+
+    /**
+     * 
+     * @returns true when the path is closed
+     */
     isClosed() {
         return this.types.includes(AnchorType.CLOSE)
     }
