@@ -17,7 +17,10 @@ import { ScaleItem } from "./ScaleItem"
  * zoom of the editor, so the decoration looks the same at every zoom.
  */
 export class Decoration {
-    private readonly items = new Set<Item>();
+    private readonly items = new Set<Item>()
+
+    private _insideAnchor?: AnchorItem
+    get insideAnchor() { return this._insideAnchor }
 
     constructor(public readonly decorations: SVGGElement, private zoom: number) { }
 
@@ -29,7 +32,10 @@ export class Decoration {
     }
 
     anchor(p: PointLike): AnchorItem {
-        return this.append(new AnchorItem(this, p))
+        const anchor = this.append(new AnchorItem(this, p))
+        anchor.element.onpointerenter = () => this._insideAnchor = anchor
+        anchor.element.onpointerleave = () => this._insideAnchor = undefined
+        return anchor
     }
 
     handle(p: PointLike): HandleItem {

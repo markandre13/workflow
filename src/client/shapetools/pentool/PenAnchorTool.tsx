@@ -8,7 +8,6 @@ import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 import { Shape } from "client/shapes/Shape"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry"
-import { AnchorItem } from "client/shapeeditor/decoration/AnchorItem"
 
 enum Cursor {
     DEFAULT,
@@ -59,7 +58,6 @@ function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
 export class PenAnchorTool extends Tool {
 
     cut!: SVGGraphicsElement
-    private insideAnchor?: AnchorItem
 
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
@@ -71,7 +69,6 @@ export class PenAnchorTool extends Tool {
     }
 
     private init(editor: ShapeEditor) {
-        this.insideAnchor = undefined
         editor.outlines.clear()
 
         editor.outlines.createOutlines()
@@ -107,14 +104,6 @@ export class PenAnchorTool extends Tool {
                 }
                 const anchor = editor.decorations.anchor(pos)
 
-                // TODO: this should be part of Decoration
-                anchor.element.onpointerenter = () => {
-                    this.insideAnchor = anchor
-                }
-                anchor.element.onpointerleave = () => {
-                    this.insideAnchor = undefined
-                }
-
                 if (idxType === 0 || idxType === shape.types.length - 1) {
                     setCursor(anchor.element, Cursor.CONTINUE)
                 } else {
@@ -135,7 +124,7 @@ export class PenAnchorTool extends Tool {
     override pointermove(event: EditorPointerEvent): void {
         let cursor = Cursor.READY
 
-        if (this.insideAnchor) {
+        if (event.editor.decorations.insideAnchor) {
             this.cut.style.display = "none"
             return
         }
@@ -155,7 +144,7 @@ export class PenAnchorTool extends Tool {
     }
 
     override pointerdown(event: EditorPointerEvent): void {
-        if (this.insideAnchor) {
+        if (event.editor.decorations.insideAnchor) {
             console.log('ANCHOR ACTION NEEDED')
             return
         }

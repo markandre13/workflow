@@ -8,8 +8,6 @@ import { EditToolEditor } from "./EditToolEditor"
 import { EditToolState } from "./EditToolState"
 import { PathEditor } from "./PathEditor"
 import { Logger } from "toad.js/util/logger/Logger"
-import { SysLogger } from "toad.js/util/logger/SysLogger"
-
 
 let log: Logger
 
