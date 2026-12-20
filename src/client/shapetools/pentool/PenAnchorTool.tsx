@@ -1,13 +1,14 @@
 import { Tool } from "../Tool"
 import { Logger } from "toad.js/util/logger/Logger"
 import { LogLevel } from "toad.js/util/logger/LogLevel"
-import { ShapeEditor } from "client/shapeeditor/ShapeEditor"
+import { Operation, ShapeEditor } from "client/shapeeditor/ShapeEditor"
 import { PathShape } from "client/shapes/PathShape"
 import { AnchorType } from "../edittool/Anchor"
 import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 import { Shape } from "client/shapes/Shape"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry"
+import { AnchorItem } from "client/shapeeditor/decoration/AnchorItem"
 
 enum Cursor {
     DEFAULT,
@@ -58,9 +59,20 @@ function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
 export class PenAnchorTool extends Tool {
 
     cut!: SVGGraphicsElement
+    private insideAnchor?: AnchorItem
 
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
+        this.init(editor)
+    }
+
+    override deactivate(editor: ShapeEditor): void {
+        editor.outlines.clear()
+    }
+
+    private init(editor: ShapeEditor) {
+        this.insideAnchor = undefined
+        editor.outlines.clear()
 
         editor.outlines.createOutlines()
 
@@ -70,7 +82,6 @@ export class PenAnchorTool extends Tool {
         this.cut.setAttributeNS(null, "fill", "none")
         this.cut.style.display = "none"
         editor.outlines.appendChild(this.cut)
-
 
         // create anchors
         // TODO: set cursors and attach additional information to anchors, etc.
@@ -95,6 +106,15 @@ export class PenAnchorTool extends Tool {
                     pos = shape.matrix.transformPoint(pos)
                 }
                 const anchor = editor.decorations.anchor(pos)
+
+                // TODO: this should be part of Decoration
+                anchor.element.onpointerenter = () => {
+                    this.insideAnchor = anchor
+                }
+                anchor.element.onpointerleave = () => {
+                    this.insideAnchor = undefined
+                }
+
                 if (idxType === 0 || idxType === shape.types.length - 1) {
                     setCursor(anchor.element, Cursor.CONTINUE)
                 } else {
@@ -112,13 +132,49 @@ export class PenAnchorTool extends Tool {
         </>)
     }
 
-    override deactivate(editor: ShapeEditor): void {
-        editor.outlines.removeChild(this.cut)
-    }
-
     override pointermove(event: EditorPointerEvent): void {
         let cursor = Cursor.READY
 
+        if (this.insideAnchor) {
+            this.cut.style.display = "none"
+            return
+        }
+
+        const near = this.nearOutline(event)
+
+        if (near.point) {
+            cursor = Cursor.ADD_ANCHOR
+            this.cut.setAttributeNS(null, "cx", `${near.point.x}`)
+            this.cut.setAttributeNS(null, "cy", `${near.point.y}`)
+            this.cut.style.display = ""
+        } else {
+            this.cut.style.display = "none"
+        }
+
+        setCursor(event.editor.svg, cursor)
+    }
+
+    override pointerdown(event: EditorPointerEvent): void {
+        if (this.insideAnchor) {
+            console.log('ANCHOR ACTION NEEDED')
+            return
+        }
+
+        const near = this.nearOutline(event)
+        if (near.point && near.shape instanceof PathShape) {
+            // FIXME: needs to take care of the transform (here because in case shape is inside groups, which it does not know of in general)
+            near.shape.insertAnchorNear(near.point)
+            event.editor.outlines.clear()
+            this.init(event.editor)
+            event.editor.model!.signal.emit({
+                operation: Operation.UPDATE_SHAPES,
+                shapes: [near.shape]
+            })
+
+        }
+    }
+
+    private nearOutline(event: EditorPointerEvent) {
         let closestDistance = Number.MAX_VALUE
         let closestShape: Shape | undefined
         let closestPoint: PointLike | undefined
@@ -142,21 +198,16 @@ export class PenAnchorTool extends Tool {
             const d = Math.hypot(event.x - worldPoint.x, event.y - worldPoint.y)
             if (d < event.editor.decorations.handleSize && d < closestDistance) {
                 closestDistance = d
-                cursor = Cursor.ADD_ANCHOR
                 closestShape = shape
                 closestPoint = worldPoint
             }
         }
 
-        if (closestPoint) {
-            this.cut.setAttributeNS(null, "cx", `${closestPoint.x}`)
-            this.cut.setAttributeNS(null, "cy", `${closestPoint.y}`)
-            this.cut.style.display = ""
-        } else {
-            this.cut.style.display = "none"
+        return {
+            distance: closestDistance,
+            shape: closestShape,
+            point: closestPoint
         }
-
-        setCursor(event.editor.svg, cursor)
     }
 }
 

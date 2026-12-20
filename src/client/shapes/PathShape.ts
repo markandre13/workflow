@@ -99,6 +99,8 @@ export class PathShape extends Shape implements valuetype.shape.Path {
 
     /**
      * insert an anchor into the segment nearest to pt
+     * 
+     * FIXME: AI has written additional tests and code but it ain't always working
      */
     insertAnchorNear(pt: PointLike) {
         //

@@ -24,7 +24,7 @@ export class Outline {
         return svg
     }
 
-    removeOutlines(): void {
+    clear(): void {
         this.outlines.replaceChildren()
     }
 

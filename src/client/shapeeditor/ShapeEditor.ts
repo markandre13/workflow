@@ -368,7 +368,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
     }
 
     removeOutlines(): void {
-        this.outlines.removeOutlines()
+        this.outlines.clear()
     }
 
     removeDecoration() {
