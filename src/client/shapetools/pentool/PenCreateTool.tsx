@@ -14,6 +14,7 @@ import { Tool } from "../Tool"
 import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 import { Shape } from "client/shapes/Shape"
+import { Logger } from "toad.js/util/logger/Logger"
 
 enum Cursor {
     DEFAULT,
@@ -76,7 +77,7 @@ export class PenCreateTool extends Tool {
     }
 
     override activate(editor: ShapeEditor) {
-        console.log("PEN CREATE TOOL ACTIVATE")
+        log.debug("activate")
         this.editor = editor // FIXME: why not make this a property of Tool and set in in ShapeEditor before calling activate and unset after calling deactive?
         if (![...Tool.selection.selection].every(shape => shape instanceof PathShape)) {
             console.log("PEN CREATE TOOL CLEAR SELECTION")
@@ -440,6 +441,8 @@ export class PenCreateTool extends Tool {
         event.editor.outlines.appendChild(this.svg)
 
         this.shape = new PathShape() // FIXME: won't work in client/server mode
+        
+        // FIXME: there should be a method for this
         if (event.editor.shapeAttributes) {
             applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
             applyColorAttribute(this.shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))
@@ -457,6 +460,10 @@ export class PenCreateTool extends Tool {
                 this.shape.setAttributeValue(AttributeType.STROKE_END, end)
             }
         }
+
+        // add shape to selection so that it get's property updates (stroke, fill, etc.)
+        Tool.selection.set(this.shape)
+
         event.editor.addShape(this.shape)
     }
 
@@ -573,3 +580,5 @@ export class PenCreateTool extends Tool {
         this._outline!.getPath().updateSVG(this.svg as SVGPathElement)
     }
 }
+
+const log = Logger.get(PenCreateTool)
