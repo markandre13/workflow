@@ -225,7 +225,7 @@ describe("ShapeEditor", function() {
 
                 // WHEN
                 scene.pointerDownAt({ x: 45, y: 45 })
-                scene.pointerTo({ x: 75, y: 85 })
+                scene.pointerMoveTo({ x: 75, y: 85 })
                 scene.pointerUp()
 
                 // THEN
@@ -250,7 +250,7 @@ describe("ShapeEditor", function() {
 
                 // WHEN
                 scene.pointerDownAt({ x: 45, y: 45 })
-                scene.pointerTo({ x: 85, y: 85 })
+                scene.pointerMoveTo({ x: 85, y: 85 })
                 scene.pointerUp()
 
                 // THEN
@@ -265,7 +265,7 @@ describe("ShapeEditor", function() {
 
                 // WHEN
                 test.pointerDownAt({ x: 145, y: 45 })
-                test.pointerTo({ x: 175, y: 85 })
+                test.pointerMoveTo({ x: 175, y: 85 })
                 test.pointerUp()
 
                 // THEN
@@ -293,7 +293,7 @@ describe("ShapeEditor", function() {
                     // WHEN
                     let oldCenter = scene.centerOfShape()
                     scene.pointerDownAt(oldCenter)
-                    scene.movePointerBy(translation)
+                    scene.pointerMoveBy(translation)
 
                     // THEN
                     scene.selectionHasRectangle(r1)
@@ -361,7 +361,7 @@ describe("ShapeEditor", function() {
                     // WHEN
                     let oldCenter = test.centerOfShape()
                     test.pointerDownAt(oldCenter)
-                    test.movePointerBy(translation)
+                    test.pointerMoveBy(translation)
                     test.pointerUp()
 
                     // THEN
@@ -383,7 +383,7 @@ describe("ShapeEditor", function() {
                     // WHEN
                     let oldCenter = scene.centerOfShape()
                     scene.pointerDownAt(oldCenter)
-                    scene.movePointerBy(translation)
+                    scene.pointerMoveBy(translation)
                     scene.pointerUp()
 
                     // THEN
@@ -404,7 +404,7 @@ describe("ShapeEditor", function() {
                     // WHEN
                     scene.pointerDownAt(r0.center())
                     let translation = new Point(100, 0)
-                    scene.movePointerBy(translation)
+                    scene.pointerMoveBy(translation)
                     scene.pointerUp()
 
                     // THEN
@@ -432,7 +432,7 @@ describe("ShapeEditor", function() {
 
                     // WHEN
                     scene.pointerDownAt(down)
-                    scene.pointerTo(up)
+                    scene.pointerMoveTo(up)
 
                     // THEN
                     let scaled = new Rectangle(40.5, 65.5, 30, 15)
@@ -450,7 +450,7 @@ describe("ShapeEditor", function() {
 
                     // WHEN
                     scene.pointerDownAt(down)
-                    scene.pointerTo(up)
+                    scene.pointerMoveTo(up)
                     scene.pointerUp()
 
                     // THEN
@@ -474,7 +474,7 @@ describe("ShapeEditor", function() {
                     let down = rotatePointAroundPointBy(rectangle.origin, rectangle.center(), Math.PI / 8)
                     let up = rotatePointAroundPointBy(scaled.origin, rectangle.center(), Math.PI / 8)
                     scene.pointerDownAt(down)
-                    scene.pointerTo(up)
+                    scene.pointerMoveTo(up)
                     scene.pointerUp()
 
                     // THEN
@@ -502,7 +502,7 @@ describe("ShapeEditor", function() {
 
                     // WHEN
                     scene.pointerDownAt(down)
-                    scene.pointerTo(up)
+                    scene.pointerMoveTo(up)
                     // test.mouseUp()
 
                     // THEN
@@ -530,7 +530,7 @@ describe("ShapeEditor", function() {
 
                     // WHEN
                     scene.pointerDownAt(down)
-                    scene.pointerTo(up)
+                    scene.pointerMoveTo(up)
                     scene.pointerUp()
 
                     // THEN
@@ -564,7 +564,7 @@ describe("ShapeEditor", function() {
                     let newMouseRotate = rotatePointAroundPointBy(oldMouseRotate, center, Math.PI / 8)
 
                     scene.pointerDownAt(oldMouseRotate)
-                    scene.pointerTo(newMouseRotate)
+                    scene.pointerMoveTo(newMouseRotate)
 
                     // THEN
                     scene.selectionHasRectangle(rectangle, rectangle.center(), Math.PI / 8)
@@ -588,7 +588,7 @@ describe("ShapeEditor", function() {
                     let position1 = rotatePointAroundPointBy(position0, center, Math.PI / 8)
 
                     scene.pointerDownAt(position0)
-                    scene.pointerTo(position1)
+                    scene.pointerMoveTo(position1)
                     scene.pointerUp()
 
                     // THEN
@@ -618,7 +618,7 @@ describe("ShapeEditor", function() {
                     scene.pointerDownAt(position0)
                     expect(scene.arrangeTool.state).is.equal(ArrangeToolState.MOVE_HANDLE)
                     expect(scene.arrangeTool.selectedHandle).is.equal(8)
-                    scene.pointerTo(position1)
+                    scene.pointerMoveTo(position1)
                     scene.pointerUp()
 
                     // 2nd rotation
@@ -628,7 +628,7 @@ describe("ShapeEditor", function() {
                     scene.pointerDownAt(p1)
                     expect(scene.arrangeTool.state).is.equal(ArrangeToolState.MOVE_HANDLE)
                     expect(scene.arrangeTool.selectedHandle).is.equal(8)
-                    scene.pointerTo(position2)
+                    scene.pointerMoveTo(position2)
 
                     // THEN
                     scene.selectionHasRectangle(rectangle, center, Math.PI / 4)
@@ -656,7 +656,7 @@ describe("ShapeEditor", function() {
                     scene.pointerDownAt(position0)
                     expect(scene.arrangeTool.state).is.equal(ArrangeToolState.MOVE_HANDLE)
                     expect(scene.arrangeTool.selectedHandle).is.equal(8)
-                    scene.pointerTo(position1)
+                    scene.pointerMoveTo(position1)
                     scene.pointerUp()
                     scene.selectionHasRectangle(rectangle, center, Math.PI / 8)
                     scene.renderHasRectangle(rectangle, center, Math.PI / 8)
@@ -668,7 +668,7 @@ describe("ShapeEditor", function() {
                     scene.pointerDownAt(p1)
                     expect(scene.arrangeTool.state).is.equal(ArrangeToolState.MOVE_HANDLE)
                     expect(scene.arrangeTool.selectedHandle).is.equal(8)
-                    scene.pointerTo(position2)
+                    scene.pointerMoveTo(position2)
                     scene.pointerUp()
 
                     // THEN            
@@ -692,7 +692,7 @@ describe("ShapeEditor", function() {
                     let up = rotatePointAroundPointBy(down, center, Math.PI / 8)
 
                     scene.pointerDownAt(down)
-                    scene.pointerTo(up)
+                    scene.pointerMoveTo(up)
                     scene.pointerUp()
 
                     // THEN
@@ -723,7 +723,7 @@ describe("ShapeEditor", function() {
                     let newMouseRotate = rotatePointAroundPointBy(oldMouseRotate, center, Math.PI / 4)
 
                     scene.pointerDownAt(oldMouseRotate)
-                    scene.pointerTo(newMouseRotate)
+                    scene.pointerMoveTo(newMouseRotate)
 
                     // THEN
                     scene.selectionHasRectangle(r2, center, Math.PI / 4)
@@ -752,7 +752,7 @@ describe("ShapeEditor", function() {
                     let newMouseRotate = rotatePointAroundPointBy(oldMouseRotate, center, Math.PI / 4)
 
                     scene.pointerDownAt(oldMouseRotate)
-                    scene.pointerTo(newMouseRotate)
+                    scene.pointerMoveTo(newMouseRotate)
                     scene.pointerUp()
 
                     // THEN
@@ -773,7 +773,7 @@ describe("ShapeEditor", function() {
 
                 // WHEN
                 scene.pointerDownAt({ x: 45, y: 45 })
-                scene.pointerTo({ x: 75, y: 85 })
+                scene.pointerMoveTo({ x: 75, y: 85 })
                 scene.pointerUp()
 
                 expect(scene.model.layers[0].data.length).to.equal(1)
@@ -802,7 +802,7 @@ describe("ShapeEditor", function() {
 
                 // WHEN
                 scene.pointerDownAt({ x: 45, y: 45 })
-                scene.pointerTo({ x: 85, y: 85 })
+                scene.pointerMoveTo({ x: 85, y: 85 })
                 scene.pointerUp()
 
                 expect(scene.model.layers[0].data.length).to.equal(6)
@@ -828,7 +828,7 @@ describe("ShapeEditor", function() {
                 let down0 = new Point(originalRectangle.origin)
                 let up0 = new Point(afterScale.origin)
                 scene.pointerDownAt(down0)
-                scene.pointerTo(up0)
+                scene.pointerMoveTo(up0)
                 scene.pointerUp()
                 scene.selectionHasRectangle(afterScale)
                 scene.outlineHasRectangle(afterScale)
@@ -839,7 +839,7 @@ describe("ShapeEditor", function() {
                 let down1 = new Point(65.5, 65.5)
                 let up1 = new Point(165.5, 65.5)
                 scene.pointerDownAt(down1)
-                scene.pointerTo(up1)
+                scene.pointerMoveTo(up1)
                 scene.pointerUp()
                 scene.selectionHasRectangle(afterMove)
                 scene.outlineHasRectangle(afterMove)
@@ -850,7 +850,7 @@ describe("ShapeEditor", function() {
                 let down2 = new Point(afterMove.origin)
                 let up2 = new Point(after2ndScale.origin)
                 scene.pointerDownAt(down2)
-                scene.pointerTo(up2)
+                scene.pointerMoveTo(up2)
                 scene.pointerUp()
                 scene.selectionHasRectangle(after2ndScale)
                 scene.outlineHasRectangle(after2ndScale)

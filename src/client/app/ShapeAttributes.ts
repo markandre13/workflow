@@ -48,6 +48,8 @@ export class ShapeAttributes {
         this.stroke.value = commonValue(shapes, (shape) => shape.getAttributeValue(AttributeType.STROKE_RGBA) ?? undefined, sameColor)
         this.fill.value = commonValue(shapes, (shape) => shape.getAttributeValue(AttributeType.FILL_RGBA) ?? undefined, sameColor)
     }
+
+    // there should be an applyToShapes method...
 }
 
 // TODO: we can do this without closures, just commonValue(shapes, type)

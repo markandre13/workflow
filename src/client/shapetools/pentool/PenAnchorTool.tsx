@@ -66,6 +66,7 @@ export class PenAnchorTool extends Tool {
 
     override deactivate(editor: ShapeEditor): void {
         editor.outlines.clear()
+        editor.decorations.clear()
     }
 
     private init(editor: ShapeEditor) {

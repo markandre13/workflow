@@ -62,7 +62,16 @@ function mirrorPoint(center: PointLike, point: PointLike) {
  */
 export class PenCreateTool extends Tool {
     editor!: ShapeEditor
-    state = State.READY;
+    _state = State.READY;
+
+    set state(state: State) {
+        if (this._state === state) {
+            return
+        }
+        log.debug(`${State[this._state]} --> ${State[state]}`)
+        this._state = state
+    }
+    get state() { return this._state }
 
     svg?: SVGElement
     _outline?: PathShape // the outline during editing
@@ -79,10 +88,10 @@ export class PenCreateTool extends Tool {
     override activate(editor: ShapeEditor) {
         log.debug("activate")
         this.editor = editor // FIXME: why not make this a property of Tool and set in in ShapeEditor before calling activate and unset after calling deactive?
-        if (![...Tool.selection.selection].every(shape => shape instanceof PathShape)) {
-            console.log("PEN CREATE TOOL CLEAR SELECTION")
-            Tool.selection.clear()
-        }
+        // if (![...Tool.selection.selection].every(shape => shape instanceof PathShape)) {
+        //     console.log("PEN CREATE TOOL CLEAR SELECTION")
+        Tool.selection.clear()
+        // }
         // NOTE: 
         // * at the moment PenTool is just able to create paths
         // * PathEditor can edit paths
@@ -441,7 +450,7 @@ export class PenCreateTool extends Tool {
         event.editor.outlines.appendChild(this.svg)
 
         this.shape = new PathShape() // FIXME: won't work in client/server mode
-        
+
         // FIXME: there should be a method for this
         if (event.editor.shapeAttributes) {
             applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))

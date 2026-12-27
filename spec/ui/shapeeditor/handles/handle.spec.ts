@@ -14,7 +14,7 @@ describe("shapeeditor", function () {
             scene.pointerClickAt(new Point(75, 75))
 
             scene.pointerDownAt(new Point(48, 50))
-            scene.pointerTo(new Point(6, 50))
+            scene.pointerMoveTo(new Point(6, 50))
             scene.pointerUp()
 
             const x = (scene.shapes[0] as RectangleShape).origin.x

@@ -17,7 +17,7 @@ describe("HTMLTextTool", () => {
         scene.shapeeditor.setTool(tool)
 
         scene.pointerDownAt({ x: 100, y: 100 })
-        scene.pointerTo({ x: 200, y: 150 })
+        scene.pointerMoveTo({ x: 200, y: 150 })
         scene.pointerUp()
 
         const shape = tool.shape!
@@ -38,7 +38,7 @@ describe("HTMLTextTool", () => {
         scene.shapeeditor.setTool(tool)
 
         scene.pointerDownAt({ x: 100, y: 100 })
-        scene.pointerTo({ x: 200, y: 150 })
+        scene.pointerMoveTo({ x: 200, y: 150 })
         scene.pointerUp()
 
         const shape = tool.shape!
@@ -55,7 +55,7 @@ describe("HTMLTextTool", () => {
         scene.shapeeditor.setTool(tool)
 
         scene.pointerDownAt({ x: 100, y: 100 })
-        scene.pointerTo({ x: 300, y: 200 })
+        scene.pointerMoveTo({ x: 300, y: 200 })
         scene.pointerUp()
 
         tool.keydown(keydown(scene, "x"))
@@ -75,7 +75,7 @@ describe("HTMLTextTool clipboard", () => {
 
     function typeAndSelectAll(scene: ShapeEditorScene, tool: HTMLTextTool) {
         scene.pointerDownAt({ x: 100, y: 100 })
-        scene.pointerTo({ x: 200, y: 150 })
+        scene.pointerMoveTo({ x: 200, y: 150 })
         scene.pointerUp()
         tool.keydown(keydown(scene, "H"))
         tool.keydown(keydown(scene, "i"))
@@ -145,7 +145,7 @@ describe("HTMLTextTool bold copy", () => {
         const tool = new HTMLTextTool()
         scene.shapeeditor.setTool(tool)
         scene.pointerDownAt({ x: 100, y: 100 })
-        scene.pointerTo({ x: 200, y: 150 })
+        scene.pointerMoveTo({ x: 200, y: 150 })
         scene.pointerUp()
         tool.keydown(keydown(scene, "H"))
         tool.keydown(keydown(scene, "i"))

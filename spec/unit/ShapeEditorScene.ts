@@ -31,7 +31,8 @@ import { Layer } from "client/shapeeditor/Layer";
 import { Path } from "client/paths"
 
 import {
-    pointEqualsPoint, pointPlusPoint, pointMinusPoint, pointMinus, distancePointToPoint
+    pointEqualsPoint, pointPlusPoint, pointMinusPoint, pointMinus, distancePointToPoint,
+    mirrorPoint
 } from "shared/geometry"
 import { Rectangle } from "shared/geometry/Rectangle"
 import { Point, PointLike } from "shared/geometry/Point"
@@ -128,7 +129,7 @@ export class ShapeEditorScene {
 
     selectArrangeTool() { this.shapeeditor.setTool(this.arrangeTool) }
     selectEditTool() { this.shapeeditor.setTool(this.editTool) }
-    selectPenTool() { this.shapeeditor.setTool(this.penCreateTool) }
+    selectPenTool() { this.shapeeditor.setTool(this.penTool) }
     selectTextTool() { this.shapeeditor.setTool(this.textTool) }
 
     addShape(shape: Shape): void {
@@ -323,9 +324,8 @@ export class ShapeEditorScene {
         })
     }
 
-    pointerTo(point: PointLike) {
-        if (this.verbose)
-            console.log(`### MOVE POINTER TO ${point.x}, ${point.y}`)
+    pointerMoveTo(point: PointLike) {
+        log.debug(`pointerMoveTo(${point.x}, ${point.y})`)
         this.mousePosition = new Point(point)
         this.shapeeditor.pointerNowAt = point
         this.shapeeditor.tool!.pointerEvent({
@@ -347,7 +347,7 @@ export class ShapeEditorScene {
         })
     }
 
-    movePointerBy(translation: PointLike): void {
+    pointerMoveBy(translation: PointLike): void {
         if (this.verbose)
             console.log(`### MOVE POINTER BY ${translation.x}, ${translation.y}`)
         this.mousePosition = pointPlusPoint(this.mousePosition, translation)
@@ -436,7 +436,7 @@ export class ShapeEditorScene {
     createTextArea() {
         this.selectTextTool()
         this.pointerDownAt(new Point(10, 15))
-        this.movePointerBy(new Point(110, 50))
+        this.pointerMoveBy(new Point(110, 50))
         this.pointerUp()
     }
 
@@ -651,6 +651,9 @@ export class ShapeEditorScene {
         return false
     }
 
+    hasHandleMirroredAt(anchor: PointLike, handle: PointLike) {
+        return this.hasHandleAt(anchor, mirrorPoint(anchor, handle))
+    }
     hasHandleAt(anchor: PointLike, handle: PointLike) {
         // const decorations = this.shapeeditor.shadowRoot?.getElementById("pen-tool-decoration")!
         let foundAnchor = false, foundHandle = false, foundLine = false

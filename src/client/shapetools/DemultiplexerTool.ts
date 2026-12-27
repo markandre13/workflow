@@ -22,7 +22,7 @@ export class DemultiplexerTool extends Tool {
     output?: Tool
 
     override activate(editor: ShapeEditor) { this.output?.activate(editor) }
-    override deactivate(editor: ShapeEditor) { this.output?.activate(editor) }
+    override deactivate(editor: ShapeEditor) { this.output?.deactivate(editor) }
 
     override pointerEvent(event: EditorPointerEvent) { this.output?.pointerEvent(event) }
     override pointerdown(event: EditorPointerEvent) { this.output?.pointerdown(event) }

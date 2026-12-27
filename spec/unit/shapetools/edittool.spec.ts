@@ -402,7 +402,7 @@ describe("EditTool", function () {
                             expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
 
                             scene.pointerDownAt(p1)
-                            scene.pointerTo(p5)
+                            scene.pointerMoveTo(p5)
 
                             expect(scene.hasAnchorAt(p0)).to.be.true
                             expect(scene.hasAnchorAt(p2)).to.be.true
@@ -419,7 +419,7 @@ describe("EditTool", function () {
                                 (scene.editTool.editors[0] as PathEditor).outline.toInternalString()
                             ).to.equal(`E ${p(p0)} AA ${p(p5)} ${p(p2)} ${p(mirrorPoint(p2, p5))} E ${p(p4)}`)
 
-                            scene.pointerTo(p6)
+                            scene.pointerMoveTo(p6)
                             expect(scene.hasAnchorAt(p0)).to.be.true
                             expect(scene.hasAnchorAt(p2)).to.be.true
                             expect(scene.hasAnchorAt(p4)).to.be.true
@@ -466,7 +466,7 @@ describe("EditTool", function () {
                             expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
 
                             scene.pointerDownAt(mirrorPoint(p2, p1))
-                            scene.pointerTo(p5)
+                            scene.pointerMoveTo(p5)
 
                             expect(scene.hasAnchorAt(p0)).to.be.true
                             expect(scene.hasAnchorAt(p2)).to.be.true
@@ -483,7 +483,7 @@ describe("EditTool", function () {
                                 (scene.editTool.editors[0] as PathEditor).outline.toInternalString()
                             ).to.equal(`E ${p(p0)} AA ${p(mirrorPoint(p2, p5))} ${p(p2)} ${p(p5)} E ${p(p4)}`)
 
-                            scene.pointerTo(p6)
+                            scene.pointerMoveTo(p6)
                             expect(scene.hasAnchorAt(p0)).to.be.true
                             expect(scene.hasAnchorAt(p2)).to.be.true
                             expect(scene.hasAnchorAt(p4)).to.be.true
@@ -536,7 +536,7 @@ describe("EditTool", function () {
 
                             scene.pointerDownAt(mirrorPoint(p3, p2))
                             scene.keydown("AltLeft")
-                            scene.pointerTo(p6)
+                            scene.pointerMoveTo(p6)
 
                             expect(scene.hasAnchorAt(p1)).to.be.true
                             expect(scene.hasAnchorAt(p3)).to.be.true
@@ -593,7 +593,7 @@ describe("EditTool", function () {
                         expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
 
                         scene.pointerDownAt(p1)
-                        scene.pointerTo(p5)
+                        scene.pointerMoveTo(p5)
 
                         expect(scene.hasAnchorAt(p0)).to.be.true
                         expect(scene.hasAnchorAt(p2)).to.be.true
@@ -610,7 +610,7 @@ describe("EditTool", function () {
                             (scene.editTool.editors[0] as PathEditor).outline.toInternalString()
                         ).to.equal(`E ${p(p0)} AA ${p(p5)} ${p(p2)} ${p(mirrorPoint(p2, p5))} E ${p(p4)}`)
 
-                        scene.pointerTo(p6)
+                        scene.pointerMoveTo(p6)
                         expect(scene.hasAnchorAt(p0)).to.be.true
                         expect(scene.hasAnchorAt(p2)).to.be.true
                         expect(scene.hasAnchorAt(p4)).to.be.true
@@ -672,7 +672,7 @@ describe("EditTool", function () {
 
                     // TODO: test outline
                     scene.pointerDownAt(p0)
-                    scene.pointerTo(p2)
+                    scene.pointerMoveTo(p2)
                     scene.pointerUp()
 
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -712,7 +712,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-anchor.svg")
 
                     scene.pointerDownAt(p2)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     const delta = pointMinusPoint(p5, p2)
@@ -760,7 +760,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-handle.svg")
 
                     scene.pointerDownAt(p3)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     expect(scene.hasAnchorAt(p0)).to.be.true
@@ -800,7 +800,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-anchor.svg")
 
                     scene.pointerDownAt(p2)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     const delta = pointMinusPoint(p5, p2)
@@ -851,7 +851,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-handle.svg")
 
                     scene.pointerDownAt(p1)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     expect(scene.hasAnchorAt(p0)).to.be.true
@@ -890,7 +890,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-anchor.svg")
 
                     scene.pointerDownAt(p2)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     const delta = pointMinusPoint(p5, p2)
@@ -939,7 +939,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-handle.svg")
 
                     scene.pointerDownAt(p1)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     expect(scene.hasAnchorAt(p0)).to.be.true
@@ -990,7 +990,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-handle.svg")
 
                     scene.pointerDownAt(mirrorPoint(p2, p1))
-                    scene.pointerTo(mirrorPoint(p2, p5))
+                    scene.pointerMoveTo(mirrorPoint(p2, p5))
                     scene.pointerUp()
 
                     expect(scene.hasAnchorAt(p0)).to.be.true
@@ -1037,7 +1037,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-anchor.svg")
 
                     scene.pointerDownAt(p2)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     // THEN
@@ -1087,7 +1087,7 @@ describe("EditTool", function () {
                     const e = scene.shapeeditor.shadowRoot!.elementFromPoint(p1.x, p1.y)! as SVGElement
                     expect(e.style.cursor).to.contain("edit-handle.svg")
                     scene.pointerDownAt(p1)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     // THEN
@@ -1139,7 +1139,7 @@ describe("EditTool", function () {
                     const e = scene.shapeeditor.shadowRoot!.elementFromPoint(p3.x, p3.y)! as SVGElement
                     expect(e.style.cursor).to.contain("edit-handle.svg")
                     scene.pointerDownAt(p3)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     // THEN
@@ -1181,7 +1181,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-anchor.svg")
 
                     scene.pointerDownAt(p2)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     const delta = pointMinusPoint(p5, p2)
@@ -1230,7 +1230,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-handle.svg")
 
                     scene.pointerDownAt(p1)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     expect(scene.hasAnchorAt(p0)).to.be.true
@@ -1280,7 +1280,7 @@ describe("EditTool", function () {
                     expect(e.style.cursor).to.contain("edit-handle.svg")
 
                     scene.pointerDownAt(p3)
-                    scene.pointerTo(p5)
+                    scene.pointerMoveTo(p5)
                     scene.pointerUp()
 
                     expect(scene.hasAnchorAt(p0)).to.be.true

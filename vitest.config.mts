@@ -28,7 +28,6 @@ export default defineConfig({
     },
     test: {
         globals: true,
-        silent: "passed-only",
         include: ["spec/unit/**/*.spec.ts", "spec/visual/**/*.spec.ts", "spec/ui/**/*.spec.ts"],
         setupFiles: ["spec/setup.ts"],
         exclude: [
@@ -48,7 +47,10 @@ export default defineConfig({
             },
         },
         reporters: [
-            ['tree', { summary: false }]
+            ['tree', { 
+                summary: false,
+                stdout: false
+            }]
         ]
     },
 })

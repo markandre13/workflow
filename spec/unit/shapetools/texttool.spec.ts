@@ -21,7 +21,7 @@ describe("ShapeEditor", function () {
 
                 // WHEN when we drag a rectangle
                 scene.pointerDownAt(new Point(10, 15))
-                scene.movePointerBy(new Point(110, 50))
+                scene.pointerMoveBy(new Point(110, 50))
                 scene.pointerUp()
 
                 // THEN we will have a Text shape within this rectangle...
