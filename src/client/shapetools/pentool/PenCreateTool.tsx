@@ -35,7 +35,8 @@ export enum State {
 
     ACTIVE,
     DOWN_ADD_ANCHOR,
-    DOWN_DRAG_ANCHOR,
+    DOWN_DRAG_ANCHOR_S,
+    DOWN_DRAG_ANCHOR_EA,
     DOWN_DRAG_EDGE,
     DOWN_DRAG_LINE,
 
@@ -125,7 +126,7 @@ export class PenCreateTool extends Tool {
 
     override keydown(event: EditorKeyboardEvent): void {
         switch (this.state) {
-            case State.DOWN_DRAG_ANCHOR:
+            case State.DOWN_DRAG_ANCHOR_S:
                 switch (event.value) {
                     case "Alt":
                         this.state = State.DOWN_DRAG_EDGE
@@ -142,7 +143,7 @@ export class PenCreateTool extends Tool {
             case State.DOWN_DRAG_EDGE:
                 switch (event.value) {
                     case "Alt": {
-                        this.state = State.DOWN_DRAG_ANCHOR
+                        this.state = State.DOWN_DRAG_ANCHOR_S
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = this.getHandlePos(Handle.CURRENT_FORWARD)
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
@@ -248,14 +249,23 @@ export class PenCreateTool extends Tool {
                 switch (event.type) {
                     case "move": {
                         if (distancePointToPoint(event.editor.pointerDownAt!, event) > Shape.DRAG_START_DISTANCE) {
-                            this.state = State.DOWN_DRAG_ANCHOR
-                            const anchor = event.editor.pointerDownAt!
-                            const forwardHandle = event
-                            const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                            this._outline!.changeEdgeToSymmetric(backwardHandle)
-                            this.updateSVG(event.editor)
-                            this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                            if (event.altKey) {
+                                this.state = State.DOWN_DRAG_ANCHOR_EA
+                                const anchor = event.editor.pointerDownAt!
+                                const forwardHandle = event
+                                this._outline!.changeEdgeToEdgeAngle(forwardHandle)
+                                this.updateSVG(event.editor)
+                                this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                            } else {
+                                this.state = State.DOWN_DRAG_ANCHOR_S
+                                const anchor = event.editor.pointerDownAt!
+                                const forwardHandle = event
+                                const backwardHandle = mirrorPoint(anchor, forwardHandle)
+                                this._outline!.changeEdgeToSymmetric(backwardHandle)
+                                this.updateSVG(event.editor)
+                                this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                                this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                            }
                         }
                     } break
                     case "up": {
@@ -267,7 +277,7 @@ export class PenCreateTool extends Tool {
                         })
                     } break
                 }break
-            case State.DOWN_DRAG_ANCHOR:
+            case State.DOWN_DRAG_ANCHOR_S:
                 switch (event.type) {
                     case "move": {
                         const anchor = event.editor.pointerDownAt!
@@ -292,7 +302,31 @@ export class PenCreateTool extends Tool {
                             shapes: [this.shape!]
                         })
                     } break
-                }break
+                } break
+            case State.DOWN_DRAG_ANCHOR_EA:
+                switch (event.type) {
+                    case "move": {
+                        const anchor = event.editor.pointerDownAt!
+                        const forwardHandle = event
+                        this._outline!.updateEdgeAngle(forwardHandle)
+                        this.updateSVG(event.editor)
+                        this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                    } break
+                    case "up": {
+                        this.setCursor(event.editor, Cursor.ACTIVE)
+                        this.state = State.ACTIVE
+                        
+                        const forwardHandle = event
+                        
+                        this._outline!.updateEdgeAngle(forwardHandle)
+                        this.updateSVG(event.editor)
+                        
+                        event.editor.model!.signal.emit({
+                            operation: Operation.UPDATE_SHAPES,
+                            shapes: [this.shape!]
+                        })
+                    } break
+                } break
             case State.DOWN_DRAG_EDGE:
                 switch (event.type) {
                     case "move": {

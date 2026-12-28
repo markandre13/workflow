@@ -106,7 +106,7 @@ describe("PenTool", () => {
             scene.pointerMoveTo(p4)
             // THEN the new edge anchor becomes a smooth anchor
             const m4 = mirrorPoint(p3, p4)
-            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR)
+            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
             expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
             expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p2)} S ${p(m4)} ${p(p3)}`)
             expect(scene.hasAnchorAt(p0)).to.be.true
@@ -120,7 +120,7 @@ describe("PenTool", () => {
             scene.pointerMoveTo(p5)
             // THEN the handle follows
             const m5 = mirrorPoint(p3, p5)
-            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR)
+            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
             expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
             expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p2)} S ${p(m5)} ${p(p3)}`)
             expect(scene.hasAnchorAt(p0)).to.be.true
@@ -290,7 +290,7 @@ describe("PenTool", () => {
             scene.pointerDownAt(p1)
             scene.pointerMoveTo(p2)
 
-            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR)
+            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
             expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
             expect(scene.hasAnchorAt(p0)).to.be.true
             expect(scene.hasAnchorAt(p1)).to.be.true
@@ -345,7 +345,7 @@ describe("PenTool", () => {
             scene.pointerDownAt(p1)
             scene.pointerMoveTo(p2)
 
-            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR)
+            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
             expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
             expect(scene.hasAnchorAt(p0)).to.be.true
             expect(scene.hasAnchorAt(p1)).to.be.true
@@ -368,7 +368,7 @@ describe("PenTool", () => {
             expect(scene.penCreateTool.shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)}`)
 
             scene.keyup("AltLeft")
-            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR)
+            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
             expect(scene.hasAnchorAt(p0)).to.be.true
             expect(scene.hasAnchorAt(p1)).to.be.true
             expect(scene.hasHandleAt(p1, mirrorPoint(p1, p3))).to.be.true

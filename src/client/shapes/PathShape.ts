@@ -368,6 +368,15 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     //     this.values[this.values.length-2] = backwardHandle.x
     //     this.values[this.values.length-1] = backwardHandle.y
     // }
+    updateEdgeAngle(forwardHandle: PointLike) {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.updateEdgeAngle(): shape is empty: ${this.toInternalString()}`)
+        if (this.types[this.types.length - 1] !== shape.AnchorType.ANCHOR_EDGE_ANGLE) {
+            throw Error(`shape.Path.updateEdgeAngle(): last anchor is not edge-angle`)
+        }
+        this.values[this.values.length - 2] = forwardHandle.x
+        this.values[this.values.length - 1] = forwardHandle.y
+    }
     updateSymmetric(backwardHandle: PointLike) {
         if (this.types.length === 0)
             throw Error(`shape.Path.updateSymmetric(): shape is empty`)
