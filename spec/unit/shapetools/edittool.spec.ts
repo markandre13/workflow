@@ -50,11 +50,11 @@ describe("EditTool", function () {
                 const path = new PathShape()
                 const graph = `
                 30                      o              o              o
-                                    /              /              /
+                                       /              /              /
                 40                    |              |              |
                                     /              /              /
                 50  p0             p2             p4             p6        p7
-                                /              /              /
+                                  /              /              /
                 60               |              |              |
                                 /              /              /
                 70            p1             p3             p5
@@ -133,13 +133,13 @@ describe("EditTool", function () {
                 const scene = new ShapeEditorScene()
                 const graph = `
                 30   o              o              o
-                    \              \              \
+                      \              \              \
                 40     |              |              |
                         \              \              \
                 50       p0             p2             p4
-                        \              \              \
+                           \              \              \
                 60          |              |              |
-                            \              \              \
+                             \              \              \
                 70            p1             p3             p5
 
                     0   10   20   30   40   50   60   70   80   90  100  110  120  130

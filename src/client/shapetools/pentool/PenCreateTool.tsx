@@ -115,9 +115,10 @@ export class PenCreateTool extends Tool {
         // Tool.setHint(`technical pen: <pointer>down</pointer>: add anchor, <pointer>drag</pointer>: smooth anchor, <alt/>+<pointer>drag</pointer>: sharp anchor`)
         Tool.setHint(<>
             Pen:
-            &nbsp;<IconMouseLeft /> Start path
-            &nbsp;<IconMouseLeftDrag /> Start path and curve
-            &nbsp;<IconOption /><IconMouseLeftDrag /> Sharp Anchor
+            &nbsp;<IconMouseLeft />&nbsp;click to add line anchor
+            &nbsp;<IconMouseLeftDrag />&nbsp;drag to add smooth curve anchor
+            &nbsp;<IconOption /><IconMouseLeftDrag />&nbsp;drag only forward curve
+            &nbsp;Escape/Enter&nbsp; next path
         </>)
     }
 

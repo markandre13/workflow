@@ -136,13 +136,13 @@ export function homeScreen(
                 <ToolButton model={tool} value={k2v(tool, "arrange")} title="Arrange (V)">
                     <img src="img/tool/select.svg" />
                 </ToolButton>
-                <ToolButton model={tool} value={k2v(tool, "edit")} title="Edit (A)">
+                <ToolButton model={tool} value={k2v(tool, "edit")} title="Knot (A)">
                     <img src="img/tool/direct.svg" />
                 </ToolButton>
-                <ToolButton model={tool} value={k2v(tool, "pen")} title="Technical Pen (P)">
+                <ToolButton model={tool} value={k2v(tool, "pen")} title="Pen (P)">
                     <img src="img/tool/pen.svg" />
                 </ToolButton>
-                <ToolButton model={tool} value={k2v(tool, "nib")} title="Nib Pen (N)">
+                <ToolButton model={tool} value={k2v(tool, "nib")} title="Nib (N)">
                     <img src="img/tool/nib.svg" />
                 </ToolButton>
                 <ToolButton model={tool} value={k2v(tool, "rectangle")} title="Rectangle (M)">

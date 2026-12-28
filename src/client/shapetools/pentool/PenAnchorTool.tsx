@@ -8,6 +8,7 @@ import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 import { Shape } from "client/shapes/Shape"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry"
+import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
 
 enum Cursor {
     DEFAULT,
@@ -122,7 +123,12 @@ export class PenAnchorTool extends Tool {
         setCursor(editor.svg, Cursor.READY)
         // Tool.setHint(`technical pen: <pointer>down</pointer>: add anchor, <pointer>drag</pointer>: smooth anchor, <alt/>+<pointer>drag</pointer>: sharp anchor`)
         Tool.setHint(<>
-            continue path, add/remove anchor, cut path
+                    Pen:
+                    &nbsp;Edit selected path or create new path with
+                    &nbsp;<IconMouseLeft />&nbsp;click to add line anchor
+                    &nbsp;<IconMouseLeftDrag />&nbsp;drag to add smooth curve anchor
+                    &nbsp;<IconOption /><IconMouseLeftDrag />&nbsp;drag only forward curve
+                    &nbsp;Escape/Enter&nbsp; next path
         </>)
     }
 
