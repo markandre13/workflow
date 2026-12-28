@@ -166,7 +166,6 @@ export class PenAnchorTool extends Tool {
             })
         }
         if (near.point === undefined) {
-            console.log("NEED TO SWITCH TO CREATE MODE")
             this.needToSwitchToCreateMode = true
         }
     }
@@ -208,4 +207,4 @@ export class PenAnchorTool extends Tool {
     }
 }
 
-const log = Logger.get(PenAnchorTool, LogLevel.DEBUG)
+const log = Logger.get(PenAnchorTool)

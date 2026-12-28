@@ -45,6 +45,7 @@ import { PenAnchorTool } from "./PenAnchorTool"
 import { Logger } from "toad.js/util/logger/Logger"
 import { ShapeEditor } from "client/shapeeditor/ShapeEditor"
 import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
+import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 
 export class PenTool extends DemultiplexerTool {
     readonly createTool = new PenCreateTool()
@@ -59,7 +60,7 @@ export class PenTool extends DemultiplexerTool {
         if (Tool.selection.empty()) {
             log.debug("activate: selection is empty -> create")
             this.output = this.createTool
-            this.createTool._state = State.READY;
+            this.createTool._state = State.READY
         } else {
             log.debug("activate: selection is NOT empty -> edit anchors")
             this.output = this.anchorTool
@@ -70,13 +71,24 @@ export class PenTool extends DemultiplexerTool {
     override pointerEvent(event: EditorPointerEvent): void {
         super.pointerEvent(event)
         if (this.output === this.anchorTool && this.anchorTool.needToSwitchToCreateMode) {
-            console.log("WHEW")
             this.anchorTool.deactivate(event.editor)
             this.output = this.createTool
-            this.createTool._state = State.READY;
+            this.createTool._state = State.READY
             this.createTool.activate(event.editor)
             this.createTool.pointerEvent(event)
         }
+    }
+
+    override keyEvent(event: EditorKeyboardEvent): void {
+        if (event.type === "down" && this.output === this.createTool) {
+            if (event.value === "Escape" || event.value === "Enter") {
+                this.createTool.deactivate(event.editor)
+                this.output = this.anchorTool
+                this.anchorTool.activate(event.editor)
+                return
+            }
+        }
+        super.keyEvent(event)
     }
 }
 
