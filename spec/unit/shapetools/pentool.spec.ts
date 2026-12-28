@@ -649,7 +649,7 @@ describe("PenTool", () => {
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
                 })
-                it("DOWN_CLOSE_CURVE --move--> DRAG_CLOSE_CURVE", () => {
+                it("DOWN_CLOSE_CURVE (curve+line+line) --move--> DRAG_CLOSE_CURVE", () => {
                     const scene = new ShapeEditorScene()
                     const p0 = { x: 20, y: 150 }
                     const p1 = { x: 10, y: 100 }
@@ -665,7 +665,10 @@ describe("PenTool", () => {
                     scene.pointerClickAt(p2)
                     scene.pointerClickAt(p3)
                     scene.pointerDownAt(p0)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_CURVE)
                     scene.pointerMoveTo(p4)
+
                     expect(scene.penCreateTool.state).to.equal(State.DRAG_CLOSE_CURVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`SAA ${p(p0p4)} ${p(p0)} ${p(p1r)} E ${p(p2)} E ${p(p3)} Z`)
@@ -676,6 +679,45 @@ describe("PenTool", () => {
                     expect(scene.hasHandleMirroredAt(p0, p4)).to.be.true
                     expect(scene.hasHandleAt(p0, p1r)).to.be.true
                     expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+                })
+                it("DOWN_CLOSE_CURVE (curve+curve) --move--> DRAG_CLOSE_CURVE", () => {
+                    const scene = new ShapeEditorScene()
+                    const p0 = { x: 20, y: 150 }
+                    const p1 = { x: 10, y: 100 }
+                    const p2 = { x: 100, y: 150 }
+                    const p3 = { x: 110, y: 210 }
+                    const p4 = { x: 30, y: 110 }
+                    const p1r = { x: 32.37, y: 100.53 }
+                    const p2p3 = mirrorPoint(p2, p3)
+                    const p0p4 = mirrorPoint(p0, p4)
+
+                    scene.selectPenTool()
+                    scene.pointerDownAt(p0)
+                    scene.pointerMoveTo(p1)
+                    scene.pointerUp()
+
+                    scene.pointerDownAt(p2)
+                    scene.pointerMoveTo(p3)
+                    scene.pointerUp()
+
+                    scene.pointerDownAt(p0)
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_CURVE)
+                    scene.pointerMoveTo(p4)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DRAG_CLOSE_CURVE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`SAA ${p(p0p4)} ${p(p0)} ${p(p1r)} S ${p(p2p3)} ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasHandleAt(p0, p1r)).to.be.true
+                    expect(scene.hasHandleMirroredAt(p0, p4)).to.be.true
+
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
+                    expect(scene.hasHandleAt(p2, p3)).to.be.true
+
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 4])
                 })
                 it("DRAG_CLOSE_CURVE --up--> READY", () => {
                     const scene = new ShapeEditorScene()

@@ -214,6 +214,10 @@ export class PenCreateTool extends Tool {
                     case "down":
                         if (this.isFirstAnchor(event)) {
                             this.setCursor(event.editor, Cursor.DIRECT)
+                            if (this.anchors.length === 1) {
+                                this.updateHandle(Handle.CURRENT_FORWARD)
+                                this.updateHandle(Handle.CURRENT_BACKWARD)
+                            }
                             switch (this._outline!.types[0]) {
                                 case shape.AnchorType.ANCHOR_EDGE:
                                     this.state = State.DOWN_CLOSE_EDGE
@@ -223,8 +227,8 @@ export class PenCreateTool extends Tool {
                                     this.state = State.DOWN_CLOSE_CURVE
                                     const anchor = { x: this._outline!.values[0], y: this._outline!.values[1] }
                                     const forwardHandle = { x: this._outline!.values[2], y: this._outline!.values[3] }
-                                    this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                                    this.updateHandle(Handle.CURRENT_BACKWARD)
+                                    this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
+                                    this.updateHandle(Handle.NEXT_BACKWARD)
                                     break
                                 default:
                                     throw Error(`PenTool: mousedown at state ACTIVE unexpected 1st anchor of type ${shape.AnchorType[this._outline!.types[0]]}`)
@@ -363,7 +367,7 @@ export class PenCreateTool extends Tool {
                             const anchor = event.editor.pointerDownAt!
                             const forwardHandle = event
                             const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                            this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                             this._outline!.changeEdgeToAngleEdge(0, backwardHandle)
                             this.updateOutline()
                         }
@@ -394,7 +398,7 @@ export class PenCreateTool extends Tool {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                        this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateAngleEdge(0, backwardHandle)
                         this.updateOutline()
                         this._shape!.appendClose()
@@ -418,8 +422,8 @@ export class PenCreateTool extends Tool {
                             const d1 = distancePointToPoint(anchor, forwardHandle)
                             const d = pointMultiplyNumber(pointMinusPoint(virtualforwardHandle, anchor), d1 / d0)
                             forwardHandle = pointPlusPoint(anchor, d)
-                            this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                            this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
+                            this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                             this._outline!.changeEdgeAngleToSmooth(0,
                                 backwardHandle,
                                 forwardHandle
@@ -448,8 +452,8 @@ export class PenCreateTool extends Tool {
                         const d1 = distancePointToPoint(anchor, forwardHandle)
                         const d = pointMultiplyNumber(pointMinusPoint(virtualforwardHandle, anchor), d1 / d0)
                         forwardHandle = pointPlusPoint(anchor, d)
-                        this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                        this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
+                        this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateSmooth(0,
                             backwardHandle,
                             forwardHandle
@@ -467,8 +471,8 @@ export class PenCreateTool extends Tool {
                         const d1 = distancePointToPoint(anchor, forwardHandle)
                         const d = pointMultiplyNumber(pointMinusPoint(virtualforwardHandle, anchor), d1 / d0)
                         forwardHandle = pointPlusPoint(anchor, d)
-                        this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                        this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
+                        this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateSmooth(0, backwardHandle, forwardHandle)
                         this._shape!.appendClose()
                         this._shape!.changeEdgeAngleToSmooth(0, backwardHandle, forwardHandle)
