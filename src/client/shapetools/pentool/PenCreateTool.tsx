@@ -167,7 +167,7 @@ export class PenCreateTool extends Tool {
                         this.state = State.DOWN_ADD_FIRST_ANCHOR
                         this.addAnchor(event)
                         this._outline!.appendEdge(event)
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                         this.shape!.appendEdge(event)
                         break
                 }break
@@ -226,13 +226,13 @@ export class PenCreateTool extends Tool {
                                     throw Error(`PenTool: mousedown at state ACTIVE unexpected 1st anchor of type ${shape.AnchorType[this._outline!.types[0]]}`)
                             }
                             this._outline!.appendClose()
-                            this.updateSVG(event.editor)
+                            this.updateSVG()
                         } else {
                             this.setCursor(event.editor, Cursor.DIRECT)
                             this.state = State.DOWN_ADD_ANCHOR
                             this.addAnchor(event)
                             this._outline!.appendEdge(event)
-                            this.updateSVG(event.editor)
+                            this.updateSVG()
                             this.shape!.appendEdge(event)
                             this.switchHandle(Handle.CURRENT_FORWARD, Handle.PREVIOUS_FORWARD)
                             this.updateHandle(Handle.CURRENT_BACKWARD)
@@ -247,7 +247,7 @@ export class PenCreateTool extends Tool {
                                 const anchor = event.editor.pointerDownAt!
                                 const forwardHandle = event
                                 this._outline!.changeEdgeToEdgeAngle(forwardHandle)
-                                this.updateSVG(event.editor)
+                                this.updateSVG()
                                 this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
                             } else {
                                 this.state = State.DOWN_DRAG_ANCHOR_S
@@ -255,7 +255,7 @@ export class PenCreateTool extends Tool {
                                 const forwardHandle = event
                                 const backwardHandle = mirrorPoint(anchor, forwardHandle)
                                 this._outline!.changeEdgeToSymmetric(backwardHandle)
-                                this.updateSVG(event.editor)
+                                this.updateSVG()
                                 this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
                                 this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                             }
@@ -277,7 +277,7 @@ export class PenCreateTool extends Tool {
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
                         this._outline!.updateSymmetric(backwardHandle)
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                         this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
                         this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                     } break
@@ -288,7 +288,7 @@ export class PenCreateTool extends Tool {
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
                         this._outline!.updateSymmetric(backwardHandle)
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                         this.shape!.changeEdgeToSymmetric(backwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
@@ -302,7 +302,7 @@ export class PenCreateTool extends Tool {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
                         this._outline!.updateEdgeAngle(forwardHandle)
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                         this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
                     } break
                     case "up": {
@@ -312,7 +312,7 @@ export class PenCreateTool extends Tool {
                         const forwardHandle = event
                         
                         this._outline!.updateEdgeAngle(forwardHandle)
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                         
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
@@ -330,7 +330,7 @@ export class PenCreateTool extends Tool {
                             this.state = State.DOWN_DRAG_ANCHOR_S
                             const backwardHandle = mirrorPoint(anchor, forwardHandle)
                             this._outline!.updateSymmetric(backwardHandle)
-                            this.updateSVG(event.editor)
+                            this.updateSVG()
                             this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
                             this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                         } else {
@@ -360,7 +360,7 @@ export class PenCreateTool extends Tool {
                             const backwardHandle = mirrorPoint(anchor, forwardHandle)
                             this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                             this._outline!.changeEdgeToAngleEdge(0, backwardHandle)
-                            this.updateSVG(event.editor)
+                            this.updateSVG()
                         }
                         break
                     case "up":
@@ -381,7 +381,7 @@ export class PenCreateTool extends Tool {
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
                         this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateAngleEdge(0, backwardHandle)
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                     } break
                     case "up": {
                         this.setCursor(event.editor, Cursor.READY)
@@ -391,7 +391,7 @@ export class PenCreateTool extends Tool {
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
                         this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateAngleEdge(0, backwardHandle)
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                         this.shape!.appendClose()
                         this.shape!.changeEdgeToAngleEdge(0, backwardHandle)
                         event.editor.model!.signal.emit({
@@ -419,7 +419,7 @@ export class PenCreateTool extends Tool {
                                 backwardHandle,
                                 forwardHandle
                             )
-                            this.updateSVG(event.editor)
+                            this.updateSVG()
                         }
                         break
                     case "up":
@@ -449,7 +449,7 @@ export class PenCreateTool extends Tool {
                             backwardHandle,
                             forwardHandle
                         )
-                        this.updateSVG(event.editor)
+                        this.updateSVG()
                     } break
                     case "up": {
                         this.setCursor(event.editor, Cursor.READY)
@@ -621,8 +621,7 @@ export class PenCreateTool extends Tool {
         return this._handles[idx]!.p
     }
 
-    updateSVG(editor: ShapeEditor) {
-        // this.svg!.setAttributeNS("", "d", this._outline!.getPath().toString())
+    private updateSVG() {
         this._outline!.getPath().updateSVG(this.svg as SVGPathElement)
     }
 }
