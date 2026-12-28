@@ -77,6 +77,7 @@ export class PenCreateTool extends Tool {
     svg?: SVGElement
     _outline?: PathShape // the outline during editing
     shape?: PathShape // the shape we create
+    altReleasedAt?: PointLike // pointer position when the alt key was released in DOWN_DRAG_EDGE
 
     anchors: AnchorItem[] = [];
     _handles = new Array<HandleItem>(4);
@@ -142,17 +143,9 @@ export class PenCreateTool extends Tool {
         switch (this.state) {
             case State.DOWN_DRAG_EDGE:
                 switch (event.value) {
-                    case "Alt": {
-                        this.state = State.DOWN_DRAG_ANCHOR_S
-                        const anchor = event.editor.pointerDownAt!
-                        const forwardHandle = this.getHandlePos(Handle.CURRENT_FORWARD)
-                        const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                        this._outline!.updateSymmetric(backwardHandle)
-                        this.updateSVG(event.editor)
-                        // this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
-                        // this._outline!.changeSmoothAngleAngleToSymmetric()
-                    } break
+                    case "Alt":
+                        this.altReleasedAt = event.editor.pointerNowAt!
+                        break
                     case "Control":
                         // this.state = State.DOWN_DRAG_LINE
                         break
@@ -332,7 +325,17 @@ export class PenCreateTool extends Tool {
                     case "move": {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
-                        this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                        if (this.altReleasedAt && distancePointToPoint(this.altReleasedAt!, event) > Shape.DRAG_START_DISTANCE) {
+                            this.altReleasedAt = undefined
+                            this.state = State.DOWN_DRAG_ANCHOR_S
+                            const backwardHandle = mirrorPoint(anchor, forwardHandle)
+                            this._outline!.updateSymmetric(backwardHandle)
+                            this.updateSVG(event.editor)
+                            this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                        } else {
+                            this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                        }
                     } break
                     case "up": {
                         this.state = State.ACTIVE

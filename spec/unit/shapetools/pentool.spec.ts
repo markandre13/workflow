@@ -283,14 +283,60 @@ describe("PenTool", () => {
                 // the order in which we release the alt key/pointer should not matter
                 // at the moment, releasing the alt key immediatly switched back from SAA to S
                 // instead release alt key, move more than Shape.DRAG_START_DISTANCE, and only then switch from SAA to S
-                it("WIP: DOWN_DRAG_EDGE (S) --down, move, alt down, move, alt up, up--> DOWN_DRAG_ANCHOR_S", () => {
+                it("WIP: DOWN_DRAG_EDGE (S) --down, move, alt down, move, alt up, move, up--> DOWN_DRAG_ANCHOR_S", () => {
                     const scene = new ShapeEditorScene()
                     const p0 = { x: 10, y: 50 }
                     const p1 = { x: 120, y: 70 }
                     const p2 = { x: 130, y: 60 }
                     const p3 = { x: 200, y: 110 }
                     const p4 = { x: 220, y: 50 }
-                    const p2p4 = mirrorPoint(p2, p4)
+                    const p5 = { x: 240, y: 50 }
+
+                    const p2p5 = mirrorPoint(p2, p5)
+                    scene.selectPenTool()
+                    scene.pointerDownAt(p0)
+                    scene.pointerMoveTo(p1)
+                    scene.pointerUp()
+
+                    scene.pointerDownAt(p2)
+                    scene.pointerMoveTo(p3)
+                    scene.keydown("AltLeft")
+                    scene.pointerMoveTo(p4)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_EDGE)
+                    scene.keyup("AltLeft")
+                    // move more than Shape.DRAG_START_DISTANCE
+                    scene.pointerMoveTo(p5)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p5)} ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasHandleAt(p0, p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleMirroredAt(p2, p5)).to.be.true
+                    expect(scene.hasHandleAt(p2, p5)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+
+                    scene.pointerUp()
+                    expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                    expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p5)} ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasHandleAt(p0, p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleMirroredAt(p2, p5)).to.be.true
+                    expect(scene.hasHandleAt(p2, p5)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+                })
+                it("DOWN_DRAG_EDGE (S) --down, move, alt down, move, alt up, up--> ACTIVE", () => {
+                    const scene = new ShapeEditorScene()
+                    const p0 = { x: 10, y: 50 }
+                    const p1 = { x: 120, y: 70 }
+                    const p2 = { x: 130, y: 60 }
+                    const p3 = { x: 200, y: 110 }
+                    const p4 = { x: 220, y: 50 }
+                    const p2p3 = mirrorPoint(p2, p3)
                     scene.selectPenTool()
                     scene.pointerDownAt(p0)
                     scene.pointerMoveTo(p1)
@@ -304,24 +350,26 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_EDGE)
                     scene.keyup("AltLeft")
 
-                    expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_EDGE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
-                    expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p4)} ${p(p2)}`)
+                    // note: p4 is not in the outline because it's for the upcoming segment
+                    expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
-                    expect(scene.hasHandleMirroredAt(p2, p4)).to.be.true
+                    expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
+                    // note: p4 is in the handle
                     expect(scene.hasHandleAt(p2, p4)).to.be.true
                     expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
 
                     scene.pointerUp()
                     expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
-                    expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p4)} ${p(p2)}`)
+                    expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
-                    expect(scene.hasHandleMirroredAt(p2, p4)).to.be.true
+                    expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
                     expect(scene.hasHandleAt(p2, p4)).to.be.true
                     expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
                 })
@@ -333,7 +381,7 @@ describe("PenTool", () => {
                     const p3 = { x: 200, y: 110 }
                     const p4 = { x: 220, y: 50 }
                     const p2p3 = mirrorPoint(p2, p3)
-                    
+
                     scene.selectPenTool()
                     scene.pointerDownAt(p0)
                     scene.pointerMoveTo(p1)

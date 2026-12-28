@@ -20,7 +20,7 @@ config:
         DOWN_ADD_ANCHOR --> ACTIVE: up
         DOWN_DRAG_ANCHOR --> ACTIVE: up
         DOWN_DRAG_ANCHOR --> DOWN_DRAG_EDGE: Alt down
-        DOWN_DRAG_EDGE --> DOWN_DRAG_ANCHOR: Alt up
+        DOWN_DRAG_EDGE --> DOWN_DRAG_ANCHOR_S: move beyond DRAG_START_DISTANCE after Alt up
         DOWN_DRAG_EDGE --> ACTIVE: up
     }
     ACTIVE --> DOWN_CLOSE_EDGE: down on first anchor (ANCHOR_EDGE)
