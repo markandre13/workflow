@@ -57,11 +57,15 @@ function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
  */
 export class PenAnchorTool extends Tool {
 
-    cut!: SVGGraphicsElement
+    /** indicator on outline where to cut / add anchor */
+    outlineIntersectionIndicator!: SVGGraphicsElement
+
+    needToSwitchToCreateMode = false
 
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
         this.init(editor)
+        this.needToSwitchToCreateMode = false
     }
 
     override deactivate(editor: ShapeEditor): void {
@@ -74,12 +78,12 @@ export class PenAnchorTool extends Tool {
 
         editor.outlines.createOutlines()
 
-        this.cut = document.createElementNS("http://www.w3.org/2000/svg", "circle")
-        this.cut.setAttributeNS(null, "r", "5")
-        this.cut.setAttributeNS(null, "stroke", "#f00")
-        this.cut.setAttributeNS(null, "fill", "none")
-        this.cut.style.display = "none"
-        editor.outlines.appendChild(this.cut)
+        this.outlineIntersectionIndicator = document.createElementNS("http://www.w3.org/2000/svg", "circle")
+        this.outlineIntersectionIndicator.setAttributeNS(null, "r", "5")
+        this.outlineIntersectionIndicator.setAttributeNS(null, "stroke", "#f00")
+        this.outlineIntersectionIndicator.setAttributeNS(null, "fill", "none")
+        this.outlineIntersectionIndicator.style.display = "none"
+        editor.outlines.appendChild(this.outlineIntersectionIndicator)
 
         // create anchors
         // TODO: set cursors and attach additional information to anchors, etc.
@@ -126,7 +130,7 @@ export class PenAnchorTool extends Tool {
         let cursor = Cursor.READY
 
         if (event.editor.decorations.insideAnchor) {
-            this.cut.style.display = "none"
+            this.outlineIntersectionIndicator.style.display = "none"
             return
         }
 
@@ -134,11 +138,11 @@ export class PenAnchorTool extends Tool {
 
         if (near.point) {
             cursor = Cursor.ADD_ANCHOR
-            this.cut.setAttributeNS(null, "cx", `${near.point.x}`)
-            this.cut.setAttributeNS(null, "cy", `${near.point.y}`)
-            this.cut.style.display = ""
+            this.outlineIntersectionIndicator.setAttributeNS(null, "cx", `${near.point.x}`)
+            this.outlineIntersectionIndicator.setAttributeNS(null, "cy", `${near.point.y}`)
+            this.outlineIntersectionIndicator.style.display = ""
         } else {
-            this.cut.style.display = "none"
+            this.outlineIntersectionIndicator.style.display = "none"
         }
 
         setCursor(event.editor.svg, cursor)
@@ -146,7 +150,7 @@ export class PenAnchorTool extends Tool {
 
     override pointerdown(event: EditorPointerEvent): void {
         if (event.editor.decorations.insideAnchor) {
-            console.log('ANCHOR ACTION NEEDED')
+            console.log('ANCHOR ACTION NEEDED (DELETE OR CONTINUE)')
             return
         }
 
@@ -160,7 +164,10 @@ export class PenAnchorTool extends Tool {
                 operation: Operation.UPDATE_SHAPES,
                 shapes: [near.shape]
             })
-
+        }
+        if (near.point === undefined) {
+            console.log("NEED TO SWITCH TO CREATE MODE")
+            this.needToSwitchToCreateMode = true
         }
     }
 

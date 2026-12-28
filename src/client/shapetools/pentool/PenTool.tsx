@@ -38,12 +38,13 @@
 // [ ] make outline and decotations their own classes
 //     (decorations may manage the anchor classes i added)
 
-import { PenCreateTool } from "./PenCreateTool"
+import { PenCreateTool, State } from "./PenCreateTool"
 import { DemultiplexerTool } from "../DemultiplexerTool"
 import { Tool } from "../Tool"
 import { PenAnchorTool } from "./PenAnchorTool"
 import { Logger } from "toad.js/util/logger/Logger"
 import { ShapeEditor } from "client/shapeeditor/ShapeEditor"
+import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 
 export class PenTool extends DemultiplexerTool {
     readonly createTool = new PenCreateTool()
@@ -58,11 +59,24 @@ export class PenTool extends DemultiplexerTool {
         if (Tool.selection.empty()) {
             log.debug("activate: selection is empty -> create")
             this.output = this.createTool
+            this.createTool._state = State.READY;
         } else {
             log.debug("activate: selection is NOT empty -> edit anchors")
             this.output = this.anchorTool
         }
         super.activate(editor)
+    }
+
+    override pointerEvent(event: EditorPointerEvent): void {
+        super.pointerEvent(event)
+        if (this.output === this.anchorTool && this.anchorTool.needToSwitchToCreateMode) {
+            console.log("WHEW")
+            this.anchorTool.deactivate(event.editor)
+            this.output = this.createTool
+            this.createTool._state = State.READY;
+            this.createTool.activate(event.editor)
+            this.createTool.pointerEvent(event)
+        }
     }
 }
 

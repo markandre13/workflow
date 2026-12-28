@@ -1,4 +1,3 @@
-import { expect } from "chai"
 
 import { ShapeEditorScene } from "../ShapeEditorScene"
 
@@ -40,6 +39,37 @@ describe("PenTool", () => {
 
             scene.selectPenTool()
             expect(scene.penTool.output).to.equal(scene.penTool.anchorTool)
+        })
+        it("switches from anchor mode to create mode when no selected path is clicked", () => {
+            const scene = new ShapeEditorScene()
+            const p0 = { x: 10, y: 50 }
+            const p1 = { x: 190, y: 150 }
+            const p2 = { x: 270, y: 75 }
+            const p3 = { x: 320, y: 175 }
+            scene.selectPenTool()
+
+            scene.pointerClickAt(p0)
+            scene.pointerClickAt(p1)
+
+            scene.selectArrangeTool()
+
+            scene.selectPenTool()
+            expect(scene.penTool.output).toStrictEqual(scene.penTool.anchorTool)
+
+            scene.pointerClickAt(p2)
+            expect(scene.penTool.output).toStrictEqual(scene.penTool.createTool)
+            expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p2)}`)
+            expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p2)}`)
+
+            expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+            expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+
+            scene.pointerClickAt(p3)
+            expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p2)} E ${p(p3)}`)
+            expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p2)} E ${p(p3)}`)
+            
+            expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+            expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
         })
     })
     // finish path (close, switch tool and back, enter, esc, temporarily anchor mode)
