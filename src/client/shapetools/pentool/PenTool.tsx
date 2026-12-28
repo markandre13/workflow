@@ -43,7 +43,6 @@ import { DemultiplexerTool } from "../DemultiplexerTool"
 import { Tool } from "../Tool"
 import { PenAnchorTool } from "./PenAnchorTool"
 import { Logger } from "toad.js/util/logger/Logger"
-import { LogLevel } from "toad.js/util/logger/LogLevel"
 import { ShapeEditor } from "client/shapeeditor/ShapeEditor"
 
 export class PenTool extends DemultiplexerTool {
@@ -67,4 +66,4 @@ export class PenTool extends DemultiplexerTool {
     }
 }
 
-const log = Logger.get(PenTool, LogLevel.DEBUG)
+const log = Logger.get(PenTool)

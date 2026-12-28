@@ -55,6 +55,7 @@ describe("PenTool", () => {
             expect(scene.penCreateTool.state).to.equal(State.DOWN_ADD_FIRST_ANCHOR)
             expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
             expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)}`)
+            expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)}`)
             expect(scene.hasAnchorAt(p0)).to.be.true
             expect(scene.getAnchorHandleCount()).to.deep.equal([1, 0])
         })
@@ -71,6 +72,7 @@ describe("PenTool", () => {
                 expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                 expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                 expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)}`)
+                expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)}`)
                 expect(scene.hasAnchorAt(p0)).to.be.true
                 expect(scene.getAnchorHandleCount()).to.deep.equal([1, 0])
             })
@@ -87,6 +89,7 @@ describe("PenTool", () => {
                 expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_FIRST_ANCHOR)
                 expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                 expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)}`)
+                expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)}`)
                 expect(scene.hasAnchorAt(p0)).to.be.true
                 expect(scene.hasHandleAt(p0, p1)).to.be.true
                 expect(scene.hasHandleMirroredAt(p0, p1)).to.be.true
@@ -106,6 +109,7 @@ describe("PenTool", () => {
                 expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                 expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                 expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)}`)
+                expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)}`)
                 expect(scene.hasAnchorAt(p0)).to.be.true
                 expect(scene.hasHandleAt(p0, p1)).to.be.true
                 expect(scene.hasHandleMirroredAt(p0, p1)).to.be.true
@@ -129,6 +133,7 @@ describe("PenTool", () => {
                 expect(scene.penCreateTool.state).to.equal(State.DOWN_ADD_ANCHOR)
                 expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                 expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
+                expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
                 expect(scene.hasAnchorAt(p0)).to.be.true
                 expect(scene.hasHandleAt(p0, p1)).to.be.true
                 expect(scene.hasAnchorAt(p2)).to.be.true
@@ -154,6 +159,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -182,6 +188,7 @@ describe("PenTool", () => {
 
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -211,6 +218,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_EDGE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -241,6 +249,7 @@ describe("PenTool", () => {
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     // note: p4 is not in the outline because it's for the upcoming segment
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -272,6 +281,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -311,6 +321,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p5)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -322,6 +333,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p5)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p5)} ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -354,6 +366,7 @@ describe("PenTool", () => {
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     // note: p4 is not in the outline because it's for the upcoming segment
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -366,6 +379,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -398,6 +412,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -409,6 +424,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasHandleAt(p0, p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -439,6 +455,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_EA)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p1)} ${p(p2)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
                     expect(scene.hasHandleAt(p1, p2)).to.be.true
@@ -462,6 +479,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_EA)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p1)} ${p(p3)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
                     expect(scene.hasHandleAt(p1, p3)).to.be.true
@@ -486,6 +504,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p1)} ${p(p3)}`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p1)} ${p(p3)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
                     expect(scene.hasHandleAt(p1, p3)).to.be.true
@@ -508,6 +527,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -527,6 +547,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.READY)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -548,6 +569,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DRAG_CLOSE_EDGE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`AE ${p(p0p3)} ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -571,6 +593,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.READY)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`AE ${p(p0p3)} ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`AE ${p(p0p3)} ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
@@ -595,6 +618,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_CURVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} E ${p(p3)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
                     expect(scene.hasAnchorAt(p3)).to.be.true
@@ -618,6 +642,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.READY)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
                     expect(scene.hasAnchorAt(p3)).to.be.true
@@ -644,6 +669,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.DRAG_CLOSE_CURVE)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`SAA ${p(p0p4)} ${p(p0)} ${p(p1r)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} E ${p(p3)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
                     expect(scene.hasAnchorAt(p3)).to.be.true
@@ -672,6 +698,7 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool.state).to.equal(State.READY)
                     expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
                     expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`SAA ${p(p0p4)} ${p(p0)} ${p(p1r)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`SAA ${p(p0p4)} ${p(p0)} ${p(p1r)} E ${p(p2)} E ${p(p3)} Z`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p2)).to.be.true
                     expect(scene.hasAnchorAt(p3)).to.be.true

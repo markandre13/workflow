@@ -75,8 +75,11 @@ export class PenCreateTool extends Tool {
     get state() { return this._state }
 
     svg?: SVGElement
-    _outline?: PathShape // the outline during editing
-    shape?: PathShape // the shape we create
+    /** the outline during editing */
+    _outline?: PathShape // 
+    /** the shape we create, updated per finished segment */
+    _shape?: PathShape
+
     altReleasedAt?: PointLike // pointer position when the alt key was released in DOWN_DRAG_EDGE
 
     anchors: AnchorItem[] = [];
@@ -119,6 +122,7 @@ export class PenCreateTool extends Tool {
     }
 
     override deactivate(editor: ShapeEditor) {
+        log.debug("deactivate")
         this.clear(editor)
         this.setCursor(editor, Cursor.DEFAULT)
         editor.removeOutlines()
@@ -135,7 +139,7 @@ export class PenCreateTool extends Tool {
                     case "Control":
                         // this.state = State.DOWN_DRAG_LINE
                         break
-                }break
+                } break
         }
     }
 
@@ -149,7 +153,7 @@ export class PenCreateTool extends Tool {
                     case "Control":
                         // this.state = State.DOWN_DRAG_LINE
                         break
-                }break
+                } break
         }
     }
 
@@ -168,9 +172,9 @@ export class PenCreateTool extends Tool {
                         this.addAnchor(event)
                         this._outline!.appendEdge(event)
                         this.updateOutline()
-                        this.shape!.appendEdge(event)
+                        this._shape!.appendEdge(event)
                         break
-                }break
+                } break
             case State.DOWN_ADD_FIRST_ANCHOR:
                 switch (event.type) {
                     case "move": {
@@ -187,7 +191,7 @@ export class PenCreateTool extends Tool {
                         this.setCursor(event.editor, Cursor.ACTIVE)
                         this.state = State.ACTIVE
                     } break
-                }break
+                } break
             case State.DOWN_DRAG_FIRST_ANCHOR:
                 switch (event.type) {
                     case "move": {
@@ -202,9 +206,9 @@ export class PenCreateTool extends Tool {
                         this.state = State.ACTIVE
                         const forwardHandle = event
                         this._outline!.changeEdgeToEdgeAngle(forwardHandle)
-                        this.shape!.changeEdgeToEdgeAngle(forwardHandle)
+                        this._shape!.changeEdgeToEdgeAngle(forwardHandle)
                     } break
-                }break
+                } break
             case State.ACTIVE:
                 switch (event.type) {
                     case "down":
@@ -233,7 +237,7 @@ export class PenCreateTool extends Tool {
                             this.addAnchor(event)
                             this._outline!.appendEdge(event)
                             this.updateOutline()
-                            this.shape!.appendEdge(event)
+                            this._shape!.appendEdge(event)
                             this.switchHandle(Handle.CURRENT_FORWARD, Handle.PREVIOUS_FORWARD)
                             this.updateHandle(Handle.CURRENT_BACKWARD)
                         }
@@ -266,7 +270,7 @@ export class PenCreateTool extends Tool {
                         this.state = State.ACTIVE
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                     } break
                 }break
@@ -289,10 +293,10 @@ export class PenCreateTool extends Tool {
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
                         this._outline!.updateSymmetric(backwardHandle)
                         this.updateOutline()
-                        this.shape!.changeEdgeToSymmetric(backwardHandle)
+                        this._shape!.changeEdgeToSymmetric(backwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                     } break
                 } break
@@ -308,15 +312,16 @@ export class PenCreateTool extends Tool {
                     case "up": {
                         this.setCursor(event.editor, Cursor.ACTIVE)
                         this.state = State.ACTIVE
-                        
+
                         const forwardHandle = event
-                        
+
                         this._outline!.updateEdgeAngle(forwardHandle)
                         this.updateOutline()
-                        
+                        this._shape!.changeEdgeToEdgeAngle(forwardHandle)
+
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                     } break
                 } break
@@ -343,10 +348,10 @@ export class PenCreateTool extends Tool {
                         const backwardHandle = this.getHandlePos(Handle.CURRENT_BACKWARD)
                         const forwardHandle = event
                         this._outline!.changeSymmetricToSmoothAngleAngle(forwardHandle)
-                        this.shape!.changeEdgeToSmoothAngleAngle(backwardHandle, forwardHandle)
+                        this._shape!.changeEdgeToSmoothAngleAngle(backwardHandle, forwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                     } break
                 }break
@@ -366,13 +371,13 @@ export class PenCreateTool extends Tool {
                     case "up":
                         this.state = State.READY
                         this.setCursor(event.editor, Cursor.READY)
-                        this.shape!.appendClose()
+                        this._shape!.appendClose()
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                         break
-                }break
+                } break
             case State.DRAG_CLOSE_EDGE:
                 switch (event.type) {
                     case "move": {
@@ -392,22 +397,22 @@ export class PenCreateTool extends Tool {
                         this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateAngleEdge(0, backwardHandle)
                         this.updateOutline()
-                        this.shape!.appendClose()
-                        this.shape!.changeEdgeToAngleEdge(0, backwardHandle)
+                        this._shape!.appendClose()
+                        this._shape!.changeEdgeToAngleEdge(0, backwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                     } break
-                }break
+                } break
             case State.DOWN_CLOSE_CURVE:
                 switch (event.type) {
                     case "move":
                         if (distancePointToPoint(event.editor.pointerDownAt!, event) > Shape.DRAG_START_DISTANCE) {
                             this.state = State.DRAG_CLOSE_CURVE
                             const virtualforwardHandle = event
-                            const anchor = { x: this.shape!.values[0], y: this.shape!.values[1] }
-                            let forwardHandle = { x: this.shape!.values[2], y: this.shape!.values[3] }
+                            const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
+                            let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
                             const backwardHandle = mirrorPoint(anchor, virtualforwardHandle)
                             const d0 = distancePointToPoint(anchor, backwardHandle)
                             const d1 = distancePointToPoint(anchor, forwardHandle)
@@ -425,19 +430,19 @@ export class PenCreateTool extends Tool {
                     case "up":
                         this.state = State.READY
                         this.setCursor(event.editor, Cursor.READY)
-                        this.shape!.appendClose()
+                        this._shape!.appendClose()
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                         break
-                }break
+                } break
             case State.DRAG_CLOSE_CURVE:
                 switch (event.type) {
                     case "move": {
                         const virtualforwardHandle = event
-                        const anchor = { x: this.shape!.values[0], y: this.shape!.values[1] }
-                        let forwardHandle = { x: this.shape!.values[2], y: this.shape!.values[3] }
+                        const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
+                        let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
                         const backwardHandle = mirrorPoint(anchor, virtualforwardHandle)
                         const d0 = distancePointToPoint(anchor, backwardHandle)
                         const d1 = distancePointToPoint(anchor, forwardHandle)
@@ -455,8 +460,8 @@ export class PenCreateTool extends Tool {
                         this.setCursor(event.editor, Cursor.READY)
                         this.state = State.READY
                         const virtualforwardHandle = event
-                        const anchor = { x: this.shape!.values[0], y: this.shape!.values[1] }
-                        let forwardHandle = { x: this.shape!.values[2], y: this.shape!.values[3] }
+                        const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
+                        let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
                         const backwardHandle = mirrorPoint(anchor, virtualforwardHandle)
                         const d0 = distancePointToPoint(anchor, backwardHandle)
                         const d1 = distancePointToPoint(anchor, forwardHandle)
@@ -465,14 +470,14 @@ export class PenCreateTool extends Tool {
                         this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
                         this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateSmooth(0, backwardHandle, forwardHandle)
-                        this.shape!.appendClose()
-                        this.shape!.changeEdgeAngleToSmooth(0, backwardHandle, forwardHandle)
+                        this._shape!.appendClose()
+                        this._shape!.changeEdgeAngleToSmooth(0, backwardHandle, forwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
-                            shapes: [this.shape!]
+                            shapes: [this._shape!]
                         })
                     } break
-                }break
+                } break
         }
     }
 
@@ -486,31 +491,31 @@ export class PenCreateTool extends Tool {
         Tool.setOutlineColors(this.svg)
         event.editor.outlines.appendChild(this.svg)
 
-        this.shape = new PathShape() // FIXME: won't work in client/server mode
+        this._shape = new PathShape() // FIXME: won't work in client/server mode
 
         // FIXME: there should be a method for this
         if (event.editor.shapeAttributes) {
-            applyColorAttribute(this.shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
-            applyColorAttribute(this.shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))
+            applyColorAttribute(this._shape, AttributeType.STROKE_RGBA, modelColor(event.editor.shapeAttributes.stroke))
+            applyColorAttribute(this._shape, AttributeType.FILL_RGBA, modelColor(event.editor.shapeAttributes.fill))
             const { strokeWidth, strokeStart, strokeEnd } = event.editor.shapeAttributes
             const width = strokeWidth.value
             if (width !== undefined && width !== 1) {
-                this.shape.setAttributeValue(AttributeType.STROKE_WIDTH, width)
+                this._shape.setAttributeValue(AttributeType.STROKE_WIDTH, width)
             }
             const start = strokeStart.value
             if (start !== undefined && start !== StrokeEndType.NONE) {
-                this.shape.setAttributeValue(AttributeType.STROKE_START, start)
+                this._shape.setAttributeValue(AttributeType.STROKE_START, start)
             }
             const end = strokeEnd.value
             if (end !== undefined && end !== StrokeEndType.NONE) {
-                this.shape.setAttributeValue(AttributeType.STROKE_END, end)
+                this._shape.setAttributeValue(AttributeType.STROKE_END, end)
             }
         }
 
         // add shape to selection so that it get's property updates (stroke, fill, etc.)
-        Tool.selection.set(this.shape)
+        Tool.selection.set(this._shape)
 
-        event.editor.addShape(this.shape)
+        event.editor.addShape(this._shape)
     }
 
     clear(editor: ShapeEditor) {
