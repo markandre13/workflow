@@ -79,10 +79,7 @@ export class PenAnchorTool extends Tool {
 
         editor.outlines.createOutlines()
 
-        this.outlineIntersectionIndicator = document.createElementNS("http://www.w3.org/2000/svg", "circle")
-        this.outlineIntersectionIndicator.setAttributeNS(null, "r", "5")
-        this.outlineIntersectionIndicator.setAttributeNS(null, "stroke", "#f00")
-        this.outlineIntersectionIndicator.setAttributeNS(null, "fill", "none")
+        this.outlineIntersectionIndicator = document.createElementNS("http://www.w3.org/2000/svg", "line")
         this.outlineIntersectionIndicator.style.display = "none"
         editor.outlines.appendChild(this.outlineIntersectionIndicator)
 
@@ -144,8 +141,13 @@ export class PenAnchorTool extends Tool {
 
         if (near.point) {
             cursor = Cursor.ADD_ANCHOR
-            this.outlineIntersectionIndicator.setAttributeNS(null, "cx", `${near.point.x}`)
-            this.outlineIntersectionIndicator.setAttributeNS(null, "cy", `${near.point.y}`)
+            const half = 7 / event.editor.zoom
+            const nx = -near.tangent!.y * half, ny = near.tangent!.x * half
+            this.outlineIntersectionIndicator.setAttributeNS(null, "x1", `${near.point.x - nx}`)
+            this.outlineIntersectionIndicator.setAttributeNS(null, "y1", `${near.point.y - ny}`)
+            this.outlineIntersectionIndicator.setAttributeNS(null, "x2", `${near.point.x + nx}`)
+            this.outlineIntersectionIndicator.setAttributeNS(null, "y2", `${near.point.y + ny}`)
+            Tool.setOutlineColors(this.outlineIntersectionIndicator)
             this.outlineIntersectionIndicator.style.display = ""
         } else {
             this.outlineIntersectionIndicator.style.display = "none"
@@ -180,6 +182,7 @@ export class PenAnchorTool extends Tool {
         let closestDistance = Number.MAX_VALUE
         let closestShape: Shape | undefined
         let closestPoint: PointLike | undefined
+        let closestTangent: PointLike | undefined
 
         for (const shape of Tool.selection.selection) {
             if (!(shape instanceof PathShape)) {
@@ -202,13 +205,21 @@ export class PenAnchorTool extends Tool {
                 closestDistance = d
                 closestShape = shape
                 closestPoint = worldPoint
+
+                const tangent = path.tangentAt(nearestPoint.segment, nearestPoint.u)
+                const toWorld = (p: PointLike) => shape.matrix !== undefined ? shape.matrix.transformPoint(p) : p
+                const worldTip = toWorld({ x: nearestPoint.point.x + tangent.x, y: nearestPoint.point.y + tangent.y })
+                const tx = worldTip.x - worldPoint.x, ty = worldTip.y - worldPoint.y
+                const length = Math.hypot(tx, ty)
+                closestTangent = length > 0 ? { x: tx / length, y: ty / length } : { x: 1, y: 0 }
             }
         }
 
         return {
             distance: closestDistance,
             shape: closestShape,
-            point: closestPoint
+            point: closestPoint,
+            tangent: closestTangent
         }
     }
 }

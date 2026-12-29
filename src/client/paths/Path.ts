@@ -172,6 +172,45 @@ export class Path extends AbstractPath {
         }
     }
 
+    /**
+     * direction (not normalized) of the path at factor u on segment
+     */
+    tangentAt(segmentIndex: number, u: number): PointLike {
+        let startPoint!: PointLike, p1!: PointLike
+        for (let i = 0; i <= segmentIndex; ++i) {
+            const entry = this.data[i]
+            const p0 = p1
+            switch (entry.type) {
+                case "M":
+                    startPoint = p1 = { x: entry.values[0], y: entry.values[1] }
+                    break
+                case "L":
+                    p1 = { x: entry.values[0], y: entry.values[1] }
+                    if (i === segmentIndex)
+                        return { x: p1.x - p0.x, y: p1.y - p0.y }
+                    break
+                case "C": {
+                    const c1 = { x: entry.values[0], y: entry.values[1] }
+                    const c2 = { x: entry.values[2], y: entry.values[3] }
+                    p1 = { x: entry.values[4], y: entry.values[5] }
+                    if (i === segmentIndex) {
+                        const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u
+                        return {
+                            x: a * (c1.x - p0.x) + b * (c2.x - c1.x) + c * (p1.x - c2.x),
+                            y: a * (c1.y - p0.y) + b * (c2.y - c1.y) + c * (p1.y - c2.y)
+                        }
+                    }
+                } break
+                case "Z":
+                    if (i === segmentIndex)
+                        return { x: startPoint.x - p1.x, y: startPoint.y - p1.y }
+                    p1 = startPoint
+                    break
+            }
+        }
+        return { x: 0, y: 0 }
+    }
+
     // relativeMove
     // relativeLine
     // relativeCurve
