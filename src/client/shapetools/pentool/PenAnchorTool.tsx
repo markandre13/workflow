@@ -25,7 +25,6 @@ enum Cursor {
 }
 
 function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
-    console.log(`setCursor(${Cursor[cursor]})`)
     switch (cursor) {
         case Cursor.DEFAULT:
             element.style.cursor = ""
@@ -68,11 +67,13 @@ export class PenAnchorTool extends Tool {
     outlineIntersectionIndicator!: SVGGraphicsElement
 
     needToSwitchToCreateMode = false
+    continueShape?: PathShape
 
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
         this.init(editor)
         this.needToSwitchToCreateMode = false
+        this.continueShape = undefined
     }
 
     override deactivate(editor: ShapeEditor): void {
@@ -186,10 +187,13 @@ export class PenAnchorTool extends Tool {
     override pointerdown(event: EditorPointerEvent): void {
         const anchor = event.editor.decorations.insideAnchor
 
+        // if pointer came down within anchor
         if (anchor) {
+            // CONTINUE PATH
             if (!anchor.shape.isClosed()) {
                 if (anchor.idx === 0 || anchor.idx === anchor.shape!.types.length - 1) {
-                    console.log("CONTINUE")
+                    this.needToSwitchToCreateMode = true
+                    this.continueShape = anchor.shape
                     return
                 }
             }
@@ -202,7 +206,6 @@ export class PenAnchorTool extends Tool {
                 operation: Operation.UPDATE_SHAPES,
                 shapes: [anchor.shape]
             })
-
             return
         }
 

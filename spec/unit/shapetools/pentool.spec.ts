@@ -11,6 +11,7 @@ import { PenTool } from "client/shapetools/pentool/PenTool"
 import { LogLevel } from "toad.js/util/logger/LogLevel"
 import { PenAnchorTool } from "client/shapetools/pentool/PenAnchorTool"
 import { Tool } from "client/shapetools/Tool"
+import { fdescribe, fit, xit } from "../util/spec"
 
 describe("PenTool", () => {
     beforeAll(async () => {
@@ -77,7 +78,7 @@ describe("PenTool", () => {
 
             expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p2)} E ${p(p3)}`)
             expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p2)} E ${p(p3)}`)
-            
+
             expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
             expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
         })
@@ -359,7 +360,7 @@ describe("PenTool", () => {
                 // the order in which we release the alt key/pointer should not matter
                 // at the moment, releasing the alt key immediatly switched back from SAA to S
                 // instead release alt key, move more than Shape.DRAG_START_DISTANCE, and only then switch from SAA to S
-                it("WIP: DOWN_DRAG_EDGE (S) --down, move, alt down, move, alt up, move, up--> DOWN_DRAG_ANCHOR_S", () => {
+                it("DOWN_DRAG_EDGE (S) --down, move, alt down, move, alt up, move, up--> DOWN_DRAG_ANCHOR_S", () => {
                     const scene = new ShapeEditorScene()
                     const p0 = { x: 10, y: 50 }
                     const p1 = { x: 120, y: 70 }
@@ -815,6 +816,83 @@ describe("PenTool", () => {
                     expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
                 })
             })
+        })
+    })
+    describe("continueShape(...)", () => {
+        it("continue E", () => {
+            const scene = new ShapeEditorScene()
+            const p0 = { x: 20, y: 150 }
+            const p1 = { x: 10, y: 100 }
+            const p2 = { x: 100, y: 50 }
+
+            // GIVEN we draw a line
+            scene.selectPenTool()
+            scene.pointerClickAt(p0)
+            scene.pointerClickAt(p1)
+
+            // WHEN outline and decorations looks a follows
+            function expectPenCreateState() {
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)}`)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 0])
+            }
+            expectPenCreateState()
+
+            // WHEN we switch to another tool and back and click on the end of the line
+            scene.selectArrangeTool()
+            scene.selectPenTool()
+            scene.pointerClickAt(p1)
+
+            // THEN outline an decorations look the same
+            expectPenCreateState()
+
+            // THEN we can continue drawing
+            scene.pointerClickAt(p2)
+            scene.pointerClickAt(p0)
+            expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+        })
+        // we might only need to handle state that return to ACTIVE?
+        it("variant of DOWN_DRAG_ANCHOR_S --up--> ACTIVE", () => {
+            const scene = new ShapeEditorScene()
+            const p0 = { x: 10, y: 50 }
+            const p1 = { x: 120, y: 70 }
+            const p2 = { x: 130, y: 60 }
+            const p3 = { x: 200, y: 110 }
+            const p2p3 = mirrorPoint(p2, p3)
+
+            scene.selectPenTool()
+
+            scene.pointerDownAt(p0)
+            scene.pointerMoveTo(p1)
+            scene.pointerUp()
+
+            scene.pointerDownAt(p2)
+            scene.pointerMoveTo(p3)
+            scene.pointerUp()
+
+            // TODO: here we also need to check which type of handle we have!!!
+            function expectPenCreateState() {
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+                expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} S ${p(p2p3)} ${p(p2)}`)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasHandleAt(p0, p1)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p2, p3)).to.be.true
+                expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+            }
+            expectPenCreateState()
+
+            // WHEN we switch to another tool and back and click on the end of the line
+            scene.selectArrangeTool()
+            scene.selectPenTool()
+            scene.pointerClickAt(p2)
+
+            expectPenCreateState()
         })
     })
 })

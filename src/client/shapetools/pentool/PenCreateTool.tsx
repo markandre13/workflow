@@ -15,6 +15,7 @@ import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 import { EditorPointerEvent } from "client/shapeeditor/EditorPointerEvent"
 import { Shape } from "client/shapes/Shape"
 import { Logger } from "toad.js/util/logger/Logger"
+import { AnchorType } from "../edittool/Anchor"
 
 enum Cursor {
     DEFAULT,
@@ -486,6 +487,62 @@ export class PenCreateTool extends Tool {
         }
     }
 
+    // TODO: continue on either end of path
+    continueShape(editor: ShapeEditor, shape: PathShape) {
+        this.clear(editor)
+
+        this._shape = shape
+        this._outline = shape.clone()
+
+        Tool.selection.set(this._shape)
+
+        this.svg = this._outline.getPath().createSVG()
+        Tool.setOutlineColors(this.svg)
+        editor.outlines.appendChild(this.svg)
+
+        // add anchors
+        for (let idxType = 0, idxValue = 0; idxType < shape.types.length; ++idxType) {
+            const type = shape.types[idxType]
+            if (type === AnchorType.CLOSE) {
+                break
+            }
+
+            if (idxType === shape.types.length - 2) {
+                switch (type) {
+                    case AnchorType.ANCHOR_EDGE_ANGLE: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        this.addAnchor(p0)
+                        this.updateHandle(Handle.PREVIOUS_FORWARD, p0, p1)
+                    } break
+                    default:
+                        console.log(`LAST-1 ${AnchorType[type]}`)
+                        this.addAnchor(shape.getAnchorPos(idxType, idxValue))
+                }
+            } else if (idxType === shape.types.length - 1) {
+                switch (type) {
+                    case AnchorType.ANCHOR_SYMMETRIC: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        this.addAnchor(p1)
+                        this.updateHandle(Handle.CURRENT_BACKWARD, p1, p0)
+                        this.updateHandle(Handle.CURRENT_FORWARD, p1, mirrorPoint(p1, p0))
+                    } break
+                    default:
+                        console.log(`LAST ${AnchorType[type]}`)
+                        this.addAnchor(shape.getAnchorPos(idxType, idxValue))
+                }
+            } else {
+                this.addAnchor(shape.getAnchorPos(idxType, idxValue))
+            }
+ 
+            idxValue += shape.lengthOfSegment(idxType)
+
+            this.state = State.ACTIVE
+            this.setCursor(editor, Cursor.ACTIVE)
+        }
+    }
+
     protected prepareEditor(event: EditorPointerEvent) {
         this.clear(event.editor)
         Tool.selection.clear()
@@ -517,7 +574,7 @@ export class PenCreateTool extends Tool {
             }
         }
 
-        // add shape to selection so that it get's property updates (stroke, fill, etc.)
+        // add shape to selection so that it gets property updates (stroke, fill, etc.)
         Tool.selection.set(this._shape)
 
         event.editor.addShape(this._shape)

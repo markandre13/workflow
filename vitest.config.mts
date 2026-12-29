@@ -27,6 +27,7 @@ export default defineConfig({
         },
     },
     test: {
+        hideSkippedTests: true,
         globals: true,
         include: ["spec/unit/**/*.spec.ts", "spec/visual/**/*.spec.ts", "spec/ui/**/*.spec.ts"],
         setupFiles: ["spec/setup.ts"],
@@ -49,7 +50,7 @@ export default defineConfig({
         reporters: [
             ['tree', { 
                 summary: false,
-                stdout: false
+                stdout: false,
             }]
         ]
     },
