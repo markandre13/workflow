@@ -14,5 +14,5 @@
   <rect stroke="#000" fill="#000" x="2.5" y="15.5" width="8" height="2"/>
   <rect stroke="none" fill="#fff" x="3" y="16" width="1" height="2"/>
 
-  <path stroke="#000" fill="none" d="M 12 18 C 12 13 17 18 17 13" />
+  <path stroke="#000" fill="none" d="M 12 18 L 17 13" />
 </svg>
