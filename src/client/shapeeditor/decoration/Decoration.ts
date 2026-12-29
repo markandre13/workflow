@@ -10,6 +10,7 @@ import { LineItem } from "./LineItem"
 import { MarqueeItem } from "./MarqueeItem"
 import { RotateItem } from "./RotateItem"
 import { ScaleItem } from "./ScaleItem"
+import { PathShape } from "client/shapes/PathShape"
 
 /**
  * the anchors, handles, outlines and marquee shown on top of the shapes.
@@ -31,8 +32,8 @@ export class Decoration {
         return Shape.HANDLE_RANGE / this.zoom
     }
 
-    anchor(p: PointLike): AnchorItem {
-        const anchor = this.append(new AnchorItem(this, p))
+    anchor(p: PointLike, shape: PathShape, idx: number): AnchorItem {
+        const anchor = this.append(new AnchorItem(this, p, shape, idx))
         anchor.element.onpointerenter = () => this._insideAnchor = anchor
         anchor.element.onpointerleave = () => this._insideAnchor = undefined
         return anchor

@@ -555,7 +555,7 @@ export class PenCreateTool extends Tool {
         if (this.anchors.length > 1) {
             this.anchors[this.anchors.length - 1].element.style.cursor = ""
         }
-        const anchor = this.editor.decorations.anchor(p)
+        const anchor = this.editor.decorations.anchor(p, this._shape!, this.anchors.length)
         if (this.anchors.length === 0) {
             anchor.element.style.cursor = `url(${Tool.cursorPath}pen-close.svg) 5 1, crosshair`
         } else {

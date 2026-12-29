@@ -239,6 +239,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
         this.inputCatcher.addEventListener("cut", this.clipboard)
         this.inputCatcher.addEventListener("copy", this.clipboard)
         this.inputCatcher.addEventListener("paste", this.clipboard)
+        this.inputCatcher.addEventListener("contextmenu", e => e.preventDefault())
 
         this.addEventListener("pointerdown", this.pointerDown)
         this.addEventListener("pointermove", this.pointerMove)

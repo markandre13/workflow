@@ -6,6 +6,7 @@ import { HandleItem } from "client/shapeeditor/decoration/HandleItem"
 import { AnchorItem } from "client/shapeeditor/decoration/AnchorItem"
 import { Matrix } from "shared/geometry"
 import { PointLike } from "shared/geometry/Point"
+import { PathShape } from "client/shapes/PathShape"
 
 export abstract class EditToolEditor {
     shapeToScreen?: Matrix
@@ -21,8 +22,8 @@ export abstract class EditToolEditor {
         return this.shapeToScreen ? this.shapeToScreen.transformPoint(p) : p
     }
 
-    createAnchor(p: PointLike): AnchorItem {
-        return this.decorations.anchor(this.toScreen(p))
+    createAnchor(p: PointLike, shape: PathShape, idx: number): AnchorItem {
+        return this.decorations.anchor(this.toScreen(p), shape, idx)
     }
 
     moveAnchor(anchor: AnchorItem, p: PointLike) {

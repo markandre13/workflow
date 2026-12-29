@@ -9,6 +9,7 @@ import { Shape } from "client/shapes/Shape"
 import { PointLike } from "shared/geometry/Point"
 import { Matrix } from "shared/geometry"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
+import { EditorKeyboardEvent } from "client/shapeeditor/EditorKeyboardEvent"
 
 enum Cursor {
     DEFAULT,
@@ -19,10 +20,12 @@ enum Cursor {
     ADD_ANCHOR, // position dependent
     DEL_ANCHOR, // this is a handle cursor
     CONTINUE, // this is a handle cursor
-    CLOSE // this is a handle cursor
+    CLOSE, // this is a handle cursor
+    CUT
 }
 
 function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
+    console.log(`setCursor(${Cursor[cursor]})`)
     switch (cursor) {
         case Cursor.DEFAULT:
             element.style.cursor = ""
@@ -47,6 +50,9 @@ function setCursor(element: HTMLElement | SVGElement, cursor: Cursor) {
             break
         case Cursor.CLOSE:
             element.style.cursor = `url(${Tool.cursorPath}pen-close.svg) 5 1, crosshair`
+            break
+        case Cursor.CUT:
+            element.style.cursor = `url(${Tool.cursorPath}pen-cut.svg) 5 1, crosshair`
             break
     }
 }
@@ -76,7 +82,6 @@ export class PenAnchorTool extends Tool {
 
     private init(editor: ShapeEditor) {
         editor.outlines.clear()
-
         editor.outlines.createOutlines()
 
         this.outlineIntersectionIndicator = document.createElementNS("http://www.w3.org/2000/svg", "line")
@@ -105,7 +110,7 @@ export class PenAnchorTool extends Tool {
                 if (shape.matrix !== undefined) {
                     pos = shape.matrix.transformPoint(pos)
                 }
-                const anchor = editor.decorations.anchor(pos)
+                const anchor = editor.decorations.anchor(pos, shape, idxType)
 
                 if (idxType === 0 || idxType === shape.types.length - 1) {
                     setCursor(anchor.element, Cursor.CONTINUE)
@@ -120,28 +125,42 @@ export class PenAnchorTool extends Tool {
         setCursor(editor.svg, Cursor.READY)
         // Tool.setHint(`technical pen: <pointer>down</pointer>: add anchor, <pointer>drag</pointer>: smooth anchor, <alt/>+<pointer>drag</pointer>: sharp anchor`)
         Tool.setHint(<>
-                    Pen:
-                    &nbsp;Edit selected path or create new path with
-                    &nbsp;<IconMouseLeft />&nbsp;click to add line anchor
-                    &nbsp;<IconMouseLeftDrag />&nbsp;drag to add smooth curve anchor
-                    &nbsp;<IconOption /><IconMouseLeftDrag />&nbsp;drag only forward curve
-                    &nbsp;Escape/Enter&nbsp; next path
+            Pen:
+            &nbsp;Edit selected path or create new path with
+            &nbsp;<IconMouseLeft />&nbsp;click to add line anchor
+            &nbsp;<IconMouseLeftDrag />&nbsp;drag to add smooth curve anchor
+            &nbsp;<IconOption /><IconMouseLeftDrag />&nbsp;drag only forward curve
+            &nbsp;Escape/Enter&nbsp; next path
         </>)
     }
 
     override pointermove(event: EditorPointerEvent): void {
+        this._lastPointerEvent = event
+        this.updateCursor()
+    }
+
+    private _lastPointerEvent?: EditorPointerEvent
+
+    private updateCursor() {
+        if (this._lastPointerEvent === undefined) {
+            return
+        }
         let cursor = Cursor.READY
 
-        if (event.editor.decorations.insideAnchor) {
+        if (this._lastPointerEvent.editor.decorations.insideAnchor) {
             this.outlineIntersectionIndicator.style.display = "none"
             return
         }
 
-        const near = this.nearOutline(event)
+        const near = this.nearOutline(this._lastPointerEvent)
 
         if (near.point) {
-            cursor = Cursor.ADD_ANCHOR
-            const half = 7 / event.editor.zoom
+            if (this._lastPointerEvent.ctrlKey) {
+                cursor = Cursor.CUT
+            } else {
+                cursor = Cursor.ADD_ANCHOR
+            }
+            const half = 7 / this._lastPointerEvent.editor.zoom
             const nx = -near.tangent!.y * half, ny = near.tangent!.x * half
             this.outlineIntersectionIndicator.setAttributeNS(null, "x1", `${near.point.x - nx}`)
             this.outlineIntersectionIndicator.setAttributeNS(null, "y1", `${near.point.y - ny}`)
@@ -153,12 +172,37 @@ export class PenAnchorTool extends Tool {
             this.outlineIntersectionIndicator.style.display = "none"
         }
 
-        setCursor(event.editor.svg, cursor)
+        setCursor(this._lastPointerEvent.editor.svg, cursor)
+    }
+
+    override keyEvent(event: EditorKeyboardEvent): void {
+        super.keyEvent(event)
+        if (this._lastPointerEvent) {
+            this._lastPointerEvent.ctrlKey = event.ctrl
+            this.updateCursor()
+        }
     }
 
     override pointerdown(event: EditorPointerEvent): void {
-        if (event.editor.decorations.insideAnchor) {
-            console.log('ANCHOR ACTION NEEDED (DELETE OR CONTINUE)')
+        const anchor = event.editor.decorations.insideAnchor
+
+        if (anchor) {
+            if (!anchor.shape.isClosed()) {
+                if (anchor.idx === 0 || anchor.idx === anchor.shape!.types.length - 1) {
+                    console.log("CONTINUE")
+                    return
+                }
+            }
+
+            // REMOVE ANCHOR
+            anchor.shape.removeAnchor(anchor.idx)
+            this.deactivate(event.editor)
+            this.activate(event.editor)
+            event.editor.model!.signal.emit({
+                operation: Operation.UPDATE_SHAPES,
+                shapes: [anchor.shape]
+            })
+
             return
         }
 

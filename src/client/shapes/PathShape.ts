@@ -50,6 +50,13 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         return this.types.includes(AnchorType.CLOSE)
     }
 
+    isFilled() {
+        const fill = this.getAttributeValue(AttributeType.FILL_RGBA) ?? undefined
+        const strokeStart = this.getAttributeValue(AttributeType.STROKE_START) ?? undefined
+        const strokeEnd = this.getAttributeValue(AttributeType.STROKE_END) ?? undefined
+        return fill !== undefined && strokeStart === undefined && strokeEnd === undefined
+    }
+
     clone(): PathShape {
         const path = new PathShape()
         path.types = [...this.types]
@@ -99,6 +106,21 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             case AnchorType.CLOSE:
                 throw Error(`anchor type CLOSE has no position to get`)
         }
+    }
+
+    /**
+     * remove anchor from path
+     * 
+     * @param idxType 
+     */
+    removeAnchor(idxType: number) {
+        const type = this.types[idxType]
+        let idxValue = 0
+        for (let i = 0; i < idxType; ++i) {
+            idxValue += this.lengthOfSegment(i)
+        }
+        this.types.splice(idxType, 1)
+        this.values.splice(idxValue, this.lengthOfType(type))
     }
 
     /**
@@ -678,17 +700,13 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         const stroke = rgbaToString(this.getAttributeValue(AttributeType.STROKE_RGBA))
         const fill = rgbaToString(this.getAttributeValue(AttributeType.FILL_RGBA))
         const strokeWidth = String(this.getAttributeValue(AttributeType.STROKE_WIDTH) ?? 1)
-        let start = this.getAttributeValue(AttributeType.STROKE_START) ?? undefined
-        let end = this.getAttributeValue(AttributeType.STROKE_END) ?? undefined
+        let strokeStart = this.getAttributeValue(AttributeType.STROKE_START) ?? undefined
+        let strokeEnd = this.getAttributeValue(AttributeType.STROKE_END) ?? undefined
 
         const rawPath = (path as Path)
         const data = rawPath.data
-        const isClosed = data.length > 0 && data[data.length - 1].type === "Z"
-        if (isClosed) {
-            start = end = undefined
-        }
 
-        if (start !== undefined || end !== undefined) {
+        if (strokeStart !== undefined || strokeEnd !== undefined) {
             if (svg instanceof SVGGElement) {
                 sGroup = svg
                 sPath = sGroup.children[0] as SVGPathElement
@@ -706,9 +724,9 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             sPath = document.createElementNS("http://www.w3.org/2000/svg", "path")
         }
 
-        if (start && data.length > 1) {
+        if (strokeStart && data.length > 1) {
             sStart = document.createElementNS("http://www.w3.org/2000/svg", "path")
-            const d = arrow2path(start,
+            const d = arrow2path(strokeStart,
                 { x: data[0].values![0], y: data[0].values![1] },
                 { x: data[1].values![0], y: data[1].values![1] },
                 10, 10
@@ -716,7 +734,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             sStart.setAttributeNS(null, "d", d)
             sStart.setAttributeNS(null, "stroke-width", strokeWidth)
             sStart.setAttributeNS(null, "stroke", stroke)
-            switch (start) {
+            switch (strokeStart) {
                 case StrokeEndType.SIMPLE:
                     sStart.setAttributeNS(null, "fill", "none")
                     break
@@ -729,18 +747,18 @@ export class PathShape extends Shape implements valuetype.shape.Path {
                     sStart.setAttributeNS(null, "fill", fill)
             }
         }
-        if (end && data.length > 1) {
+        if (strokeEnd && data.length > 1) {
             sEnd = document.createElementNS("http://www.w3.org/2000/svg", "path")
             let i = data.length - 1
             let d: string
             if (data[i].type === 'C') {
-                d = arrow2path(end,
+                d = arrow2path(strokeEnd,
                     { x: data[i].values![4], y: data[i].values![5] },
                     { x: data[i].values![2], y: data[i].values![3] },
                     10, 10
                 )
             } else {
-                d = arrow2path(end,
+                d = arrow2path(strokeEnd,
                     { x: data[i].values![0], y: data[i].values![1] },
                     { x: data[i - 1].values![0], y: data[i - 1].values![1] },
                     10, 10
@@ -749,7 +767,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
             sEnd.setAttributeNS(null, "d", d)
             sEnd.setAttributeNS(null, "stroke-width", strokeWidth)
             sEnd.setAttributeNS(null, "stroke", stroke)
-            switch (end) {
+            switch (strokeEnd) {
                 case StrokeEndType.SIMPLE:
                     sEnd.setAttributeNS(null, "fill", "none")
                     break
@@ -767,7 +785,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         sPath.setAttributeNS(null, "stroke-width", strokeWidth)
         sPath.setAttributeNS(null, "stroke", stroke)
 
-        if (isClosed) {
+        if (fill && strokeStart === undefined && strokeEnd === undefined) {
             sPath.setAttributeNS(null, "fill", fill)
         } else {
             sPath.setAttributeNS(null, "fill", "none")
@@ -788,7 +806,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     override distance(pt: PointLike): number {
         const path = this.getPath() // FIXME: slow, cache?
         // TODO: consider range/scale, or is pt already in shape coordinates?
-        if (this.isClosed() && this.getAttributeValue(AttributeType.FILL_RGBA) && path.contains(pt)) {
+        if (this.isFilled() && path.contains(pt)) {
             return Shape.SHAPE_RANGE / 4 * 3 // TODO: path.distance() is in shape coordinates, this one should be in screen coordinates
         }
         return path.distance(pt)
@@ -825,7 +843,7 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         let idxValue = 0
 
         const n = () => {
-            return Math.round(this.values[idxValue++]*100)/100
+            return Math.round(this.values[idxValue++] * 100) / 100
         }
 
         for (let idxType = 0; idxType < this.types.length; ++idxType) {

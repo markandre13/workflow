@@ -636,5 +636,17 @@ describe("shapes", function () {
                 })
             })
         })
+        describe("removeAnchor(idx: number)", () => {
+            it("removes the given anchor", () => {
+                const path = new PathShape()
+                path.appendEdge({ x: 10, y: 20 })
+                path.appendAngleAngle({ x: 30, y: 40 }, { x: 50, y: 60 }, { x: 70, y: 80 })
+                path.appendAngleEdge({ x: 90, y: 100 }, { x: 110, y: 120 })
+                path.appendEdge({ x: 210, y: 220 })
+                expect(path.toInternalString()).to.equal(`E 10 20 AA 30 40 50 60 70 80 AE 90 100 110 120 E 210 220`)
+                path.removeAnchor(2)
+                expect(path.toInternalString()).to.equal(`E 10 20 AA 30 40 50 60 70 80 E 210 220`)
+            })
+        })
     })
 })

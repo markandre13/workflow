@@ -50,7 +50,7 @@ export class Anchor {
         // o now we just need a nice API to handle this
         // o add group/ungroup to be able to write a complete test!
         //   (also, edit usually goes inside the group)
-        this.anchorItem = editor.createAnchor(this.pos)
+        this.anchorItem = editor.createAnchor(this.pos, this.shape, idxType)
         this.anchorItem.element.style.cursor = `url(${Tool.cursorPath}edit-anchor.svg) 1 1, crosshair`
         this.anchorItem.element.onpointerenter = () => {
             editor.insideAnchor = this
