@@ -68,6 +68,7 @@ export class PenAnchorTool extends Tool {
 
     needToSwitchToCreateMode = false
     continueShape?: PathShape
+    continueAnchor?: number
 
     override activate(editor: ShapeEditor): void {
         log.debug("activate")
@@ -194,6 +195,7 @@ export class PenAnchorTool extends Tool {
                 if (anchor.idx === 0 || anchor.idx === anchor.shape!.types.length - 1) {
                     this.needToSwitchToCreateMode = true
                     this.continueShape = anchor.shape
+                    this.continueAnchor = anchor.idx
                     return
                 }
             }

@@ -648,5 +648,38 @@ describe("shapes", function () {
                 expect(path.toInternalString()).to.equal(`E 10 20 AA 30 40 50 60 70 80 E 210 220`)
             })
         })
+        it("revert()", () => {
+            const p0 = { x: 10, y: 20 }
+            const p1 = { x: 30, y: 40 }
+            const p2 = { x: 50, y: 60 }
+            const p3 = { x: 70, y: 80 }
+            const p4 = { x: 90, y: 100 }
+            const p5 = { x: 110, y: 120 }
+            const p6 = { x: 130, y: 140 }
+            const p6p5 = mirrorPoint(p6, p5)
+            const p7 = { x: 210, y: 220 }
+            const p8 = { x: 130, y: 310 }
+            const p9 = { x: 170, y: 50 }
+            const p10 = { x: 160, y: 60 }
+            const p11 = { x: 150, y: 70 }
+            const p12 = { x: 140, y: 80 }
+
+            const path = new PathShape()
+
+            path.appendEdge(p0)
+            path.appendEdgeAngle(p1, p2)
+            path.appendAngleEdge(p3, p4)
+            path.appendSymmetric(p5, p6)
+            path.appendSmoothAngleAngle(p7, p8, p9)
+            path.appendAngleAngle(p10, p11, p12)
+
+            path.revert()
+
+            expect(path.toInternalString()).to.equal(`AA ${p(p12)} ${p(p11)} ${p(p10)} SAA ${p(p9)} ${p(p8)} ${p(p7)} S ${p(p6p5)} ${p(p6)} EA ${p(p4)} ${p(p3)} AE ${p(p2)} ${p(p1)} E ${p(p0)}`)
+        })
     })
 })
+
+function p(point: PointLike) {
+    return `${Math.round(point.x * 100) / 100} ${Math.round(point.y * 100) / 100}`
+}

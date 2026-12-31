@@ -75,7 +75,7 @@ export class PenTool extends DemultiplexerTool {
             this.output = this.createTool
             this.createTool.activate(event.editor)
             if (this.anchorTool.continueShape) {
-                this.createTool.continueShape(event.editor, this.anchorTool.continueShape)
+                this.createTool.continueShape(event.editor, this.anchorTool.continueShape, this.anchorTool.continueAnchor!)
             } else {
                 this.createTool._state = State.READY
                 this.createTool.pointerEvent(event)

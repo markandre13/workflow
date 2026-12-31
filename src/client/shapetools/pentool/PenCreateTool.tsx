@@ -488,7 +488,13 @@ export class PenCreateTool extends Tool {
     }
 
     // TODO: continue on either end of path
-    continueShape(editor: ShapeEditor, shape: PathShape) {
+    continueShape(editor: ShapeEditor, shape: PathShape, anchor: number) {
+
+        if (anchor === 0) {
+            shape.revert()
+        }
+
+        console.log(`ANCHOR ${anchor}`)
         this.clear(editor)
 
         this._shape = shape
@@ -509,18 +515,56 @@ export class PenCreateTool extends Tool {
 
             if (idxType === shape.types.length - 2) {
                 switch (type) {
+                    case AnchorType.ANCHOR_EDGE: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        this.addAnchor(p0)
+                    } break
                     case AnchorType.ANCHOR_EDGE_ANGLE: {
                         const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
                         const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
                         this.addAnchor(p0)
                         this.updateHandle(Handle.PREVIOUS_FORWARD, p0, p1)
                     } break
+                    case AnchorType.ANCHOR_ANGLE_EDGE: {
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        this.addAnchor(p1)
+                    } break
+                    case AnchorType.ANCHOR_SYMMETRIC: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        const p2 = mirrorPoint(p1, p0)
+                        this.addAnchor(p1)
+                        this.updateHandle(Handle.PREVIOUS_FORWARD, p1, p2)
+                    } break
+                    case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+                    case AnchorType.ANCHOR_ANGLE_ANGLE: {
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        const p2 = { x: shape.values[idxValue + 4], y: shape.values[idxValue + 5] }
+                        this.addAnchor(p1)
+                        this.updateHandle(Handle.PREVIOUS_FORWARD, p1, p2)
+                    } break
                     default:
-                        console.log(`LAST-1 ${AnchorType[type]}`)
-                        this.addAnchor(shape.getAnchorPos(idxType, idxValue))
+                        throw Error(`TBD: NEXT TO LAST ${AnchorType[type]}`)
+                    // this.addAnchor(shape.getAnchorPos(idxType, idxValue))
                 }
             } else if (idxType === shape.types.length - 1) {
                 switch (type) {
+                    case AnchorType.ANCHOR_EDGE: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        this.addAnchor(p0)
+                    } break
+                    case AnchorType.ANCHOR_EDGE_ANGLE: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        this.addAnchor(p0)
+                        this.updateHandle(Handle.CURRENT_FORWARD, p0, p1)
+                    } break
+                    case AnchorType.ANCHOR_ANGLE_EDGE: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        this.addAnchor(p1)
+                        this.updateHandle(Handle.CURRENT_BACKWARD, p1, p0)
+                    } break
                     case AnchorType.ANCHOR_SYMMETRIC: {
                         const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
                         const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
@@ -528,14 +572,23 @@ export class PenCreateTool extends Tool {
                         this.updateHandle(Handle.CURRENT_BACKWARD, p1, p0)
                         this.updateHandle(Handle.CURRENT_FORWARD, p1, mirrorPoint(p1, p0))
                     } break
+                    case AnchorType.ANCHOR_ANGLE_ANGLE:
+                    case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE: {
+                        const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
+                        const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
+                        const p2 = { x: shape.values[idxValue + 4], y: shape.values[idxValue + 5] }
+                        this.addAnchor(p1)
+                        this.updateHandle(Handle.CURRENT_BACKWARD, p1, p0)
+                        this.updateHandle(Handle.CURRENT_FORWARD, p1, p2)
+                    } break
                     default:
-                        console.log(`LAST ${AnchorType[type]}`)
-                        this.addAnchor(shape.getAnchorPos(idxType, idxValue))
+                        throw Error(`TBD: LAST ${AnchorType[type]}`)
+                    // this.addAnchor(shape.getAnchorPos(idxType, idxValue))
                 }
             } else {
                 this.addAnchor(shape.getAnchorPos(idxType, idxValue))
             }
- 
+
             idxValue += shape.lengthOfSegment(idxType)
 
             this.state = State.ACTIVE

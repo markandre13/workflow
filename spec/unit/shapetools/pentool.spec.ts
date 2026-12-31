@@ -894,6 +894,427 @@ describe("PenTool", () => {
 
             expectPenCreateState()
         })
+        it("variant of DOWN_DRAG_EDGE --alt down, move,up--> ACTIVE", () => {
+            const scene = new ShapeEditorScene()
+            const p0 = { x: 10, y: 50 }
+            const p1 = { x: 120, y: 70 }
+            const p2 = { x: 130, y: 60 }
+            const p3 = { x: 200, y: 110 }
+            const p2p3 = mirrorPoint(p2, p3)
+            const p4 = { x: 220, y: 50 }
+            scene.selectPenTool()
+            scene.pointerDownAt(p0)
+            scene.pointerMoveTo(p1)
+            scene.pointerUp()
+            scene.pointerDownAt(p2)
+            scene.pointerMoveTo(p3)
+            scene.keydown("AltLeft")
+            scene.pointerMoveTo(p4)
+
+            expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_EDGE)
+            scene.pointerUp()
+
+            function expectPenCreateState() {
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
+                expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} SAA ${p(p2p3)} ${p(p2)} ${p(p4)}`)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasHandleAt(p0, p1)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
+                expect(scene.hasHandleAt(p2, p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+            }
+            expectPenCreateState()
+
+            // WHEN we switch to another tool and back and click on the end of the line
+            scene.selectArrangeTool()
+            scene.selectPenTool()
+            scene.pointerClickAt(p2)
+
+            expectPenCreateState()
+        })
+        describe("next to last", () => {
+            it("ANCHOR_EDGE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdge(p1)
+                path.appendEdge(p2)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p2)
+                scene.selectPenTool()
+                scene.pointerClickAt(p2)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+            })
+            it("ANCHOR_EDGE_ANGLE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = { x: 280, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdgeAngle(p1, p2)
+                path.appendEdge(p3)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p3)
+                scene.selectPenTool()
+                scene.pointerClickAt(p3)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasHandleAt(p1, p2)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+            })
+            it("ANCHOR_ANGLE_EDGE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 130, y: 60 }
+                const p3 = { x: 200, y: 110 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendAngleEdge(p1, p2)
+                path.appendEdge(p3)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p2)
+                scene.selectPenTool()
+                scene.pointerClickAt(p3)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+            })
+            it("ANCHOR_SYMMETRIC", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = mirrorPoint(p2, p1)
+                const p4 = { x: 140, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendSymmetric(p1, p2)
+                path.appendEdge(p4)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p2)
+                scene.selectPenTool()
+                scene.pointerClickAt(p4)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p2, p3)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+            })
+            it("ANCHOR_SMOOTH_ANGLE_ANGLE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = { x: 220, y: 50 }
+                const p4 = { x: 140, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendSmoothAngleAngle(p1, p2, p3)
+                path.appendEdge(p4)
+                scene.addShape(path)
+
+                console.log(path.toInternalString())
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p2)
+                scene.selectPenTool()
+                scene.pointerClickAt(p4)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p2, p3)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+            })
+            it("ANCHOR_ANGLE_ANGLE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = { x: 220, y: 50 }
+                const p4 = { x: 140, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendAngleAngle(p1, p2, p3)
+                path.appendEdge(p4)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p2)
+                scene.selectPenTool()
+                scene.pointerClickAt(p4)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p2, p3)).to.be.true
+                expect(scene.hasAnchorAt(p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+            })
+
+        })
+        describe("last", () => {
+            it("ANCHOR_EDGE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdge(p1)
+                path.appendEdge(p2)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p2)
+                scene.selectPenTool()
+                scene.pointerClickAt(p2)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+            })
+            it("ANCHOR_EDGE_ANGLE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = { x: 280, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdge(p1)
+                path.appendEdgeAngle(p2, p3)
+
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p2)
+                scene.selectPenTool()
+                scene.pointerClickAt(p2)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p2, p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+            })
+            it("ANCHOR_ANGLE_EDGE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 130, y: 60 }
+                const p3 = { x: 200, y: 110 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdge(p1)
+                path.appendAngleEdge(p2, p3)
+
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p3)
+                scene.selectPenTool()
+                scene.pointerClickAt(p3)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.hasHandleAt(p3, p2))
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+            })
+            it("ANCHOR_SYMMETRIC", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = { x: 140, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdge(p1)
+                path.appendSymmetric(p2, p3)
+
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p3)
+                scene.selectPenTool()
+                scene.pointerClickAt(p3)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.hasHandleAt(p3, p2)).to.be.true
+                expect(scene.hasHandleMirroredAt(p3, p2)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+            })
+            it("ANCHOR_SMOOTH_ANGLE_ANGLE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = { x: 220, y: 50 }
+                const p4 = { x: 140, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdge(p1)
+                path.appendSmoothAngleAngle(p2, p3, p4)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p3)
+                scene.selectPenTool()
+                scene.pointerClickAt(p3)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.hasHandleAt(p3, p2)).to.be.true
+                expect(scene.hasHandleAt(p3, p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+            })
+            it("ANCHOR_ANGLE_ANGLE", () => {
+                const scene = new ShapeEditorScene()
+
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 200, y: 110 }
+                const p3 = { x: 220, y: 50 }
+                const p4 = { x: 140, y: 150 }
+
+                const path = new PathShape()
+
+                path.appendEdge(p0)
+                path.appendEdge(p1)
+                path.appendAngleAngle(p2, p3, p4)
+                scene.addShape(path)
+
+                scene.selectArrangeTool()
+                scene.pointerClickAt(p3)
+                scene.selectPenTool()
+                scene.pointerClickAt(p3)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.hasAnchorAt(p3)).to.be.true
+                expect(scene.hasHandleAt(p3, p2)).to.be.true
+                expect(scene.hasHandleAt(p3, p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+            })
+        })
+        describe("reverse", () => {
+            it("use case", () => {
+
+                const scene = new ShapeEditorScene()
+                const p0 = { x: 20, y: 150 }
+                const p1 = { x: 10, y: 100 }
+                const p2 = { x: 100, y: 50 }
+
+                // GIVEN we draw a line
+                scene.selectPenTool()
+                scene.pointerClickAt(p0)
+                scene.pointerClickAt(p1)
+
+                // WHEN we switch to another tool and back and click on the end of the line
+                scene.selectArrangeTool()
+                scene.selectPenTool()
+                scene.pointerClickAt(p0)
+
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p1)} E ${p(p0)}`)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p1)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 0])
+
+                // THEN we can continue drawing
+                scene.pointerClickAt(p2)
+                scene.pointerClickAt(p1)
+
+                expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p1)} E ${p(p0)} E ${p(p2)} Z`)
+            })
+        })
     })
 })
 

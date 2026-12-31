@@ -873,6 +873,71 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         return d.trimEnd()
     }
 
+    revert() {
+        const types = new Array<number>(this.types.length)
+        const values = new Array<number>(this.values.length)
+        for (
+            let typeIn = 0, typeOut = this.types.length - 1, valueIn = 0, valueOut = this.values.length;
+            typeIn < this.types.length;
+            ++typeIn, --typeOut
+        ) {
+            let type = this.types[typeIn]
+            switch (type) {
+                case AnchorType.ANCHOR_EDGE: {
+                    valueOut -= 2
+                    values[valueOut] = this.values[valueIn]
+                    values[valueOut + 1] = this.values[valueIn + 1]
+                    valueIn += 2
+                } break
+                case AnchorType.ANCHOR_EDGE_ANGLE:
+                    type = AnchorType.ANCHOR_ANGLE_EDGE
+                    valueOut -= 4
+                    values[valueOut] = this.values[valueIn + 2]
+                    values[valueOut + 1] = this.values[valueIn + 3]
+                    values[valueOut + 2] = this.values[valueIn]
+                    values[valueOut + 3] = this.values[valueIn + 1]
+                    valueIn += 4
+                    break
+                case AnchorType.ANCHOR_ANGLE_EDGE:
+                    type = AnchorType.ANCHOR_EDGE_ANGLE
+                    valueOut -= 4
+                    values[valueOut] = this.values[valueIn + 2]
+                    values[valueOut + 1] = this.values[valueIn + 3]
+                    values[valueOut + 2] = this.values[valueIn]
+                    values[valueOut + 3] = this.values[valueIn + 1]
+                    valueIn += 4
+                    break
+                case AnchorType.ANCHOR_SYMMETRIC: {
+                    const p0 = { x: this.values[valueIn], y: this.values[valueIn + 1] }
+                    const p1 = { x: this.values[valueIn + 2], y: this.values[valueIn + 3] }
+                    const m = mirrorPoint(p1, p0)
+                    valueOut -= 4
+                    values[valueOut] = m.x
+                    values[valueOut + 1] = m.y
+                    values[valueOut + 2] = p1.x
+                    values[valueOut + 3] = p1.y
+                    valueIn += 4
+                } break
+                case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+                case AnchorType.ANCHOR_ANGLE_ANGLE:
+                    valueOut -= 6
+                    values[valueOut] = this.values[valueIn + 4]
+                    values[valueOut + 1] = this.values[valueIn + 5]
+                    values[valueOut + 2] = this.values[valueIn + 2]
+                    values[valueOut + 3] = this.values[valueIn + 3]
+                    values[valueOut + 4] = this.values[valueIn]
+                    values[valueOut + 5] = this.values[valueIn + 1]
+                    valueIn += 6
+                    break
+                case AnchorType.CLOSE:
+                    throw Error("revert not implemented for closed path")
+            }
+            types[typeOut] = type
+        }
+        this.types = types
+        this.values = values
+    }
+
     toPathString() {
         return this.getPath().toString()
     }
