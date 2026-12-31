@@ -1328,7 +1328,7 @@ describe("PenTool", () => {
                 scene.pointerUp()
 
                 scene.pointerDownAt(p2)
-                scene.pointerMoveTo(p3)             
+                scene.pointerMoveTo(p3)
                 scene.pointerUp()
 
                 // WHEN we switch to another tool and back and click on the end of the line
@@ -1338,7 +1338,52 @@ describe("PenTool", () => {
 
                 scene.pointerClickAt(p2)
             })
-            // further regression: case as above, but then drag on 2nd point to close
+            it("regression: case as above, but then drag on 2nd point to close", () => {
+                const scene = new ShapeEditorScene()
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 130, y: 60 }
+                const p3 = { x: 200, y: 110 }
+                const p2p3 = mirrorPoint(p2, p3)
+
+                const p4 = { x: 150, y: 40 }
+                const p2p4 = mirrorPoint(p2, p3)
+
+                scene.selectPenTool()
+
+                scene.pointerDownAt(p0)
+                scene.pointerMoveTo(p1)
+                scene.pointerUp()
+
+                scene.pointerDownAt(p2)
+                scene.pointerMoveTo(p3)
+                scene.pointerUp()
+
+                // WHEN we switch to another tool and back and click on the end of the line
+                scene.selectArrangeTool()
+                scene.selectPenTool()
+                scene.pointerClickAt(p0)
+
+                scene.pointerDownAt(p2)
+
+                // expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                // expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p0, p1)).to.be.true
+                expect(scene.hasHandleAt(p2, p2p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 2])
+
+                scene.pointerMoveTo(p4)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p0, p1)).to.be.true
+                expect(scene.hasHandleAt(p2, p4)).to.be.true
+                expect(scene.hasHandleMirroredAt(p2, p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+            })
+            // TODO: test the outline and shape in above tests
+            // TODO: the above test and a pointer up
             // feature?: when we click to continue, should we be able to drag?
         })
     })

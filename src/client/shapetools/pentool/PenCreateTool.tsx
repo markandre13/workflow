@@ -424,6 +424,10 @@ export class PenCreateTool extends Tool {
                     case "move":
                         if (distancePointToPoint(event.editor.pointerDownAt!, event) > Shape.DRAG_START_DISTANCE) {
                             this.state = State.DRAG_CLOSE_CURVE
+                            if (this._outline!.types[0] === shape.AnchorType.ANCHOR_SYMMETRIC) {
+                                this.updateCloseCurveSymmetric(event)
+                                break
+                            }
                             const virtualforwardHandle = event
                             const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
                             let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
@@ -454,6 +458,10 @@ export class PenCreateTool extends Tool {
             case State.DRAG_CLOSE_CURVE:
                 switch (event.type) {
                     case "move": {
+                        if (this._outline!.types[0] === shape.AnchorType.ANCHOR_SYMMETRIC) {
+                            this.updateCloseCurveSymmetric(event)
+                            break
+                        }
                         const virtualforwardHandle = event
                         const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
                         let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
@@ -473,6 +481,16 @@ export class PenCreateTool extends Tool {
                     case "up": {
                         this.setCursor(event.editor, Cursor.READY)
                         this.state = State.READY
+                        if (this._outline!.types[0] === shape.AnchorType.ANCHOR_SYMMETRIC) {
+                            this.updateCloseCurveSymmetric(event)
+                            this._shape!.updateFirstSymmetric(mirrorPoint({ x: this._shape!.values[2], y: this._shape!.values[3] }, event))
+                            this._shape!.appendClose()
+                            event.editor.model!.signal.emit({
+                                operation: Operation.UPDATE_SHAPES,
+                                shapes: [this._shape!]
+                            })
+                            break
+                        }
                         const virtualforwardHandle = event
                         const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
                         let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
@@ -493,6 +511,15 @@ export class PenCreateTool extends Tool {
                     } break
                 } break
         }
+    }
+
+    private updateCloseCurveSymmetric(pointer: PointLike) {
+        const anchor = { x: this._outline!.values[2], y: this._outline!.values[3] }
+        const backwardHandle = mirrorPoint(anchor, pointer)
+        this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, pointer)
+        this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
+        this._outline!.updateFirstSymmetric(backwardHandle)
+        this.updateOutline()
     }
 
     // TODO: continue on either end of path
