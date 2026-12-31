@@ -334,10 +334,12 @@ export class PenCreateTool extends Tool {
                     case "up":
                         this.setCursor(event.editor, Cursor.ACTIVE)
                         this.state = State.ACTIVE
-                        this._outline!.changeSymmetricToAngleEdge()
+                        if (this._outline!.types[this._outline!.types.length - 1] === shape.AnchorType.ANCHOR_SYMMETRIC) {
+                            this._outline!.changeSymmetricToAngleEdge()
+                            this._shape!.changeSymmetricToAngleEdge()
+                        }
                         this.updateOutline()
                         this.updateHandle(Handle.CURRENT_FORWARD)
-                        this._shape!.changeSymmetricToAngleEdge()
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
                             shapes: [this._shape!]
@@ -698,6 +700,9 @@ export class PenCreateTool extends Tool {
         }
 
         if (shape.types[shape.types.length - 1] === AnchorType.ANCHOR_SYMMETRIC) {
+            this.state = State.DOWN_EDIT_ANCHOR_S
+            this.setCursor(editor, Cursor.DIRECT)
+        } else if (anchor === 0) {
             this.state = State.DOWN_EDIT_ANCHOR_S
             this.setCursor(editor, Cursor.DIRECT)
         }
