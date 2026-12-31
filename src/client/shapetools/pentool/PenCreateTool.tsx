@@ -48,7 +48,10 @@ export enum State {
     DRAG_CLOSE_CURVE,
 
     DOWN_EDIT_ANCHOR_S,
-    DRAG_EDIT_ANCHOR_S
+    DRAG_EDIT_ANCHOR_S,
+
+    DOWN_EDIT_ANCHOR_SAA,
+    DRAG_EDIT_ANCHOR_SAA
 }
 
 enum Handle {
@@ -318,6 +321,38 @@ export class PenCreateTool extends Tool {
                             shapes: [this._shape!]
                         })
                     } break
+                } break
+            case State.DOWN_EDIT_ANCHOR_SAA:
+                switch (event.type) {
+                    case "move":
+                        if (distancePointToPoint(event.editor.pointerDownAt!, event) > Shape.DRAG_START_DISTANCE) {
+                            this.state = State.DRAG_EDIT_ANCHOR_SAA
+                            const n = this._outline!.values.length
+                            const backward = { x: this._outline!.values[n - 6], y: this._outline!.values[n - 5] }
+                            this.editedBackwardLength = distancePointToPoint(event.editor.pointerDownAt!, backward)
+                            this.updateEditedAnchor(event)
+                        }
+                        break
+                    case "up":
+                        this.setCursor(event.editor, Cursor.ACTIVE)
+                        this.state = State.ACTIVE
+                        break
+                } break
+            case State.DRAG_EDIT_ANCHOR_SAA:
+                switch (event.type) {
+                    case "move":
+                        this.updateEditedAnchor(event)
+                        break
+                    case "up":
+                        this.setCursor(event.editor, Cursor.DIRECT)
+                        this.state = State.DOWN_EDIT_ANCHOR_SAA
+                        this.updateEditedAnchor(event)
+                        this._shape!.updateSmoothAngleAngle(this.parallelBackwardHandle(event), event)
+                        event.editor.model!.signal.emit({
+                            operation: Operation.UPDATE_SHAPES,
+                            shapes: [this._shape!]
+                        })
+                        break
                 } break
             case State.DOWN_EDIT_ANCHOR_S:
                 switch (event.type) {
@@ -704,6 +739,9 @@ export class PenCreateTool extends Tool {
             this.setCursor(editor, Cursor.DIRECT)
         } else if (anchor === 0) {
             this.state = State.DOWN_EDIT_ANCHOR_S
+            this.setCursor(editor, Cursor.DIRECT)
+        } else if (shape.types[shape.types.length - 1] === AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE) {
+            this.state = State.DOWN_EDIT_ANCHOR_SAA
             this.setCursor(editor, Cursor.DIRECT)
         }
     }

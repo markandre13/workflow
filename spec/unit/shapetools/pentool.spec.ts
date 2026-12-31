@@ -1510,9 +1510,12 @@ describe("PenTool", () => {
                 const p1 = { x: 30, y: 70 }
                 const p2 = { x: 70, y: 50 }
                 const p3 = { x: 60, y: 40 }
-                
+
                 const p4 = { x: 20, y: 40 }
                 const p0p4 = { x: -10, y: 70 }
+
+                const p5 = { x: 0, y: 40 }
+                const p0p5 = p1
 
                 scene.selectPenTool()
 
@@ -1576,6 +1579,39 @@ describe("PenTool", () => {
                 expect(scene.hasAnchorAt(p2)).to.be.true
                 expect(scene.hasHandleAt(p0, p4)).to.be.true
                 expect(scene.hasHandleAt(p0, p0p4)).to.be.true
+                expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+
+                // REGRESSION:
+                scene.selectArrangeTool()
+                scene.selectPenTool()
+
+                scene.pointerDownAt(p0)
+                scene.pointerMoveTo(p5)
+
+                // console.log(scene.penCreateTool._outline?.toInternalString())
+
+                // expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} SAA ${p(p0p5)} ${p(p0)} ${p(p5)}`)
+                expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} SAA ${p(p0p4)} ${p(p0)} ${p(p4)}`)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p0, p5)).to.be.true
+                expect(scene.hasHandleAt(p0, p0p5)).to.be.true
+                expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+
+                scene.pointerUp()
+
+                // expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} SAA ${p(p0p5)} ${p(p0)} ${p(p5)}`)
+                expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} SAA ${p(p0p5)} ${p(p0)} ${p(p5)}`)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p0, p5)).to.be.true
+                expect(scene.hasHandleAt(p0, p0p5)).to.be.true
                 expect(scene.hasHandleMirroredAt(p2, p3)).to.be.true
                 expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
             })
