@@ -339,6 +339,7 @@ describe("PenTool", () => {
             const p1 = { x: 150, y: 50 }
             const p2 = { x: 170, y: 30 }
             const p3 = { x: 175, y: 70 }
+            const p4 = { x: 175, y: 75 }
             scene.pointerDownAt(p0)
             scene.pointerUp()
 
@@ -367,25 +368,27 @@ describe("PenTool", () => {
             expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} S ${p(mirrorPoint(p1, p2))} ${p(p1)}`)
             expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)}`)
 
+            // releasing alt only switches the mode after the pointer moves beyond DRAG_START_DISTANCE
             scene.keyup("AltLeft")
+            scene.pointerMoveTo(p4)
             expect(scene.penCreateTool.state).to.equal(State.DOWN_DRAG_ANCHOR_S)
             expect(scene.hasAnchorAt(p0)).to.be.true
             expect(scene.hasAnchorAt(p1)).to.be.true
-            expect(scene.hasHandleAt(p1, mirrorPoint(p1, p3))).to.be.true
-            expect(scene.hasHandleAt(p1, p3)).to.be.true
+            expect(scene.hasHandleAt(p1, mirrorPoint(p1, p4))).to.be.true
+            expect(scene.hasHandleAt(p1, p4)).to.be.true
             expect(scene.getAnchorHandleCount()).to.deep.equal([2, 2])
-            expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} S ${p(mirrorPoint(p1, p3))} ${p(p1)}`)
+            expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} S ${p(mirrorPoint(p1, p4))} ${p(p1)}`)
             expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)}`)
 
             scene.pointerUp()
             expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
             expect(scene.hasAnchorAt(p0)).to.be.true
             expect(scene.hasAnchorAt(p1)).to.be.true
-            expect(scene.hasHandleAt(p1, mirrorPoint(p1, p3))).to.be.true
-            expect(scene.hasHandleAt(p1, p3)).to.be.true
+            expect(scene.hasHandleAt(p1, mirrorPoint(p1, p4))).to.be.true
+            expect(scene.hasHandleAt(p1, p4)).to.be.true
             expect(scene.getAnchorHandleCount()).to.deep.equal([2, 2])
-            expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} S ${p(mirrorPoint(p1, p3))} ${p(p1)}`)
-            expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} S ${p(mirrorPoint(p1, p3))} ${p(p1)}`)
+            expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p0)} S ${p(mirrorPoint(p1, p4))} ${p(p1)}`)
+            expect(scene.penCreateTool._shape!.toInternalString()).to.equal(`E ${p(p0)} S ${p(mirrorPoint(p1, p4))} ${p(p1)}`)
         })
     })
 

@@ -390,7 +390,7 @@ export class PenCreateTool extends Tool {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                        this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateAngleEdge(0, backwardHandle)
                         this.updateOutline()
                     } break
