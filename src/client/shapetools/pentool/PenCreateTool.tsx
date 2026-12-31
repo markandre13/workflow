@@ -232,6 +232,14 @@ export class PenCreateTool extends Tool {
                                     this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
                                     this.updateHandle(Handle.NEXT_BACKWARD)
                                     break
+                                case shape.AnchorType.ANCHOR_SYMMETRIC: {
+                                    this.state = State.DOWN_CLOSE_CURVE
+                                    const anchor = { x: this._outline!.values[2], y: this._outline!.values[3] }
+                                    const backwardHandle = { x: this._outline!.values[0], y: this._outline!.values[1] }
+                                    const forwardHandle = mirrorPoint(anchor, backwardHandle)
+                                    this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
+                                    this.updateHandle(Handle.NEXT_BACKWARD)
+                                } break
                                 default:
                                     throw Error(`PenTool: mousedown at state ACTIVE unexpected 1st anchor of type ${shape.AnchorType[this._outline!.types[0]]}`)
                             }

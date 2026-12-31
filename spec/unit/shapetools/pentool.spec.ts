@@ -1314,6 +1314,32 @@ describe("PenTool", () => {
 
                 expect(scene.penCreateTool._outline!.toInternalString()).to.equal(`E ${p(p1)} E ${p(p0)} E ${p(p2)} Z`)
             })
+            it("regression: draw angle, draw angle, switch tool to arrange and back, continue at start -> failure", () => {
+                const scene = new ShapeEditorScene()
+                const p0 = { x: 10, y: 50 }
+                const p1 = { x: 120, y: 70 }
+                const p2 = { x: 130, y: 60 }
+                const p3 = { x: 200, y: 110 }
+                const p2p3 = mirrorPoint(p2, p3)
+                scene.selectPenTool()
+
+                scene.pointerDownAt(p0)
+                scene.pointerMoveTo(p1)
+                scene.pointerUp()
+
+                scene.pointerDownAt(p2)
+                scene.pointerMoveTo(p3)             
+                scene.pointerUp()
+
+                // WHEN we switch to another tool and back and click on the end of the line
+                scene.selectArrangeTool()
+                scene.selectPenTool()
+                scene.pointerClickAt(p0)
+
+                scene.pointerClickAt(p2)
+            })
+            // further regression: case as above, but then drag on 2nd point to close
+            // feature?: when we click to continue, should we be able to drag?
         })
     })
 })
