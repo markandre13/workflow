@@ -1347,7 +1347,7 @@ describe("PenTool", () => {
                 const p2p3 = mirrorPoint(p2, p3)
 
                 const p4 = { x: 150, y: 40 }
-                const p2p4 = mirrorPoint(p2, p3)
+                const p2p4 = mirrorPoint(p2, p4)
 
                 scene.selectPenTool()
 
@@ -1364,10 +1364,23 @@ describe("PenTool", () => {
                 scene.selectPenTool()
                 scene.pointerClickAt(p0)
 
+                expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} AE ${p(p1)} ${p(p0)}`)
+                expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} AE ${p(p1)} ${p(p0)}`)
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p0, p1)).to.be.true
+                expect(scene.hasHandleAt(p2, p2p3)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 2])
+
                 scene.pointerDownAt(p2)
 
-                // expect(scene.penCreateTool.state).to.equal(State.ACTIVE)
-                // expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-active.svg")
+                expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_CURVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} AE ${p(p1)} ${p(p0)} Z`)
+                expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} AE ${p(p1)} ${p(p0)}`)
+
                 expect(scene.hasAnchorAt(p0)).to.be.true
                 expect(scene.hasAnchorAt(p2)).to.be.true
                 expect(scene.hasHandleAt(p0, p1)).to.be.true
@@ -1375,6 +1388,25 @@ describe("PenTool", () => {
                 expect(scene.getAnchorHandleCount()).to.deep.equal([2, 2])
 
                 scene.pointerMoveTo(p4)
+
+                expect(scene.penCreateTool.state).to.equal(State.DRAG_CLOSE_CURVE)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`S ${p(p2p4)} ${p(p2)} AE ${p(p1)} ${p(p0)} Z`)
+                expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p3)} ${p(p2)} AE ${p(p1)} ${p(p0)}`)
+
+                expect(scene.hasAnchorAt(p0)).to.be.true
+                expect(scene.hasAnchorAt(p2)).to.be.true
+                expect(scene.hasHandleAt(p0, p1)).to.be.true
+                expect(scene.hasHandleAt(p2, p4)).to.be.true
+                expect(scene.hasHandleMirroredAt(p2, p4)).to.be.true
+                expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
+
+                scene.pointerUp()
+
+                expect(scene.penCreateTool.state).to.equal(State.READY)
+                expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`S ${p(p2p4)} ${p(p2)} AE ${p(p1)} ${p(p0)} Z`)
+                expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p2p4)} ${p(p2)} AE ${p(p1)} ${p(p0)} Z`)
                 expect(scene.hasAnchorAt(p0)).to.be.true
                 expect(scene.hasAnchorAt(p2)).to.be.true
                 expect(scene.hasHandleAt(p0, p1)).to.be.true
@@ -1382,8 +1414,7 @@ describe("PenTool", () => {
                 expect(scene.hasHandleMirroredAt(p2, p4)).to.be.true
                 expect(scene.getAnchorHandleCount()).to.deep.equal([2, 3])
             })
-            // TODO: test the outline and shape in above tests
-            // TODO: the above test and a pointer up
+            // TODO: split the above test into multiple ones? or: write unit tests where have all edge type in the beginning?
             // feature?: when we click to continue, should we be able to drag?
         })
     })
