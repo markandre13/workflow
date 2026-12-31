@@ -45,7 +45,10 @@ export enum State {
     DRAG_CLOSE_EDGE,
 
     DOWN_CLOSE_CURVE,
-    DRAG_CLOSE_CURVE
+    DRAG_CLOSE_CURVE,
+
+    DOWN_EDIT_ANCHOR_S,
+    DRAG_EDIT_ANCHOR_S
 }
 
 enum Handle {
@@ -82,6 +85,8 @@ export class PenCreateTool extends Tool {
     _shape?: PathShape
 
     altReleasedAt?: PointLike // pointer position when the alt key was released in DOWN_DRAG_EDGE
+    /** length of the backward handle of an anchor being edited by dragging */
+    editedBackwardLength?: number
 
     anchors: AnchorItem[] = [];
     _handles = new Array<HandleItem>(4);
@@ -294,12 +299,10 @@ export class PenCreateTool extends Tool {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                        if (distancePointToPoint(anchor, forwardHandle) > Shape.DRAG_START_DISTANCE) {
-                            this._outline!.updateSymmetric(backwardHandle)
-                            this.updateOutline()
-                            this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
-                        }
+                        this._outline!.updateSymmetric(backwardHandle)
+                        this.updateOutline()
+                        this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
                     } break
                     case "up": {
                         this.setCursor(event.editor, Cursor.ACTIVE)
@@ -307,20 +310,56 @@ export class PenCreateTool extends Tool {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                        if (distancePointToPoint(anchor, forwardHandle) > Shape.DRAG_START_DISTANCE) {
-                            this._outline!.updateSymmetric(backwardHandle)
-                            this.updateOutline()
-                            if (this._shape!.types[this._shape!.types.length - 1] === shape.AnchorType.ANCHOR_SYMMETRIC) {
-                                this._shape!.updateSymmetric(backwardHandle)
-                            } else {
-                                this._shape!.changeEdgeToSymmetric(backwardHandle)
-                            }
-                        }
+                        this._outline!.updateSymmetric(backwardHandle)
+                        this.updateOutline()
+                        this._shape!.changeEdgeToSymmetric(backwardHandle)
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
                             shapes: [this._shape!]
                         })
                     } break
+                } break
+            case State.DOWN_EDIT_ANCHOR_S:
+                switch (event.type) {
+                    case "move":
+                        if (distancePointToPoint(event.editor.pointerDownAt!, event) > Shape.DRAG_START_DISTANCE) {
+                            this.state = State.DRAG_EDIT_ANCHOR_S
+                            const n = this._outline!.values.length
+                            const backward = { x: this._outline!.values[n - 4], y: this._outline!.values[n - 3] }
+                            this.editedBackwardLength = distancePointToPoint(event.editor.pointerDownAt!, backward)
+                            this._outline!.changeSymmetricToSmoothAngleAngle(event)
+                            this.updateEditedAnchor(event)
+                        }
+                        break
+                    case "up":
+                        this.setCursor(event.editor, Cursor.ACTIVE)
+                        this.state = State.ACTIVE
+                        this._outline!.changeSymmetricToAngleEdge()
+                        this.updateOutline()
+                        this.updateHandle(Handle.CURRENT_FORWARD)
+                        this._shape!.changeSymmetricToAngleEdge()
+                        event.editor.model!.signal.emit({
+                            operation: Operation.UPDATE_SHAPES,
+                            shapes: [this._shape!]
+                        })
+                        break
+                } break
+            case State.DRAG_EDIT_ANCHOR_S:
+                switch (event.type) {
+                    case "move":
+                        this.updateEditedAnchor(event)
+                        break
+                    case "up":
+                        this.setCursor(event.editor, Cursor.ACTIVE)
+                        this.state = State.ACTIVE
+                        this.updateEditedAnchor(event)
+                        this._shape!.updateSymmetric(this.parallelBackwardHandle(event))
+                        this._shape!.changeSymmetricToSmoothAngleAngle(event)
+                        event.editor.model!.signal.emit({
+                            operation: Operation.UPDATE_SHAPES,
+                            shapes: [this._shape!]
+                        })
+                        break
                 } break
             case State.DOWN_DRAG_ANCHOR_EA:
                 switch (event.type) {
@@ -521,6 +560,26 @@ export class PenCreateTool extends Tool {
         }
     }
 
+    /** backward handle of an edited anchor: opposite to the forward handle, keeping its original length */
+    private parallelBackwardHandle(event: EditorPointerEvent): PointLike {
+        const anchor = event.editor.pointerDownAt!
+        const length = distancePointToPoint(anchor, event)
+        if (length === 0) {
+            return anchor
+        }
+        const direction = pointMultiplyNumber(pointMinusPoint(event, anchor), -this.editedBackwardLength! / length)
+        return pointPlusPoint(anchor, direction)
+    }
+
+    private updateEditedAnchor(event: EditorPointerEvent) {
+        const anchor = event.editor.pointerDownAt!
+        const backwardHandle = this.parallelBackwardHandle(event)
+        this._outline!.updateSmoothAngleAngle(backwardHandle, event)
+        this.updateOutline()
+        this.updateHandle(Handle.CURRENT_FORWARD, anchor, event)
+        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+    }
+
     private updateCloseCurveSymmetric(pointer: PointLike) {
         const anchor = { x: this._outline!.values[2], y: this._outline!.values[3] }
         const backwardHandle = mirrorPoint(anchor, pointer)
@@ -639,7 +698,7 @@ export class PenCreateTool extends Tool {
         }
 
         if (shape.types[shape.types.length - 1] === AnchorType.ANCHOR_SYMMETRIC) {
-            this.state = State.DOWN_DRAG_ANCHOR_S
+            this.state = State.DOWN_EDIT_ANCHOR_S
             this.setCursor(editor, Cursor.DIRECT)
         }
     }

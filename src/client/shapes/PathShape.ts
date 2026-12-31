@@ -390,6 +390,17 @@ export class PathShape extends Shape implements valuetype.shape.Path {
     //     this.values[this.values.length-2] = backwardHandle.x
     //     this.values[this.values.length-1] = backwardHandle.y
     // }
+    updateSmoothAngleAngle(beforeAnchor: PointLike, afterAnchor: PointLike) {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.updateSmoothAngleAngle(): shape is empty`)
+        if (this.types[this.types.length - 1] !== shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE) {
+            throw Error(`shape.Path.updateSmoothAngleAngle(): last anchor is not smooth angle-angle`)
+        }
+        this.values[this.values.length - 6] = beforeAnchor.x
+        this.values[this.values.length - 5] = beforeAnchor.y
+        this.values[this.values.length - 2] = afterAnchor.x
+        this.values[this.values.length - 1] = afterAnchor.y
+    }
     updateEdgeAngle(forwardHandle: PointLike) {
         if (this.types.length === 0)
             throw Error(`shape.Path.updateEdgeAngle(): shape is empty: ${this.toInternalString()}`)
@@ -434,6 +445,14 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         }
         this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_EDGE_ANGLE
         this.values.push(p0.x, p0.y)
+    }
+    changeSymmetricToAngleEdge() {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.changeSymmetricToAngleEdge(): shape is empty`)
+        if (this.types[this.types.length - 1] !== shape.AnchorType.ANCHOR_SYMMETRIC) {
+            throw Error(`shape.Path.changeSymmetricToAngleEdge(): last anchor is not symmetric`)
+        }
+        this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_ANGLE_EDGE
     }
     changeAngleEdgeToSymmetric() {
         if (this.types.length === 1) // FIXME: hack not reflected in method name
