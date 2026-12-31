@@ -294,10 +294,12 @@ export class PenCreateTool extends Tool {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                        this._outline!.updateSymmetric(backwardHandle)
-                        this.updateOutline()
-                        this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
-                        this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                        if (distancePointToPoint(anchor, forwardHandle) > Shape.DRAG_START_DISTANCE) {
+                            this._outline!.updateSymmetric(backwardHandle)
+                            this.updateOutline()
+                            this.updateHandle(Handle.CURRENT_FORWARD, anchor, forwardHandle)
+                            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, backwardHandle)
+                        }
                     } break
                     case "up": {
                         this.setCursor(event.editor, Cursor.ACTIVE)
@@ -305,9 +307,15 @@ export class PenCreateTool extends Tool {
                         const anchor = event.editor.pointerDownAt!
                         const forwardHandle = event
                         const backwardHandle = mirrorPoint(anchor, forwardHandle)
-                        this._outline!.updateSymmetric(backwardHandle)
-                        this.updateOutline()
-                        this._shape!.changeEdgeToSymmetric(backwardHandle)
+                        if (distancePointToPoint(anchor, forwardHandle) > Shape.DRAG_START_DISTANCE) {
+                            this._outline!.updateSymmetric(backwardHandle)
+                            this.updateOutline()
+                            if (this._shape!.types[this._shape!.types.length - 1] === shape.AnchorType.ANCHOR_SYMMETRIC) {
+                                this._shape!.updateSymmetric(backwardHandle)
+                            } else {
+                                this._shape!.changeEdgeToSymmetric(backwardHandle)
+                            }
+                        }
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
                             shapes: [this._shape!]
@@ -628,6 +636,11 @@ export class PenCreateTool extends Tool {
 
             this.state = State.ACTIVE
             this.setCursor(editor, Cursor.ACTIVE)
+        }
+
+        if (shape.types[shape.types.length - 1] === AnchorType.ANCHOR_SYMMETRIC) {
+            this.state = State.DOWN_DRAG_ANCHOR_S
+            this.setCursor(editor, Cursor.DIRECT)
         }
     }
 
