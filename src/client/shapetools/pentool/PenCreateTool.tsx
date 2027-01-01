@@ -51,7 +51,10 @@ export enum State {
     DRAG_EDIT_ANCHOR_S,
 
     DOWN_EDIT_ANCHOR_SAA,
-    DRAG_EDIT_ANCHOR_SAA
+    DRAG_EDIT_ANCHOR_SAA,
+
+    DOWN_CONTINUE,
+    DRAG_CONTINUE
 }
 
 enum Handle {
@@ -248,6 +251,15 @@ export class PenCreateTool extends Tool {
                                     this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
                                     this.updateHandle(Handle.NEXT_BACKWARD)
                                 } break
+                                case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+                                    this.state = State.READY
+                                    this.setCursor(event.editor, Cursor.READY)
+                                    this._shape!.appendClose()
+                                    event.editor.model!.signal.emit({
+                                        operation: Operation.UPDATE_SHAPES,
+                                        shapes: [this._shape!]
+                                    })
+                                    break
                                 default:
                                     throw Error(`PenTool: mousedown at state ACTIVE unexpected 1st anchor of type ${shape.AnchorType[this._outline!.types[0]]}`)
                             }
@@ -633,7 +645,7 @@ export class PenCreateTool extends Tool {
             shape.revert()
         }
 
-        console.log(`ANCHOR ${anchor}`)
+        // console.log(`ANCHOR ${anchor}`)
         this.clear(editor)
 
         this._shape = shape

@@ -44,6 +44,7 @@ import { action } from "toad.js/appkit/Action"
 import type { ShapeAttributes } from "client/app/ShapeAttributes"
 import { ShapeSelectionModel } from "./ShapeSelectionModel"
 import { Outline } from "./Outline"
+import { Logger } from "toad.js/util/logger/Logger"
 
 interface InputEventInit extends UIEventInit {
     inputType: string
@@ -62,6 +63,8 @@ declare var InputEvent: {
     prototype: InputEvent
     new(type: string, eventInitDict?: InputEventInit): InputEvent
 }
+
+let log: Logger
 
 export const style = document.createElement("style")
 style.textContent = `
@@ -447,8 +450,9 @@ export class ShapeEditor extends ScrollableVectorGraphics {
 
     // called whenever the model is modified
     override updateView(xxx: DrawingEvent) {
-        // console.log(`ShapeEditor[${this.instance}].updateView(${JSON.stringify(xxx)})`)
+        log.debug(`updateView(${JSON.stringify(xxx)})`)
         if (this.model === undefined || this.model.layers.length === 0) {
+            log.debug("updateView(): no model with layers")
             return
         }
 
@@ -485,6 +489,8 @@ export class ShapeEditor extends ScrollableVectorGraphics {
             }
         }
 
+        log.debug(`updateView(): ${Operation[event.operation]}`)
+
         switch (event.operation) {
             case Operation.ADD_SHAPES:
                 // add new shapes to cache
@@ -509,6 +515,7 @@ export class ShapeEditor extends ScrollableVectorGraphics {
                             cached.transform(cached.shape.matrix)
                         }
                     }
+                    log.debug("update svg")
                     let svg = cached.shape.updateSVG(cached.path, layer, cached.svg)
                     if (!cached.svg) {
                         layer.appendChild(svg) // FIXME: need to do positional insert 
@@ -858,3 +865,4 @@ export class ShapeEditor extends ScrollableVectorGraphics {
 }
 
 ShapeEditor.define("tx-shapeeditor", ShapeEditor)
+log = Logger.get(ShapeEditor)

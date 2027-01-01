@@ -54,7 +54,7 @@ export abstract class Shape implements valuetype.Shape {
     matrix!: Matrix // FIXME in corba.js: should be optional (as per CORBA every object is optional... :()
     attributes!: Array<Attribute>
 
-    // fixme: move into ShapeEditor
+    // fixme: move into ShapeEditorConfig
     public static readonly SHAPE_RANGE = 5.0
     public static readonly HANDLE_RANGE = 5.0
     // when a pressed point is moved more than this distance, we start dragging

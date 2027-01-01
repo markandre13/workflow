@@ -135,6 +135,9 @@ export class ShapeEditorScene {
     addShape(shape: Shape): void {
         if (this.verbose)
             console.log("### ADD SHAPE")
+        shape.setAttributeValue(AttributeType.STROKE_RGBA, { r: 0, g: 0, b: 0, a: 255 })
+        shape.setAttributeValue(AttributeType.STROKE_WIDTH, 3)
+        shape.setAttributeValue(AttributeType.FILL_RGBA, { r: 255, g: 128, b: 0, a: 255 })
         this.model.add(this.model.layers[0], shape)
         this.shapes.push(shape)
     }

@@ -83,10 +83,10 @@ export function pointMinus(a: PointLike) {
     })
 }
 
-export function rotatePointAroundPointBy(point: PointLike, center: PointLike, byRadiant: number): Point {
+export function rotatePointAroundPointBy(point: PointLike, center: PointLike, byRadiant: number, byDiameter?: number): Point {
     let vector = pointMinusPoint(point, center)
     let radiant = Math.atan2(vector.y, vector.x) + byRadiant
-    let diameter = Math.sqrt(vector.x * vector.x + vector.y * vector.y)
+    let diameter = byDiameter === undefined ? Math.sqrt(vector.x * vector.x + vector.y * vector.y) : byDiameter
     let p = new Point(center.x + Math.cos(radiant) * diameter, center.y + Math.sin(radiant) * diameter)
 
     // FIXME: move this sanity check into separate test
@@ -99,6 +99,20 @@ export function rotatePointAroundPointBy(point: PointLike, center: PointLike, by
     //     console.log(`something's wrong with the matrix`)
 
     return p
+}
+
+/**
+ * rotate p0 around p1 to be on the line through p1 and p2
+ */
+export function mirrorPointRotated(p0: PointLike, p1: PointLike, p2: PointLike): PointLike {
+    let p1_to_p0 = pointMinusPoint(p0, p1)
+    let distance_p0 = Math.sqrt(p1_to_p0.x * p1_to_p0.x + p1_to_p0.y * p1_to_p0.y)
+
+    let p1_to_p2 = pointMinusPoint(p2, p1)
+    let rotation_p2 = Math.atan2(p1_to_p2.y, p1_to_p2.x)
+
+    const rotation_p1 = rotation_p2 + Math.PI
+    return { x: p1.x + Math.cos(rotation_p1) * distance_p0, y: p1.y + Math.sin(rotation_p1) * distance_p0 }
 }
 
 // const epsilon = Number.EPSILON * 2.0
