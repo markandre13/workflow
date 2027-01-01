@@ -4,7 +4,7 @@ import { AnchorItem } from "client/shapeeditor/decoration/AnchorItem"
 import { PathShape } from "client/shapes/PathShape"
 import { applyColorAttribute, modelColor } from "client/utils/color"
 import { IconMouseLeft, IconMouseLeftDrag, IconOption } from "client/view/InputIcons"
-import { distancePointToPoint, pointMinusPoint, pointMultiplyNumber, pointPlusPoint } from "shared/geometry"
+import { distancePointToPoint, mirrorPointRotated, pointMinusPoint, pointMultiplyNumber, pointPlusPoint } from "shared/geometry"
 import { PointLike } from "shared/geometry/Point"
 import { Rectangle } from "shared/geometry/Rectangle"
 import { AttributeType, shape, StrokeEndType } from "shared/workflow"
@@ -606,7 +606,130 @@ export class PenCreateTool extends Tool {
                         })
                     } break
                 } break
+            case State.DOWN_CONTINUE:
+                switch (event.type) {
+                    case "move":
+                        if (distancePointToPoint(event.editor.pointerDownAt!, event) > Shape.DRAG_START_DISTANCE) {
+                            this.state = State.DRAG_CONTINUE
+                            this.updateContinueOutline(event)
+                        }
+                        break
+                    case "up":
+                        this.state = State.ACTIVE
+                        this.setCursor(event.editor, Cursor.ACTIVE)
+                        if (this.canDropForwardHandle(this._shape!)) {
+                            this.dropForwardHandle(this._shape!)
+                            this._outline = this._shape!.clone()
+                            this.updateOutline()
+                            event.editor.model!.signal.emit({
+                                operation: Operation.UPDATE_SHAPES,
+                                shapes: [this._shape!]
+                            })
+                        }
+                        break
+                } break
+            case State.DRAG_CONTINUE:
+                switch (event.type) {
+                    case "move":
+                        this.updateContinueOutline(event)
+                        break
+                    case "up": {
+                        this.state = State.ACTIVE
+                        this.setCursor(event.editor, Cursor.ACTIVE)
+                        this.applyContinueDrag(this._shape!, event)
+                        this._outline = this._shape!.clone()
+                        this.updateOutline()
+                        this.showContinueHandlesAfterDrag()
+                        event.editor.model!.signal.emit({
+                            operation: Operation.UPDATE_SHAPES,
+                            shapes: [this._shape!]
+                        })
+                    } break
+                } break
         }
+    }
+
+    /** the last anchor of an open path loses its forward handle when it is clicked */
+    private canDropForwardHandle(path: PathShape) {
+        switch (path.types[path.types.length - 1]) {
+            case shape.AnchorType.ANCHOR_EDGE_ANGLE:
+            case shape.AnchorType.ANCHOR_SYMMETRIC:
+            case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case shape.AnchorType.ANCHOR_ANGLE_ANGLE:
+                return true
+        }
+        return false
+    }
+
+    private dropForwardHandle(path: PathShape) {
+        if (path.types[path.types.length - 1] === shape.AnchorType.ANCHOR_EDGE_ANGLE) {
+            path.changeLastToEdge()
+        } else {
+            path.changeLastToAngleEdge()
+        }
+    }
+
+    /** anchor and stored handle of the last anchor of path */
+    private lastSegment(path: PathShape) {
+        const idxType = path.types.length - 1
+        const idxValue = path.values.length - path.lengthOfSegment(idxType)
+        return {
+            anchor: path.getAnchorPos(idxType, idxValue),
+            handle: { x: path.values[idxValue], y: path.values[idxValue + 1] }
+        }
+    }
+
+    /**
+     * while dragging to continue a path, the forward handle of the last anchor follows the pointer
+     */
+    private updateContinueOutline(pointer: PointLike) {
+        this._outline = this._shape!.clone()
+        this.applyContinueDrag(this._outline, pointer)
+        this.updateOutline()
+        switch (this._shape!.types[this._shape!.types.length - 1]) {
+            case shape.AnchorType.ANCHOR_EDGE:
+                this.updateHandle(Handle.CURRENT_FORWARD, this.lastSegment(this._shape!).anchor, pointer)
+                break
+            case shape.AnchorType.ANCHOR_EDGE_ANGLE:
+                break
+            default: {
+                const { anchor, handle } = this.backwardHandleFor(this._shape!, pointer)
+                this.updateHandle(Handle.CURRENT_BACKWARD, anchor, handle)
+            }
+        }
+    }
+
+    /**
+     * the forward handle of the last anchor of path becomes pointer, a smooth anchor gets a
+     * backward handle which is mirrored to be in line with the forward handle
+     */
+    private applyContinueDrag(path: PathShape, pointer: PointLike) {
+        switch (path.types[path.types.length - 1]) {
+            case shape.AnchorType.ANCHOR_EDGE:
+                path.changeEdgeToEdgeAngle(pointer)
+                break
+            case shape.AnchorType.ANCHOR_EDGE_ANGLE:
+                path.updateEdgeAngle(pointer)
+                break
+            default:
+                path.changeLastToSmoothAngleAngle(this.backwardHandleFor(this._shape!, pointer).handle, pointer)
+        }
+    }
+
+    /** the handles at an open end after a drag: only a smooth anchor keeps its backward handle */
+    private showContinueHandlesAfterDrag() {
+        this.updateHandle(Handle.CURRENT_FORWARD)
+        this.updateHandle(Handle.CURRENT_BACKWARD)
+        if (this._shape!.types[this._shape!.types.length - 1] === shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE) {
+            const { anchor, handle } = this.lastSegment(this._shape!)
+            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, handle)
+        }
+    }
+
+    /** backward handle for the last anchor of path if its forward handle was at forwardHandle */
+    private backwardHandleFor(path: PathShape, forwardHandle: PointLike) {
+        const { anchor, handle } = this.lastSegment(path)
+        return { anchor, handle: mirrorPointRotated(handle, anchor, forwardHandle) }
     }
 
     /** backward handle of an edited anchor: opposite to the forward handle, keeping its original length */
@@ -708,7 +831,6 @@ export class PenCreateTool extends Tool {
                         const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
                         const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
                         this.addAnchor(p0)
-                        this.updateHandle(Handle.CURRENT_FORWARD, p0, p1)
                     } break
                     case AnchorType.ANCHOR_ANGLE_EDGE: {
                         const p0 = { x: shape.values[idxValue], y: shape.values[idxValue + 1] }
@@ -721,7 +843,6 @@ export class PenCreateTool extends Tool {
                         const p1 = { x: shape.values[idxValue + 2], y: shape.values[idxValue + 3] }
                         this.addAnchor(p1)
                         this.updateHandle(Handle.CURRENT_BACKWARD, p1, p0)
-                        this.updateHandle(Handle.CURRENT_FORWARD, p1, mirrorPoint(p1, p0))
                     } break
                     case AnchorType.ANCHOR_ANGLE_ANGLE:
                     case AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE: {
@@ -730,7 +851,6 @@ export class PenCreateTool extends Tool {
                         const p2 = { x: shape.values[idxValue + 4], y: shape.values[idxValue + 5] }
                         this.addAnchor(p1)
                         this.updateHandle(Handle.CURRENT_BACKWARD, p1, p0)
-                        this.updateHandle(Handle.CURRENT_FORWARD, p1, p2)
                     } break
                     default:
                         throw Error(`TBD: LAST ${AnchorType[type]}`)
@@ -746,16 +866,12 @@ export class PenCreateTool extends Tool {
             this.setCursor(editor, Cursor.ACTIVE)
         }
 
-        if (shape.types[shape.types.length - 1] === AnchorType.ANCHOR_SYMMETRIC) {
+        if (anchor === 0) {
             this.state = State.DOWN_EDIT_ANCHOR_S
-            this.setCursor(editor, Cursor.DIRECT)
-        } else if (anchor === 0) {
-            this.state = State.DOWN_EDIT_ANCHOR_S
-            this.setCursor(editor, Cursor.DIRECT)
-        } else if (shape.types[shape.types.length - 1] === AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE) {
-            this.state = State.DOWN_EDIT_ANCHOR_SAA
-            this.setCursor(editor, Cursor.DIRECT)
+        } else {
+            this.state = State.DOWN_CONTINUE
         }
+        this.setCursor(editor, Cursor.DIRECT)
     }
 
     protected prepareEditor(event: EditorPointerEvent) {

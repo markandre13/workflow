@@ -454,6 +454,63 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         }
         this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_ANGLE_EDGE
     }
+    /**
+     * the last anchor (symmetric, angle-edge, smooth-angle-angle or angle-angle) becomes a
+     * smooth-angle-angle with the given backward and forward handle
+     */
+    changeLastToSmoothAngleAngle(backwardHandle: PointLike, forwardHandle: PointLike) {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.changeLastToSmoothAngleAngle(): shape is empty`)
+        const n = this.values.length
+        switch (this.types[this.types.length - 1]) {
+            case shape.AnchorType.ANCHOR_SYMMETRIC:
+            case shape.AnchorType.ANCHOR_ANGLE_EDGE:
+                this.values[n - 4] = backwardHandle.x
+                this.values[n - 3] = backwardHandle.y
+                this.values.push(forwardHandle.x, forwardHandle.y)
+                break
+            case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case shape.AnchorType.ANCHOR_ANGLE_ANGLE:
+                this.values[n - 6] = backwardHandle.x
+                this.values[n - 5] = backwardHandle.y
+                this.values[n - 2] = forwardHandle.x
+                this.values[n - 1] = forwardHandle.y
+                break
+            default:
+                throw Error(`shape.Path.changeLastToSmoothAngleAngle(): unexpected last anchor ${shape.AnchorType[this.types[this.types.length - 1]]}`)
+        }
+        this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE
+    }
+    /**
+     * the last anchor (edge-angle) becomes an edge, its forward handle is dropped
+     */
+    changeLastToEdge() {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.changeLastToEdge(): shape is empty`)
+        if (this.types[this.types.length - 1] !== shape.AnchorType.ANCHOR_EDGE_ANGLE)
+            throw Error(`shape.Path.changeLastToEdge(): unexpected last anchor ${shape.AnchorType[this.types[this.types.length - 1]]}`)
+        this.values.length -= 2
+        this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_EDGE
+    }
+    /**
+     * the last anchor (symmetric, smooth-angle-angle or angle-angle) becomes an angle-edge,
+     * its forward handle is dropped
+     */
+    changeLastToAngleEdge() {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.changeLastToAngleEdge(): shape is empty`)
+        switch (this.types[this.types.length - 1]) {
+            case shape.AnchorType.ANCHOR_SYMMETRIC:
+                break
+            case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case shape.AnchorType.ANCHOR_ANGLE_ANGLE:
+                this.values.length -= 2
+                break
+            default:
+                throw Error(`shape.Path.changeLastToAngleEdge(): unexpected last anchor ${shape.AnchorType[this.types[this.types.length - 1]]}`)
+        }
+        this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_ANGLE_EDGE
+    }
     changeAngleEdgeToSymmetric() {
         if (this.types.length === 1) // FIXME: hack not reflected in method name
             return
