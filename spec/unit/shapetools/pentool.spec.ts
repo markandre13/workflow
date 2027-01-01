@@ -1665,7 +1665,7 @@ describe("PenTool", () => {
                 // expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`SAA ${p(p5)} ${p(p0)} ${p(p0p5)} AE ${p(p2p3)} ${p(p2)} Z`)
             })
         })
-        describe("state coverage", () => {
+        describe("anchor state coverage", () => {
             describe("continue click", () => {
                 it("ANCHOR_EDGE", () => {
                     const scene = new ShapeEditorScene()
@@ -2083,7 +2083,7 @@ describe("PenTool", () => {
                     const p0 = { x: 20, y: 20 }
                     const p1 = { x: 620, y: 460 }
                     const p2 = { x: 600, y: 470 }
-                    const p3 = { x: 550, y: 150 } 
+                    const p3 = { x: 550, y: 150 }
                     const p4 = { x: 320, y: 240 }
                     const p1r = mirrorPointRotated(p1, p2, p4)
 
@@ -2119,20 +2119,534 @@ describe("PenTool", () => {
                     expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
                 })
             })
-            // close click
-            //   ANCHOR_EDGE
-            //   ANCHOR_EDGE_ANGLE
-            //   ANCHOR_ANGLE_EDGE
-            //   ANCHOR_SYMMETRIC
-            //   ANCHOR_SMOOTH_ANGLE_ANGLE
-            //   ANCHOR_ANGLE_ANGLE
-            // close drag
-            //   ANCHOR_EDGE
-            //   ANCHOR_EDGE_ANGLE
-            //   ANCHOR_ANGLE_EDGE
-            //   ANCHOR_SYMMETRIC
-            //   ANCHOR_SMOOTH_ANGLE_ANGLE
-            //   ANCHOR_ANGLE_ANGLE
+            // TODO: continue drag and alt key
+            describe("close click", () => {
+                it("ANCHOR_EDGE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 20, y: 20 }
+                    const p1 = { x: 320, y: 460 }
+                    const p2 = { x: 620, y: 460 }
+                    path.appendEdge(p0)
+                    path.appendEdge(p1)
+                    path.appendEdge(p2)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p2)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p2)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p0)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`E ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+                })
+                it("ANCHOR_EDGE_ANGLE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 20, y: 20 }
+                    const p1 = { x: 320, y: 460 }
+                    const p2 = { x: 620, y: 460 }
+                    path.appendEdgeAngle(p0, p1)
+                    path.appendEdge(p2)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p2)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p2)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p0)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_CURVE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p0, p1))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p0, p1))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+                })
+                it("ANCHOR_ANGLE_EDGE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 460 }
+                    const p1 = { x: 10, y: 50 }
+                    const p2 = { x: 320, y: 460 }
+                    const p3 = { x: 620, y: 460 }
+                    path.appendAngleEdge(p0, p1)
+                    path.appendEdge(p2)
+                    path.appendEdge(p3)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p3)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p3)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`E ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`AE ${p(p0)} ${p(p1)} E ${p(p2)} E ${p(p3)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`E ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`E ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+                })
+                it("ANCHOR_SYMMETRIC", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 50 }
+                    const p1 = { x: 10, y: 260 }
+                    const p1p0 = mirrorPoint(p1, p0)
+                    const p2 = { x: 620, y: 60 }
+                    path.appendSymmetric(p0, p1)
+                    path.appendEdge(p2)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p2)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p2)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+
+                    // expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1p0)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p0)} ${p(p1)} E ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p1p0))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1p0)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1p0)} E ${p(p2)} Z`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p1p0))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+                })
+                it("ANCHOR_SMOOTH_ANGLE_ANGLE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 50 }
+                    const p1 = { x: 10, y: 260 }
+                    const p2 = mirrorPoint(p1, p0)
+                    const p3 = { x: 620, y: 60 }
+                    path.appendSmoothAngleAngle(p0, p1, p2)
+                    path.appendEdge(p3)
+
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p3)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p3)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+
+                    // expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`SAA ${p(p1)} ${p(p1)} ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`SAA ${p(p0)} ${p(p1)} ${p(p2)} E ${p(p3)}`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EA ${p(p1)} ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`EA ${p(p1)} ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+                })
+                it("ANCHOR_ANGLE_ANGLE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 50 }
+                    const p1 = { x: 10, y: 260 }
+                    const p2 = mirrorPoint(p1, p0)
+                    const p3 = { x: 620, y: 60 }
+                    path.appendAngleAngle(p0, p1, p2)
+                    path.appendEdge(p3)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p3)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p3)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+
+                    // expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`AA ${p(p1)} ${p(p1)} ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`AA ${p(p0)} ${p(p1)} ${p(p2)} E ${p(p3)}`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EA ${p(p1)} ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`EA ${p(p1)} ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+                })
+            })
+            describe("close drag", () => {
+                it("ANCHOR_EDGE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 20, y: 20 }
+                    const p1 = { x: 320, y: 460 }
+                    const p2 = { x: 620, y: 460 }
+                    const p3 = { x: 40, y: 30 }
+                    path.appendEdge(p0)
+                    path.appendEdge(p1)
+                    path.appendEdge(p2)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p2)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p2)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p0)
+                    scene.pointerMoveTo(p3)
+
+                    // we began with: X p0 X
+                    // and change to: p3m p0 X
+                    const p3m = mirrorPoint(p0, p3)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DRAG_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`AE ${p3m} ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`E ${p(p3)} E ${p(p1)} E ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 1])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`AE ${p3m} ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`AE ${p3m} ${p(p0)} E ${p(p1)} E ${p(p2)} Z`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+                })
+                it("ANCHOR_EDGE_ANGLE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 20, y: 20 }
+                    const p1 = { x: 320, y: 460 }
+                    const p2 = { x: 620, y: 460 }
+                    const p3 = { x: 40, y: 30 }
+                    path.appendEdgeAngle(p0, p1)
+                    path.appendEdge(p2)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p2)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p2)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p0)
+                    scene.pointerMoveTo(p3)
+
+                    // we began with: p1m p0 p1
+                    const p1m = mirrorPoint(p0, p1)
+                    // and change to: p3m p0 p1r
+                    const p3m = mirrorPoint(p0, p3)
+                    const p1r = mirrorPointRotated(p3m, p0, p1)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DRAG_CLOSE_CURVE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`SAA ${p(p3m)} ${p(p0)} ${p(p1r)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`EA ${p(p0)} ${p(p1)} E ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p0, p3m))
+                    expect(scene.hasHandleAt(p0, p1r))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`SAA ${p(p3m)} ${p(p0)} ${p(p1r)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`SAA ${p(p3m)} ${p(p0)} ${p(p1r)} E ${p(p2)} Z`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p0, p3m))
+                    expect(scene.hasHandleAt(p0, p1r))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 2])
+                })
+                it("ANCHOR_ANGLE_EDGE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 460 }
+                    const p1 = { x: 10, y: 50 }
+                    const p2 = { x: 320, y: 460 }
+                    const p3 = { x: 620, y: 460 }
+
+                    const p4 = { x: 30, y: 60 }
+
+                    path.appendAngleEdge(p0, p1)
+                    path.appendEdge(p2)
+                    path.appendEdge(p3)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p3)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p3)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+                    scene.pointerMoveTo(p4)
+
+                    // we began with: p0  p1 X
+                    // and change to: p4m p1 X
+                    const p4m = mirrorPoint(p1, p4)
+
+                    expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`AE ${p4m} ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`AE ${p(p0)} ${p(p1)} E ${p(p2)} E ${p(p3)}`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`AE ${p4m} ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`AE ${p4m} ${p(p1)} E ${p(p2)} E ${p(p3)} Z`)
+                    expect(scene.hasAnchorAt(p0)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([3, 0])
+                })
+                xit("ANCHOR_SYMMETRIC", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 50 }
+                    const p1 = { x: 10, y: 260 }
+                    const p2 = { x: 620, y: 60 }
+
+                    const p3 = { x: 0, y: 0 }
+
+                    path.appendSymmetric(p0, p1)
+                    path.appendEdge(p2)
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p2)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p2)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+
+                    // we began with: p0 p1 p0m
+                    const p0m = mirrorPoint(p1, p0)
+                    // and change to: p3m p1 p0mr
+                    const p3m = mirrorPoint(p1, p3)
+                    const p0mr = mirrorPointRotated(p3m, p1, p0m)
+
+                    // expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EAA ${p(p3m)} ${p(p1)} ${p(p0mr)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`S ${p(p0)} ${p(p1)} E ${p(p2)}`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p3m))
+                    expect(scene.hasHandleAt(p1, p0m))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 2])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`EAA ${p(p3m)} ${p(p1)} ${p(p0mr)} E ${p(p2)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`EAA ${p(p3m)} ${p(p1)} ${p(p0mr)} E ${p(p2)} Z`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p3m))
+                    expect(scene.hasHandleAt(p1, p0m))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 2])
+                })
+                it("ANCHOR_SMOOTH_ANGLE_ANGLE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 50 }
+                    const p1 = { x: 10, y: 260 }
+                    const p2 = mirrorPoint(p1, p0)
+                    const p3 = { x: 620, y: 60 }
+
+                    const p4 = { x: 30, y: 60 }
+
+                    path.appendSmoothAngleAngle(p0, p1, p2)
+                    path.appendEdge(p3)
+
+                    scene.addShape(path)
+
+                    scene.pointerClickAt(p3)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p3)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+                    scene.pointerMoveTo(p4)
+
+                    // we began with: p0 p1 p2
+                    // and change to: p4m p1 p2r
+                    const p4m = mirrorPoint(p1, p4)
+                    const p2r = mirrorPointRotated(p4m, p1, p2)
+
+                    // expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`SAA ${p(p4m)} ${p(p1)} ${p(p2r)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`SAA ${p(p0)} ${p(p1)} ${p(p2)} E ${p(p3)}`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`SAA ${p(p4m)} ${p(p1)} ${p(p2r)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`SAA ${p(p4m)} ${p(p1)} ${p(p2r)} E ${p(p3)} Z`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+                })
+                xit("ANCHOR_ANGLE_ANGLE", () => {
+                    const scene = new ShapeEditorScene()
+                    const path = new PathShape()
+                    const p0 = { x: 10, y: 50 }
+                    const p1 = { x: 10, y: 260 }
+                    const p2 = mirrorPoint(p1, p0)
+                    const p3 = { x: 620, y: 60 }
+
+                    const p4 = { x: 30, y: 60 }
+
+                    path.appendAngleAngle(p0, p1, p2)
+                    path.appendEdge(p3)
+
+                    scene.addShape(path)
+
+                    console.log(path.toInternalString())
+                    expect(path.toInternalString()).to.equal(`AA ${p(p0)} ${p(p1)} ${p(p2)} E ${p(p3)}`)
+
+                    scene.pointerClickAt(p3)
+                    scene.selectPenTool()
+                    scene.pointerClickAt(p3)
+
+                    // CLOSE DOWN
+                    scene.pointerDownAt(p1)
+                    scene.pointerMoveTo(p4)
+
+                    // we began with: p0 p1 p2
+                    // and change to: p4m p1 p2r
+                    const p4m = mirrorPoint(p1, p4)
+                    const p2r = mirrorPointRotated(p4m, p1, p2)
+
+                    // expect(scene.penCreateTool.state).to.equal(State.DOWN_CLOSE_EDGE)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("edit-cursor.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`SAA ${p(p4m)} ${p(p1)} ${p(p2r)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`AA ${p(p0)} ${p(p1)} ${p(p2)} E ${p(p3)}`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p3)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+
+                    // CLOSE
+                    scene.pointerUp()
+
+                    expect(scene.penCreateTool.state).to.equal(State.READY)
+                    expect(scene.shapeeditor.svg.style.cursor).to.contain("pen-ready.svg")
+                    expect(scene.penCreateTool._outline?.toInternalString()).to.equal(`SAA ${p(p4m)} ${p(p1)} ${p(p2r)} E ${p(p3)} Z`)
+                    expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`SAA ${p(p4m)} ${p(p1)} ${p(p2r)} E ${p(p3)} Z`)
+                    expect(scene.hasAnchorAt(p1)).to.be.true
+                    expect(scene.hasAnchorAt(p2)).to.be.true
+                    expect(scene.hasHandleAt(p1, p2))
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
+                })
+            })
+            // TODO: close drag & alt key...
         })
     })
     it("mirrorPointRotated()", () => {
