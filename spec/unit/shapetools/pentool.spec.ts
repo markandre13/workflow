@@ -1913,7 +1913,8 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p1)} ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
-                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 0])
+                    expect(scene.hasHandleAt(p1, p2)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
                 })
                 it("ANCHOR_EDGE_ANGLE", () => {
                     const scene = new ShapeEditorScene()
@@ -1938,7 +1939,8 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p1)} ${p(p2)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
-                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 0])
+                    expect(scene.hasHandleAt(p1, p3)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
 
                     scene.pointerUp()
 
@@ -1949,7 +1951,8 @@ describe("PenTool", () => {
                     expect(scene.penCreateTool._shape?.toInternalString()).to.equal(`E ${p(p0)} EA ${p(p1)} ${p(p3)}`)
                     expect(scene.hasAnchorAt(p0)).to.be.true
                     expect(scene.hasAnchorAt(p1)).to.be.true
-                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 0])
+                    expect(scene.hasHandleAt(p1, p3)).to.be.true
+                    expect(scene.getAnchorHandleCount()).to.deep.equal([2, 1])
                 })
                 it("ANCHOR_ANGLE_EDGE", () => {
                     const scene = new ShapeEditorScene()

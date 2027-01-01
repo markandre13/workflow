@@ -688,9 +688,8 @@ export class PenCreateTool extends Tool {
         this.updateOutline()
         switch (this._shape!.types[this._shape!.types.length - 1]) {
             case shape.AnchorType.ANCHOR_EDGE:
-                this.updateHandle(Handle.CURRENT_FORWARD, this.lastSegment(this._shape!).anchor, pointer)
-                break
             case shape.AnchorType.ANCHOR_EDGE_ANGLE:
+                this.updateHandle(Handle.CURRENT_FORWARD, this.lastSegment(this._shape!).anchor, pointer)
                 break
             default: {
                 const { anchor, handle } = this.backwardHandleFor(this._shape!, pointer)
@@ -716,13 +715,21 @@ export class PenCreateTool extends Tool {
         }
     }
 
-    /** the handles at an open end after a drag: only a smooth anchor keeps its backward handle */
+    /** the handles at an open end after a drag: an edge-angle keeps its forward handle, a smooth anchor its backward handle */
     private showContinueHandlesAfterDrag() {
+        const path = this._shape!
         this.updateHandle(Handle.CURRENT_FORWARD)
         this.updateHandle(Handle.CURRENT_BACKWARD)
-        if (this._shape!.types[this._shape!.types.length - 1] === shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE) {
-            const { anchor, handle } = this.lastSegment(this._shape!)
-            this.updateHandle(Handle.CURRENT_BACKWARD, anchor, handle)
+        switch (path.types[path.types.length - 1]) {
+            case shape.AnchorType.ANCHOR_EDGE_ANGLE: {
+                const { anchor } = this.lastSegment(path)
+                const n = path.values.length
+                this.updateHandle(Handle.CURRENT_FORWARD, anchor, { x: path.values[n - 2], y: path.values[n - 1] })
+            } break
+            case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE: {
+                const { anchor, handle } = this.lastSegment(path)
+                this.updateHandle(Handle.CURRENT_BACKWARD, anchor, handle)
+            } break
         }
     }
 
