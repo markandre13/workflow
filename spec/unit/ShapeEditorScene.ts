@@ -680,7 +680,7 @@ export class ShapeEditorScene {
                     cy = Number.parseFloat(child.getAttributeNS(null, "cy")!),
                     r = Number.parseFloat(child.getAttributeNS(null, "r")!)
 
-                const rect = new Rectangle(cx - r, cy - 2, 2 * r, 2 * r)
+                const rect = new Rectangle(cx - r, cy - r, 2 * r, 2 * r)
                 if (rect.inside(handle)) {
                     foundHandle = true
                 }
@@ -699,7 +699,7 @@ export class ShapeEditorScene {
                     r = Shape.HANDLE_RANGE,
                     ar = new Rectangle(x1 - r / 2, y1 - r / 2, r, r),
                     hr = new Rectangle(x2 - r / 2, y2 - r / 2, r, r)
-                if (ar.inside(anchor), hr.inside(handle)) {
+                if (ar.inside(anchor) && hr.inside(handle)) {
                     foundLine = true
                 }
                 msg = `${msg}\n[${x1},${y1}]---(${x2},${y2})`
