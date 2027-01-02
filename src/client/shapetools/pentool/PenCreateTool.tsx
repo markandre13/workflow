@@ -243,22 +243,18 @@ export class PenCreateTool extends Tool {
                                     this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
                                     this.updateHandle(Handle.NEXT_BACKWARD)
                                     break
-                                case shape.AnchorType.ANCHOR_SYMMETRIC: {
+                                case shape.AnchorType.ANCHOR_SYMMETRIC:
+                                case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+                                case shape.AnchorType.ANCHOR_ANGLE_ANGLE: {
                                     this.state = State.DOWN_CLOSE_CURVE
-                                    const anchor = { x: this._outline!.values[2], y: this._outline!.values[3] }
-                                    const backwardHandle = { x: this._outline!.values[0], y: this._outline!.values[1] }
-                                    const forwardHandle = mirrorPoint(anchor, backwardHandle)
+                                    const { anchor, forwardHandle } = this.firstAnchorAndForward(this._outline!)
+                                    this._outline!.changeFirstToEdgeAngle()
                                     this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
                                     this.updateHandle(Handle.NEXT_BACKWARD)
                                 } break
-                                case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
-                                    this.state = State.READY
-                                    this.setCursor(event.editor, Cursor.READY)
-                                    this._shape!.appendClose()
-                                    event.editor.model!.signal.emit({
-                                        operation: Operation.UPDATE_SHAPES,
-                                        shapes: [this._shape!]
-                                    })
+                                case shape.AnchorType.ANCHOR_ANGLE_EDGE:
+                                    this.state = State.DOWN_CLOSE_EDGE
+                                    this._outline!.changeFirstAngleEdgeToEdge()
                                     break
                                 default:
                                     throw Error(`PenTool: mousedown at state ACTIVE unexpected 1st anchor of type ${shape.AnchorType[this._outline!.types[0]]}`)
@@ -481,6 +477,7 @@ export class PenCreateTool extends Tool {
                     case "up":
                         this.state = State.READY
                         this.setCursor(event.editor, Cursor.READY)
+                        this.dropFirstBackwardHandle(this._shape!)
                         this._shape!.appendClose()
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
@@ -507,6 +504,7 @@ export class PenCreateTool extends Tool {
                         this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateAngleEdge(0, backwardHandle)
                         this.updateOutline()
+                        this.dropFirstBackwardHandle(this._shape!)
                         this._shape!.appendClose()
                         this._shape!.changeEdgeToAngleEdge(0, backwardHandle)
                         event.editor.model!.signal.emit({
@@ -525,8 +523,8 @@ export class PenCreateTool extends Tool {
                                 break
                             }
                             const virtualforwardHandle = event
-                            const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
-                            let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
+                            const { anchor, forwardHandle: forward } = this.firstAnchorAndForward(this._shape!)
+                            let forwardHandle = forward
                             const backwardHandle = mirrorPoint(anchor, virtualforwardHandle)
                             const d0 = distancePointToPoint(anchor, backwardHandle)
                             const d1 = distancePointToPoint(anchor, forwardHandle)
@@ -544,6 +542,7 @@ export class PenCreateTool extends Tool {
                     case "up":
                         this.state = State.READY
                         this.setCursor(event.editor, Cursor.READY)
+                        this.dropFirstBackwardHandle(this._shape!)
                         this._shape!.appendClose()
                         event.editor.model!.signal.emit({
                             operation: Operation.UPDATE_SHAPES,
@@ -559,8 +558,8 @@ export class PenCreateTool extends Tool {
                             break
                         }
                         const virtualforwardHandle = event
-                        const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
-                        let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
+                        const { anchor, forwardHandle: forward } = this.firstAnchorAndForward(this._shape!)
+                        let forwardHandle = forward
                         const backwardHandle = mirrorPoint(anchor, virtualforwardHandle)
                         const d0 = distancePointToPoint(anchor, backwardHandle)
                         const d1 = distancePointToPoint(anchor, forwardHandle)
@@ -588,8 +587,8 @@ export class PenCreateTool extends Tool {
                             break
                         }
                         const virtualforwardHandle = event
-                        const anchor = { x: this._shape!.values[0], y: this._shape!.values[1] }
-                        let forwardHandle = { x: this._shape!.values[2], y: this._shape!.values[3] }
+                        const { anchor, forwardHandle: forward } = this.firstAnchorAndForward(this._shape!)
+                        let forwardHandle = forward
                         const backwardHandle = mirrorPoint(anchor, virtualforwardHandle)
                         const d0 = distancePointToPoint(anchor, backwardHandle)
                         const d1 = distancePointToPoint(anchor, forwardHandle)
@@ -598,6 +597,7 @@ export class PenCreateTool extends Tool {
                         this.updateHandle(Handle.PREVIOUS_FORWARD, anchor, forwardHandle)
                         this.updateHandle(Handle.NEXT_BACKWARD, anchor, backwardHandle)
                         this._outline!.updateSmooth(0, backwardHandle, forwardHandle)
+                        this.dropFirstBackwardHandle(this._shape!)
                         this._shape!.appendClose()
                         this._shape!.changeEdgeAngleToSmooth(0, backwardHandle, forwardHandle)
                         event.editor.model!.signal.emit({
@@ -646,6 +646,36 @@ export class PenCreateTool extends Tool {
                         })
                     } break
                 } break
+        }
+    }
+
+    /** closing drops the backward handle of the first anchor, the closing segment has no handle */
+    private dropFirstBackwardHandle(path: PathShape) {
+        switch (path.types[0]) {
+            case shape.AnchorType.ANCHOR_ANGLE_EDGE:
+                path.changeFirstAngleEdgeToEdge()
+                break
+            case shape.AnchorType.ANCHOR_SYMMETRIC:
+            case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case shape.AnchorType.ANCHOR_ANGLE_ANGLE:
+                path.changeFirstToEdgeAngle()
+                break
+        }
+    }
+
+    /** anchor and forward handle of the first anchor of path, as an edge-angle would have them */
+    private firstAnchorAndForward(path: PathShape) {
+        const v = path.values
+        switch (path.types[0]) {
+            case shape.AnchorType.ANCHOR_SYMMETRIC: {
+                const anchor = { x: v[2], y: v[3] }
+                return { anchor, forwardHandle: mirrorPoint(anchor, { x: v[0], y: v[1] }) }
+            }
+            case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case shape.AnchorType.ANCHOR_ANGLE_ANGLE:
+                return { anchor: { x: v[2], y: v[3] }, forwardHandle: { x: v[4], y: v[5] } }
+            default:
+                return { anchor: { x: v[0], y: v[1] }, forwardHandle: { x: v[2], y: v[3] } }
         }
     }
 

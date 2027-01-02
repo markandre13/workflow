@@ -482,6 +482,39 @@ export class PathShape extends Shape implements valuetype.shape.Path {
         this.types[this.types.length - 1] = shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE
     }
     /**
+     * the first anchor (angle-edge) becomes an edge, its backward handle is dropped
+     */
+    changeFirstAngleEdgeToEdge() {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.changeFirstAngleEdgeToEdge(): shape is empty`)
+        if (this.types[0] !== shape.AnchorType.ANCHOR_ANGLE_EDGE)
+            throw Error(`shape.Path.changeFirstAngleEdgeToEdge(): first anchor is not angle-edge ${shape.AnchorType[this.types[0]]}`)
+        this.types[0] = shape.AnchorType.ANCHOR_EDGE
+        this.values.splice(0, 2)
+    }
+    /**
+     * the first anchor (symmetric, smooth-angle-angle or angle-angle) becomes an edge-angle,
+     * its backward handle is dropped
+     */
+    changeFirstToEdgeAngle() {
+        if (this.types.length === 0)
+            throw Error(`shape.Path.changeFirstToEdgeAngle(): shape is empty`)
+        switch (this.types[0]) {
+            case shape.AnchorType.ANCHOR_SYMMETRIC: {
+                const anchor = { x: this.values[2], y: this.values[3] }
+                const forward = mirrorPoint(anchor, { x: this.values[0], y: this.values[1] })
+                this.values.splice(0, 4, anchor.x, anchor.y, forward.x, forward.y)
+            } break
+            case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE:
+            case shape.AnchorType.ANCHOR_ANGLE_ANGLE:
+                this.values.splice(0, 2)
+                break
+            default:
+                throw Error(`shape.Path.changeFirstToEdgeAngle(): unexpected first anchor ${shape.AnchorType[this.types[0]]}`)
+        }
+        this.types[0] = shape.AnchorType.ANCHOR_EDGE_ANGLE
+    }
+    /**
      * the last anchor (edge-angle) becomes an edge, its forward handle is dropped
      */
     changeLastToEdge() {
