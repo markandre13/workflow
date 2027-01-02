@@ -724,6 +724,7 @@ export class PenCreateTool extends Tool {
             default: {
                 const { anchor, handle } = this.backwardHandleFor(this._shape!, pointer)
                 this.updateHandle(Handle.CURRENT_BACKWARD, anchor, handle)
+                this.updateHandle(Handle.CURRENT_FORWARD, anchor, pointer)
             }
         }
     }
@@ -759,6 +760,8 @@ export class PenCreateTool extends Tool {
             case shape.AnchorType.ANCHOR_SMOOTH_ANGLE_ANGLE: {
                 const { anchor, handle } = this.lastSegment(path)
                 this.updateHandle(Handle.CURRENT_BACKWARD, anchor, handle)
+                const n = path.values.length
+                this.updateHandle(Handle.CURRENT_FORWARD, anchor, { x: path.values[n - 2], y: path.values[n - 1] })
             } break
         }
     }
